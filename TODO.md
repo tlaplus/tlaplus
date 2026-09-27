@@ -28,6 +28,18 @@ EXPERIMENTS.md E9.
   `FiniteMonotonic/DistributedReplicatedLog` are MC-wrapper specs whose graph/log
   constants are MC-module operators (not cfg model values) — need base-module
   retarget with reconstructed constants before importing.
+  - **YoYoNoPruning attempted 2026-09-28 — BLOCKED.** Base-module retarget is
+    otherwise clean (constants `Nodes = {1,2,3,4,5}`, `Edges = {{1,2},{1,5},{3,4},
+    {3,5},{4,5}}` are cfg-expressible and satisfy the ASSUME; invariants
+    `TypeOK`/`NeighborInv` are safety; needs `CHECK_DEADLOCK FALSE`; deps
+    UndirectedGraphs+SequencesExt+FiniteSetsExt+Folds+Functions vendor fine).
+    Blocker: the base module's `ASSUME` calls `IsStronglyConnected(G)`, and the
+    current CommunityModules `UndirectedGraphs.IsStronglyConnected` →
+    `ConnectedComponents` transitively quantifies over `Seq({1})`
+    (non-enumerable — see `docs/seq-unenumerable.md`), so TLC aborts before model
+    checking. Would require sourcing the exact `UndirectedGraphs` version the
+    example was authored against, or rewriting `IsStronglyConnected` to an
+    enumerable form (edits a vendored module's semantics — undesirable). Deferred.
 - [ ] `BlockingQueuePoisonApple`: needs `CHECK_DEADLOCK FALSE` + verify the
   intended-termination "deadlock" is benign (or use `SSpec`); currently rejected
   because plain `Spec` deadlocks without its `SF` fairness.
