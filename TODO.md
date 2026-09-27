@@ -8,26 +8,31 @@
 
 ## Corpus Expansion (toward n>=30)
 
-Corpus is **n=17** (`configs/corpus.json`). Added 2026-09-28: Lock, Peterson,
+Corpus is **n=25** (`configs/corpus.json`). Batch 1 (2026-09-28): Lock, Peterson,
 SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge,
-SpanTree (all from `tlatools/.../test-model/examples`, validated clean baselines).
+SpanTree. Batch 2 (2026-09-28): Queens, DijkstraMutex, AbaAsynByz, BcastFolklore,
+Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness (all validated clean baselines).
 Import rule: single-root, EXTENDS bundled modules only (Naturals/Integers/
 Sequences/FiniteSets/TLC/TLCExt), config-expressible constants, small finite
-state space, passing `tlc2.TLC` baseline. See EXPERIMENTS.md E9.
+state space, passing `tlc2.TLC` baseline. For multi-module protocols (e.g. ACP),
+campaign the **base** module directly as root (the engine mutates only the root
+AST); declare model values in the cfg without `EXTENDS TLC`. See EXPERIMENTS.md E9.
 
-- [ ] Vendor the community modules `DyadicRationals`, `SequencesExt`,
-  `UndirectedGraphs`, `FiniteSetsExt`, `Functions` (from CommunityModules) into a
-  shared `input/external/lib/`, then import: `Huang`, `YoYo/YoYoNoPruning`,
-  `FiniteMonotonic/DistributedReplicatedLog`, `ewd998/EWD998`.
-- [ ] Author invariant-only configs + validate baselines for more single-file
-  specs: `SpanTreeRandom`, `ewd687a/EWD687a` (needs its INSTANCE dep),
-  `detector_chan96/EnvironmentController` (multi-module), `acp`, `cf1s-folklore`,
-  `bcastFolklore` (check EXTENDS + constant-expressibility first).
+- [ ] Need **5 more** to reach n>=30. Highest-yield path: vendor the community
+  modules `DyadicRationals`, `SequencesExt`, `UndirectedGraphs`, `FiniteSetsExt`,
+  `Functions` (from CommunityModules) into a shared `input/external/lib/`, then
+  import `Huang`, `YoYo/YoYoNoPruning`, `FiniteMonotonic/DistributedReplicatedLog`,
+  `ewd998/EWD998`, and `bcastByz` (needs `Functions`). Requires a network fetch of
+  the official CommunityModules `.tla` files.
+- [ ] Alternative single-file candidates still to try: `SpanTreeRandom`,
+  `ewd687a/EWD687a` (needs the community `Graphs` module via INSTANCE),
+  the memory family `InternalMemory`/`WriteThroughCache` (interface constants come
+  via INSTANCE substitution — not cfg-expressible as-is).
 - [ ] `BlockingQueuePoisonApple`: needs `CHECK_DEADLOCK FALSE` + verify the
   intended-termination "deadlock" is benign (or use `SSpec`); currently rejected
   because plain `Spec` deadlocks without its `SF` fairness.
 - [ ] Consider muratdem/PlusCal-examples (diningRound0/1 EXTENDS Naturals) —
-  author configs, validate before importing.
+  author configs, validate before importing (not in the local tree; needs fetch).
 - [ ] Once n>=30: re-run the corpus baseline table (E6) and per-operator table
   (E3) across the full set; refresh `docs/module-coverage-statistics.md`.
 

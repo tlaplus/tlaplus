@@ -657,11 +657,57 @@ safety `Spec` deadlocks without its bespoke `SF` fairness (baseline not clean);
 `EWD998`/`EWD998Chan`/`braf`/`detector_chan96` — multi-module / non-standard
 EXTENDS; `LockHS` — prophecy/history variables (multi-module).
 
-**Status:** In progress. 17/30. Remaining candidate pool documented in TODO.md
-(vendor missing community modules, or add more single-file specs from
-tlaplus/Examples and muratdem/PlusCal-examples with authored configs).
+**Imported second batch (8 specs, corpus 17 -> 25).**
+
+| spec | domain | states | sites | killed | surv | err | score |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Queens | backtracking-search | 785 | 71 | 20 | 16 | 35 | 55.6% |
+| DijkstraMutex | mutual-exclusion | 660 | 89 | 17 | 34 | 38 | 33.3% |
+| AbaAsynByz | byzantine-agreement | 13633 | 510 | 21 | 92 | 397 | 18.6% |
+| BcastFolklore | reliable-broadcast | 2632 | 136 | 14 | 80 | 42 | 14.9% |
+| Cf1sFolklore | condition-based-consensus | 10016 | 191 | 22 | 94 | 75 | 19.0% |
+| NbacgGuer01 | non-blocking-atomic-commit | 24922 | 186 | 20 | 100 | 66 | 16.7% |
+| AcpSb | atomic-commitment | 54944 | 167 | 4 | 144 | 19 | 2.7% |
+| ABCorrectness | protocol-refinement | 20 | 44 | 10 | 6 | 28 | 62.5% |
+
+Sources: `Queens`/`DijkstraMutex` from the TLA+ Toolbox standalone examples
+(`Queens.zip`, `DijkstraMutex.zip`); the four Byzantine/broadcast/consensus specs
+from the Konnov et al. benchmark set under `test-model/examples`
+(`aba-asyn-byz`, `bcastFolklore`, `cf1s-folklore`, `nbacg_guer01`); `AcpSb` from
+`acp/ACP_SB` (Charron-Bost & Merz); `ABCorrectness` from
+`SpecifyingSystems/TLC/ABCorrectness` (Lamport). All baselines model-check clean
+under the pared invariant-oracle configs. `Queens` needs `CHECK_DEADLOCK FALSE`
+(search terminates) and `N=4`; `DijkstraMutex` uses `Proc={p1,p2}` to bound the
+state space; the Byzantine/broadcast/consensus specs keep their `StateConstraint`.
+
+**Two-spec-family caveat (AcpSb).** The mutation engine mutates only the **root**
+module's AST. `ACP_SB` ships with a thin `ACP_SB_TLC` wrapper (`EXTENDS ACP_SB,
+TLC`); campaigning the wrapper yielded a degenerate 16 sites / 0 kills because the
+protocol logic lives in the extended base. Retargeting the campaign directly at
+`ACP_SB` (model values declared in the cfg — no `EXTENDS TLC` needed) restored
+167 real mutation sites. The resulting 2.7% score is a genuine, informative
+result: a pure type invariant is a very weak oracle for a commit protocol. The
+sibling `ACP_NB` (which `EXTENDS ACP_SB`) was **dropped** — as a root it would
+only mutate the NB-specific additions and miss the inherited base logic.
+
+**Rejected this batch.** `bcastByz` — `EXTENDS ...Functions` (community module,
+not bundled); `AlternatingBit` — its bounding `SeqConstraint`/`msgQLen` live in
+the MC wrapper, so the base module is unbounded as a root campaign;
+`MissionariesAndCannibals` — no named `Spec` formula (puzzle run via a
+goal-negation invariant in the Toolbox); the memory family
+(`InternalMemory`/`WriteThroughCache`) — interface constants supplied via
+`INSTANCE` substitution (not cfg-expressible).
+
+**Status:** In progress. 25/30. Remaining candidate pool documented in TODO.md
+(vendor the community modules to unlock `Huang`/`YoYo`/`FiniteMonotonic`/`EWD998`/
+`bcastByz`, or mine more single-file specs).
 
 ## Last Updated
+
+2026-09-28 — **E9 corpus growth (batch 2)**: +8 specs (Queens, DijkstraMutex,
+AbaAsynByz, BcastFolklore, Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness),
+corpus n=17 -> 25. Notable: the AcpSb root-module retarget (2.7% weak-oracle
+result) and ABCorrectness (62.5%, strongest new oracle).
 
 2026-09-28 — **E9 corpus growth**: +7 specs (Lock, Peterson, SimpleAllocator,
 SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree),

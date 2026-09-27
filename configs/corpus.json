@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=17 (2026-09-28: added Lock, Peterson, SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree from tlaplus/Examples test-model, each with a validated clean baseline; growing toward the n>=30 target). 2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal.",
+  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=25 (2026-09-28: added Lock, Peterson, SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree, then a second batch of Queens, DijkstraMutex, AbaAsynByz, BcastFolklore, Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness from tlaplus/Examples test-model and the TLA+ Toolbox examples, each with a validated clean baseline; growing toward the n>=30 target). 2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal.",
   "operator_sets": {
     "all": "--all-operators"
   },
@@ -236,6 +236,118 @@
       "timeout_seconds": 30,
       "source": "tlaplus/Examples test-model (SpanningTree, MIT)",
       "notes": "Distributed spanning-tree construction on a fixed 5-node graph. EXTENDS Integers, FiniteSets. Needs CHECK_DEADLOCK FALSE (terminates). 1236 states. Imported 2026-09-28. Liveness/Safety/AllNodesDirectChildren properties dropped (TypeOK-only oracle). Baseline: 68 sites, 7 killed, 35 survived, 25 error, 16.7%."
+    },
+    {
+      "name": "Queens",
+      "tier": 1,
+      "domain": "backtracking-search",
+      "tla": "input/external/Queens/Queens.tla",
+      "cfg": "input/external/Queens/Queens.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 4",
+      "invariants": ["TypeInvariant", "Invariant"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "TLA+ Toolbox standalone examples (Queens.zip, MIT)",
+      "notes": "N-Queens backtracking search (Merz). EXTENDS Naturals, Sequences. Needs CHECK_DEADLOCK FALSE (search terminates when todo empties). N=4 -> 785 states. Imported 2026-09-28. Liveness (Termination) dropped; both safety invariants kept. Baseline: 71 sites, 20 killed, 16 survived, 35 error, 55.6%."
+    },
+    {
+      "name": "DijkstraMutex",
+      "tier": 1,
+      "domain": "mutual-exclusion",
+      "tla": "input/external/DijkstraMutex/DijkstraMutex.tla",
+      "cfg": "input/external/DijkstraMutex/DijkstraMutex.cfg",
+      "operators": "--all-operators",
+      "constants": "Proc = {p1, p2}; defaultInitValue = model value",
+      "invariants": ["MutualExclusion"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "TLA+ Toolbox standalone examples (DijkstraMutex.zip, MIT)",
+      "notes": "Dijkstra's mutual-exclusion algorithm (PlusCal). EXTENDS Integers. Proc reduced to 2 to bound the state space (660 states). Imported 2026-09-28. Liveness dropped; MutualExclusion safety invariant kept. Baseline: 89 sites, 17 killed, 34 survived, 38 error, 33.3%."
+    },
+    {
+      "name": "AbaAsynByz",
+      "tier": 1,
+      "domain": "byzantine-agreement",
+      "tla": "input/external/AbaAsynByz/aba_asyn_byz.tla",
+      "cfg": "input/external/AbaAsynByz/aba_asyn_byz.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 4; T = 1; F = 1",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (aba-asyn-byz, Konnov et al. benchmark, MIT)",
+      "notes": "Asynchronous Byzantine agreement (Bracha-Toueg). EXTENDS Naturals, TLC, TLCExt. Uses CONSTRAINT StateConstraint to bound message counters (13633 states). Imported 2026-09-28. LTL properties/POSTCONDITION dropped (TypeOK-only oracle). Baseline: 510 sites, 21 killed, 92 survived, 397 error, 18.6%."
+    },
+    {
+      "name": "BcastFolklore",
+      "tier": 1,
+      "domain": "reliable-broadcast",
+      "tla": "input/external/BcastFolklore/bcastFolklore.tla",
+      "cfg": "input/external/BcastFolklore/bcastFolklore.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 4; T = 1; F = 1",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (bcastFolklore, Konnov et al. benchmark, MIT)",
+      "notes": "Folklore reliable broadcast under crash faults. EXTENDS Naturals, TLC. CONSTRAINT StateConstraint bounds the run (2632 states). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 136 sites, 14 killed, 80 survived, 42 error, 14.9%."
+    },
+    {
+      "name": "Cf1sFolklore",
+      "tier": 1,
+      "domain": "condition-based-consensus",
+      "tla": "input/external/Cf1sFolklore/cf1s_folklore.tla",
+      "cfg": "input/external/Cf1sFolklore/cf1s_folklore.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 4; T = 1; F = 1",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (cf1s-folklore, Konnov et al. benchmark, MIT)",
+      "notes": "One-step condition-based consensus (folklore). EXTENDS Naturals, FiniteSets, TLC. CONSTRAINT StateConstraint bounds the run (10016 states). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 191 sites, 22 killed, 94 survived, 75 error, 19.0%."
+    },
+    {
+      "name": "NbacgGuer01",
+      "tier": 1,
+      "domain": "non-blocking-atomic-commit",
+      "tla": "input/external/NbacgGuer01/nbacg_guer01.tla",
+      "cfg": "input/external/NbacgGuer01/nbacg_guer01.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 3",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (nbacg_guer01, Konnov et al. benchmark, MIT)",
+      "notes": "Non-blocking atomic commit (Guerraoui 2001). EXTENDS Naturals, FiniteSets. N=3 -> 24922 states (finite without an added constraint). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 186 sites, 20 killed, 100 survived, 66 error, 16.7%."
+    },
+    {
+      "name": "AcpSb",
+      "tier": 1,
+      "domain": "atomic-commitment",
+      "tla": "input/external/AcpSb/ACP_SB.tla",
+      "cfg": "input/external/AcpSb/ACP_SB.cfg",
+      "operators": "--all-operators",
+      "constants": "participants = {p0, p1, p2}; waiting/notsent/undecided/commit/abort/yes/no = model values",
+      "invariants": ["TypeInv"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (acp/ACP_SB, Charron-Bost & Merz, MIT)",
+      "notes": "Atomic Commitment Protocol, silent-decision variant (Charron-Bost & Merz). Campaign targets the ACP_SB root module directly (not the thin ACP_SB_TLC wrapper) so mutations hit the protocol logic; model values are declared in the cfg without EXTENDS TLC. Needs CHECK_DEADLOCK FALSE. 54944 states. Imported 2026-09-28. Liveness/AllDecide dropped; TypeInv-only oracle. Baseline: 167 sites, 4 killed, 144 survived, 19 error, 2.7% -- an intentionally weak type-invariant oracle for a commit protocol."
+    },
+    {
+      "name": "ABCorrectness",
+      "tier": 1,
+      "domain": "protocol-refinement",
+      "tla": "input/external/ABCorrectness/ABCorrectness.tla",
+      "cfg": "input/external/ABCorrectness/ABCorrectness.cfg",
+      "operators": "--all-operators",
+      "constants": "Data = {d1, d2}",
+      "invariants": ["TypeInv"],
+      "specification": "ABCSpec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (SpecifyingSystems/TLC/ABCorrectness, Lamport, MIT)",
+      "notes": "Abstract correctness spec of the Alternating-Bit protocol (Lamport, Specifying Systems). EXTENDS Naturals, single module. 20 states. Imported 2026-09-28. Liveness (InfOftenOutOfSync) dropped; TypeInv oracle. Baseline: 44 sites, 10 killed, 6 survived, 28 error, 62.5%."
     }
   ]
 }
