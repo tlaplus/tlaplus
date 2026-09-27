@@ -248,7 +248,7 @@ public class MutationEngine {
               .append(csv(r.details)).append(',')
               .append(timings.get(i)).append('\n');
         }
-        if (csvOut.getParent() != null) {
+        if (csvOut.getParent() != null && !Files.isDirectory(csvOut.getParent())) {
             Files.createDirectories(csvOut.getParent());
         }
         Files.write(csvOut, sb.toString().getBytes(StandardCharsets.UTF_8));
@@ -295,9 +295,10 @@ public class MutationEngine {
             }
             int removed = sites.size() - kept.size();
             System.out.printf(
-                    "Equivalent-mutant filter: removed %d dead-code site(s) "
-                    + "(%d unreachable-def, %d in THEOREM); %d remain.%n",
-                    removed, filter.deadDefCount(), filter.deadTheoremCount(), kept.size());
+                    "Equivalent-mutant filter: removed %d dead-code mutation site(s); "
+                    + "%d site(s) remain. Dead units: %d unreachable definition(s), "
+                    + "%d THEOREM(s).%n",
+                    removed, kept.size(), filter.deadDefCount(), filter.deadTheoremCount());
             return kept;
         } catch (RuntimeException e) {
             System.out.println("Equivalent-mutant filter failed (" + e.getMessage()
