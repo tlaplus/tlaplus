@@ -1,5 +1,39 @@
 # Decisions
 
+## 2026-09-28: Report subsuming mutation score, not raw kill count
+
+**Decision:**
+Add a `--subsume` mode to `scripts/analyze_campaign.py` that computes *dynamic
+subsumption* over a multi-config kill matrix (one CSV per config/oracle applied
+to the same spec, mutants aligned by `(operator,line,index)`), following Ammann
+et al. 2014 and Papadakis et al. 2016. The raw mutation score double-counts
+redundant mutants; the subsuming (minimal) set is the honest denominator.
+
+**Definitions used.**
+- kill-vector `killvec(m)` = set of configs that report `KILLED` for `m`.
+- `m` is *killable* iff `killvec(m)` is non-empty (ERROR/SURVIVED-only excluded).
+- `m1` subsumes `m2` iff `killvec(m1) ⊆ killvec(m2)`.
+- equal kill-vectors ⇒ mutually subsuming ⇒ **redundant** (keep one rep).
+- **subsuming set** = one representative per distinct kill-vector that is
+  *minimal* under set-inclusion (no other distinct vector is a proper subset).
+  A suite killing all subsuming mutants kills every killable mutant.
+
+**Validation (E1 ladder, TwoPhase under L0⊂L1⊂L2).** 47 sites, 18 always-ERROR,
+10 always-SURVIVED, 19 killable. Because the three oracles form a *refinement
+chain*, the kill-vectors are nested (`{L2} ⊂ {L1,L2} ⊂ {L0,L1,L2}`), so all 19
+killable mutants collapse to **1 subsuming mutant** (`ROR(=→/=)` at line 108,
+killable only under the strongest oracle L2) — a 94.7% redundancy reduction.
+
+**Caveat.** The near-total collapse is a property of chain-structured oracles;
+suites of *incomparable* configs would yield several incomparable subsuming
+mutants. The tool is general — the E1 chain is simply the extreme case that most
+starkly shows how raw kill counts over-report.
+
+**Alternatives considered.** Static/structural subsumption (operator-level
+domination rules) was rejected: it needs per-operator semantic lattices we do
+not have, and dynamic subsumption falls straight out of the CSVs we already
+produce.
+
 ## 2026-09-28: Invariant-strengthening = oracle-scoped strengthening mutation
 
 **Decision:**

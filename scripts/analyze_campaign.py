@@ -11,6 +11,7 @@ Usage:
   scripts/analyze_campaign.py --by-operator FILE.csv [FILE2.csv ...]
   scripts/analyze_campaign.py --cost FILE.csv [FILE2.csv ...]
   scripts/analyze_campaign.py --oracle FILE.csv [FILE2.csv ...]
+  scripts/analyze_campaign.py --subsume CFG1.csv CFG2.csv [CFG3.csv ...]
 
 With multiple files, --by-operator and --cost aggregate across the whole set
 (corpus-wide E3/E4 tables).
@@ -147,6 +148,102 @@ def oracle(paths):
               "under this operator set.")
 
 
+def _config_label(path):
+    base = path.rsplit("/", 1)[-1]
+    return base[:-4] if base.endswith(".csv") else base
+
+
+def subsume(paths):
+    """Dynamic subsumption / redundancy analysis over a multi-config kill matrix.
+
+    Each input CSV is treated as one "test" (a distinct config/oracle applied to
+    the *same* spec, so mutants align by (operator,line,index)). For every mutant
+    m we form its kill-vector killvec(m) = { configs that report KILLED }.
+
+    Following dynamic subsumption (Ammann et al. 2014; Papadakis et al. 2016):
+      * m is *killable* iff killvec(m) is non-empty.
+      * m1 subsumes m2 iff killvec(m1) is a subset of killvec(m2) (detecting the
+        harder mutant m1 guarantees detecting m2).
+      * mutants with identical kill-vectors are mutually subsuming => *redundant*
+        (only one representative is worth keeping).
+      * the *subsuming (minimal) mutant set* keeps one representative per distinct
+        kill-vector that is minimal under set-inclusion (no other distinct vector
+        is a proper subset of it). A suite that kills all subsuming mutants kills
+        every killable mutant, so the raw mutation score over-counts redundant
+        mutants; the subsuming score does not.
+
+    Reports the redundancy reduction (killable -> subsuming) and which operators
+    retain non-redundant killing power.
+    """
+    if len(paths) < 2:
+        print("--subsume needs >=2 config CSVs over the same spec "
+              "(one 'test' each)", file=sys.stderr)
+        sys.exit(1)
+    labels = [_config_label(p) for p in paths]
+    # kill matrix: mutant key -> {label: outcome}
+    matrix = defaultdict(dict)
+    specs = set()
+    for path, lab in zip(paths, labels):
+        for r in load(path):
+            matrix[key(r)][lab] = r["outcome"]
+            specs.add(r["spec"])
+
+    total = len(matrix)
+    killvec = {}      # mutant -> frozenset(labels that KILLED it)
+    always_error = 0
+    for k, row in matrix.items():
+        killed_in = frozenset(lab for lab, out in row.items() if out == "KILLED")
+        if killed_in:
+            killvec[k] = killed_in
+        elif all(row.get(lab) == "ERROR" for lab in labels):
+            always_error += 1
+    killable = len(killvec)
+    surviving = total - killable - always_error
+
+    # group killable mutants by identical kill-vector (redundancy classes)
+    by_vec = defaultdict(list)
+    for k, v in killvec.items():
+        by_vec[v].append(k)
+    distinct = set(by_vec)
+    # minimal (subsuming) kill-vectors: no other distinct vector is a proper subset
+    subsuming_vecs = [v for v in distinct
+                      if not any(w < v for w in distinct if w != v)]
+    redundant = killable - len(distinct)
+
+    label = f"{len(paths)} configs over " + \
+            (next(iter(specs)) if len(specs) == 1 else f"{len(specs)} specs")
+    print(f"# dynamic subsumption / redundancy analysis ({label})")
+    print(f"  configs (tests): {', '.join(labels)}")
+    print(f"  mutants={total} killable={killable} surviving={surviving} "
+          f"always-error={always_error}")
+    print(f"  distinct kill-vectors={len(distinct)} "
+          f"redundant mutants={redundant} "
+          f"subsuming set={len(subsuming_vecs)}")
+    if killable:
+        print(f"  redundancy reduction: {killable} killable -> "
+              f"{len(subsuming_vecs)} subsuming "
+              f"({100.0 * (killable - len(subsuming_vecs)) / killable:.1f}% pruned)")
+
+    print("\nkill-vector classes (subset order; '*' = subsuming/minimal):")
+    for v in sorted(distinct, key=lambda s: (len(s), sorted(s))):
+        mark = "*" if v in subsuming_vecs else " "
+        members = by_vec[v]
+        cfgs = "{" + ",".join(sorted(v)) + "}"
+        print(f"  {mark} {cfgs:<28} mutants={len(members)}")
+
+    print("\nsubsuming mutants (minimal set — non-redundant killing power):")
+    subsuming_ops = defaultdict(int)
+    for v in sorted(subsuming_vecs, key=lambda s: (len(s), sorted(s))):
+        for op, line, idx in sorted(by_vec[v]):
+            subsuming_ops[op] += 1
+            cfgs = "{" + ",".join(sorted(v)) + "}"
+            print(f"  {op} at line {line} [index {idx}]  killed-by={cfgs}")
+    if subsuming_ops:
+        print("\noperators contributing subsuming mutants:")
+        for op in sorted(subsuming_ops, key=lambda o: (-subsuming_ops[o], o)):
+            print(f"  {op:<28} {subsuming_ops[op]}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*")
@@ -154,6 +251,9 @@ def main():
     ap.add_argument("--by-operator", nargs="+", metavar="FILE")
     ap.add_argument("--cost", nargs="+", metavar="FILE")
     ap.add_argument("--oracle", nargs="+", metavar="FILE")
+    ap.add_argument("--subsume", nargs="+", metavar="FILE",
+                    help="multi-config kill matrix over the same spec; reports "
+                         "subsuming/redundant mutants")
     args = ap.parse_args()
 
     if args.diff:
@@ -164,6 +264,8 @@ def main():
         cost(args.cost)
     elif args.oracle:
         oracle(args.oracle)
+    elif args.subsume:
+        subsume(args.subsume)
     elif args.files:
         for f in args.files:
             summarize(f)

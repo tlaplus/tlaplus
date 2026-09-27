@@ -572,10 +572,59 @@ valid strengthenings. `OracleDemo`'s invariants are positive-position
 conjunctions, so the demonstration is unaffected. Applying E7 across the full
 corpus (and polarity-aware enumeration) is future work.
 
+## E8 — Subsuming/redundant mutant analysis (dynamic subsumption)
+
+**Research question.** How much does the *raw* mutation score over-report kill
+strength once redundant mutants are collapsed? Report the subsuming (minimal)
+mutant set instead of the raw kill count.
+
+**Method.** New `--subsume` mode in `scripts/analyze_campaign.py` treats each
+config CSV as one "test", builds the kill matrix over the shared
+`(operator,line,index)` mutant keys, and computes dynamic subsumption (Ammann
+et al. 2014; Papadakis et al. 2016): kill-vectors, redundancy classes (equal
+vectors), and the minimal set (kill-vectors with no proper-subset among the
+distinct vectors). See DECISIONS.md for exact definitions.
+
+**Command.**
+
+```bash
+python3 scripts/analyze_campaign.py --subsume \
+  results/e1_monotonicity/TwoPhase_L0.csv \
+  results/e1_monotonicity/TwoPhase_L1.csv \
+  results/e1_monotonicity/TwoPhase_L2.csv
+```
+
+**Result (E1 ladder, TwoPhase, L0⊂L1⊂L2, same 47 sites).**
+
+| quantity | value |
+| --- | --- |
+| mutants | 47 |
+| always-ERROR (excluded) | 18 |
+| always-SURVIVED | 10 |
+| killable | 19 |
+| distinct kill-vectors | 3 |
+| redundant mutants | 16 |
+| **subsuming set** | **1** |
+| redundancy pruned | **94.7%** |
+
+Kill-vectors are nested because the oracles are a refinement chain:
+`{L2} ⊂ {L1,L2} ⊂ {L0,L1,L2}`. The single subsuming mutant is `ROR(=→/=)` at
+line 108 (killable only under the strongest oracle L2); killing it guarantees
+killing the other 18. So the raw "19 killed" collapses to **1** non-redundant
+mutant.
+
+**Status:** Completed (tool validated on E1).
+
+**Caveat.** The near-total collapse is specific to chain-structured oracles;
+suites of incomparable configs yield several incomparable subsuming mutants. The
+`--subsume` implementation is general and handles arbitrary kill matrices —
+richer corpora with independent configs are future work.
+
 ## Last Updated
 
-2026-09-28 — **E7 invariant-strengthening operators** added (oracle-scoped
-strengthening mutation; see below and DECISIONS.md).
+2026-09-28 — **E8 subsuming/redundant mutant analysis** added (`--subsume`;
+dynamic subsumption over the E1 kill matrix; 19 killable → 1 subsuming). Prior:
+E7 invariant-strengthening operators (see below and DECISIONS.md).
 
 2026-09-27 — **corrected-oracle re-run (E6).** Fixed the outcome classifier
 (genuine `VIOLATION_*` = KILLED; eval/config/parse errors = ERROR), dropped the
