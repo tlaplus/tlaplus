@@ -16,36 +16,77 @@ changes not yet committed).
 > now requires a genuine `VIOLATION_*` TLC status; evaluation/config/parse
 > errors are `ERROR`, not kills. `TestArithSeq` was **dropped** from the corpus
 > (all 39 of its "kills" were TLC `GENERAL` errors — a degenerate spec). The
-> canonical corpus is now **10 specs**. Pre-2026-09-27 scores in the git history
-> were inflated by false kills and must not be cited.
+> canonical corpus is now **30 specs** (grown from 10; see "Corpus growth").
+> Pre-2026-09-27 scores in the git history were inflated by false kills and must
+> not be cited.
+
+> **30-spec refresh (2026-09-28).** The corpus-baseline (below) and per-operator
+> (E3) tables were re-run across all 30 specs and now include the **COI**
+> (negation-insertion `P`→`~P`) operator, which was added after the initial
+> all-operator run. Data: `results/2026-09-27_b63624258/` (ROR…LVR) merged with
+> `results/2026-09-27_coi/` (COI); a single `--all-operators` run on the
+> COI-enabled jar reproduces the same totals.
 
 ---
 
-## Corpus baseline (all operators) — corrected oracle, 10 specs
+## Corpus baseline (all operators) — 30 specs
 
-Data: `results/2026-09-27_e6_baseline/<spec>.csv` (unfiltered). Regenerate the
-table with `scripts/analyze_campaign.py results/2026-09-27_e6_baseline/*.csv`
-(exclude `TestArithSeq`). `ERR·TO` = evaluation/config errors + timeouts
-(excluded from the score denominator).
+Data: `results/2026-09-27_b63624258/<spec>/campaign.csv` (`--all-operators`)
+merged with `results/2026-09-27_coi/` (COI). Regenerate with
+`scripts/gen_corpus_tables.py results/2026-09-27_merged --exclude-op-specs Ewd998ChanID`.
+`ERR·TO` = evaluation/config errors + timeouts (excluded from the score
+denominator).
 
-| Spec               | Tier | Domain               | Sites | Killed | Survived | ERR·TO | Score  |
-|--------------------|------|----------------------|-------|--------|----------|--------|--------|
-| TwoPhase           | 0    | distributed-commit   | 47    | 14     | 15       | 18     | 48.3%  |
-| TCommit            | 0    | distributed-commit   | 25    | 6      | 12       | 7      | 33.3%  |
-| Counter            | 0    | vacuity-demo         | 19    | 7      | 1        | 11     | 87.5%  |
-| EWD840             | 1    | termination-detection| 103   | 21     | 45       | 37     | 31.8%  |
-| CoffeeCan          | 1    | reduction-puzzle     | 97    | 14     | 32       | 51     | 30.4%  |
-| ReadersWriters     | 1    | concurrency-safety   | 90    | 11     | 35       | 44     | 23.9%  |
-| CigaretteSmokers   | 1    | synchronization      | 35    | 11     | 5        | 19     | 68.8%  |
-| Chameneos          | 1    | rendezvous           | 76    | 21     | 11       | 44     | 65.6%  |
-| Prisoners          | 1    | coordination-puzzle  | 86    | 20     | 22       | 44     | 47.6%  |
-| DiningPhilosophers | 1    | concurrency-deadlock | 109   | 23     | 27       | 59     | 46.0%  |
-| **Corpus**         |      |                      | 687   | 148    | 205      | 334    | 41.9%  |
+| Spec | Tier | Domain | Sites | Killed | Survived | ERR·TO | Score |
+|------|------|--------|-------|--------|----------|--------|-------|
+| TwoPhase | 0 | distributed-commit | 99 | 21 | 25 | 53 | 45.7% |
+| TCommit | 0 | distributed-commit | 45 | 10 | 19 | 16 | 34.5% |
+| Counter | 0 | vacuity-demo | 29 | 11 | 1 | 17 | 91.7% |
+| EWD840 | 1 | termination-detection | 167 | 37 | 67 | 63 | 35.6% |
+| CoffeeCan | 1 | reduction-puzzle | 131 | 24 | 46 | 61 | 34.3% |
+| ReadersWriters | 1 | concurrency-safety | 136 | 20 | 46 | 70 | 30.3% |
+| CigaretteSmokers | 1 | synchronization | 59 | 18 | 7 | 34 | 72.0% |
+| Chameneos | 1 | rendezvous | 98 | 28 | 13 | 57 | 68.3% |
+| Prisoners | 1 | coordination-puzzle | 126 | 27 | 32 | 67 | 45.8% |
+| DiningPhilosophers | 1 | concurrency-deadlock | 161 | 39 | 36 | 86 | 52.0% |
+| Lock | 1 | mutual-exclusion | 94 | 36 | 4 | 54 | 90.0% |
+| Peterson | 1 | mutual-exclusion | 141 | 55 | 15 | 71 | 78.6% |
+| SimpleAllocator | 1 | resource-allocation | 273 | 24 | 83 | 166 | 22.4% |
+| SchedulingAllocator | 1 | resource-scheduling | 255 | 63 | 75 | 117 | 45.7% |
+| AsyncTerminationDetection | 1 | termination-detection | 300 | 23 | 83 | 194 | 21.7% |
+| SingleLaneBridge | 1 | traffic-mutual-exclusion | 211 | 70 | 69 | 72 | 50.4% |
+| SpanTree | 1 | spanning-tree | 100 | 15 | 51 | 34 | 22.7% |
+| Queens | 1 | backtracking-search | 94 | 30 | 20 | 44 | 60.0% |
+| DijkstraMutex | 1 | mutual-exclusion | 192 | 28 | 47 | 117 | 37.3% |
+| AbaAsynByz | 1 | byzantine-agreement | 613 | 42 | 144 | 427 | 22.6% |
+| BcastFolklore | 1 | reliable-broadcast | 215 | 29 | 115 | 71 | 20.1% |
+| Cf1sFolklore | 1 | condition-based-consensus | 309 | 44 | 152 | 113 | 22.4% |
+| NbacgGuer01 | 1 | non-blocking-atomic-commit | 318 | 32 | 176 | 110 | 15.4% |
+| AcpSb | 1 | atomic-commitment | 308 | 8 | 230 | 70 | 3.4% |
+| ABCorrectness | 1 | protocol-refinement | 75 | 18 | 9 | 48 | 66.7% |
+| Ewd998 | 1 | termination-detection | 456 | 71 | 65 | 320 | 52.2% |
+| Ewd998Chan | 1 | termination-detection | 193 | 36 | 49 | 108 | 42.4% |
+| Ewd998ChanID | 1 | termination-detection | 3119 | 12 | 311 | 2796 | 3.7% |
+| BcastByz | 1 | byzantine-broadcast | 235 | 40 | 152 | 43 | 20.8% |
+| Huang | 1 | termination-detection | 116 | 10 | 44 | 62 | 18.5% |
+| **Corpus** | | | 8668 | 921 | 2186 | 5561 | 29.6% |
 
-The corrected corpus score is **41.9%** (was an inflated ~70% under the buggy
-classifier). The large `ERR·TO` column is dominated by numeric-literal mutations
-(`LVR(n→n±1)`) that make TLC overflow (`TLC_INTEGER_TOO_BIG`) — these are now
-correctly `ERROR`, not kills (see E3). Outcomes are deterministic across runs.
+The corpus mutation score across all 30 specs is **29.6%** (921 killed /
+(921 + 2186 survived); 5561 `ERR·TO` excluded). Scores span **3.4%–91.7%**:
+demo/mutex specs (Counter 91.7%, Lock 90.0%, Peterson 78.6%) sit at the top,
+while type-only oracles on large protocols (AcpSb 3.4%, Ewd998ChanID 3.7%,
+NbacgGuer01 15.4%) sit at the bottom — their invariants observe too little of the
+state to detect most mutations. The large `ERR·TO` column is dominated by
+numeric-literal mutations (`LVR(n→n±1)`, ~1500 mutants that overflow with
+`TLC_INTEGER_TOO_BIG`) and by COI/ROR mutations that leave the next-state
+relation unspecified — all correctly `ERROR`, not kills (see E3). Outcomes are
+deterministic across runs. **Ewd998ChanID** (3119 sites, deep INSTANCE stack,
+~90% eval-errors) is included here but excluded from the per-operator error rates
+in E3.
+
+> Adding the **COI** operator raised the corpus score from **25.8%** (ROR…LVR
+> only: 6865 sites, 537/1546) to **29.6%**, contributing 380 kills at a 38.6%
+> kill rate — above the corpus average (see E3).
 
 ### Corpus growth (2026-09-27)
 
@@ -169,59 +210,87 @@ Command:
 scripts/analyze_campaign.py --by-operator results/tier1/EWD840.csv
 ```
 
-### Corpus-wide per-operator table (corrected oracle, 10 specs, 687 mutants)
+### Corpus-wide per-operator table (30 specs, 8668 mutants)
 
 ```bash
-scripts/analyze_campaign.py --by-operator results/2026-09-27_e6_baseline/*.csv
-# (exclude TestArithSeq)
+scripts/gen_corpus_tables.py results/2026-09-27_merged --exclude-op-specs Ewd998ChanID
 ```
 
-`ERR` = TLC evaluation/config errors (excluded from kill%). Sorted by kill% then
-volume; `nan%` rows produce *only* errors (no killable or survivable outcome).
+`ERR·TO` = TLC evaluation/config errors + timeouts (excluded from kill%). Sorted
+by kill% then volume; `nan%` rows produce *only* errors (no killable or
+survivable outcome). **Ewd998ChanID is excluded** (its deep INSTANCE stack yields
+a ~90%-error profile that skews per-operator error rates).
 
-| Operator              | Killed | Surv | ERR | Kill% | | Operator              | Killed | Surv | ERR | Kill% |
-|-----------------------|--------|------|-----|-------|-|-----------------------|--------|------|-----|-------|
-| AOR(+→-)              | 13     | 0    | 1   | 100%  | | ROR(=→/=)             | 25     | 30   | 88  | 45.5% |
-| ROR(\leq→<)           | 3      | 0    | 0   | 100%  | | COD(~→drop)           | 7      | 9    | 0   | 43.8% |
-| ROR(\leq→\geq)        | 3      | 0    | 0   | 100%  | | COR(\land→=>)         | 7      | 10   | 12  | 41.2% |
-| ROR(\subseteq→\in)    | 2      | 0    | 3   | 100%  | | ROR(<→>)              | 2      | 3    | 0   | 40.0% |
-| ROR(\geq→>)           | 5      | 1    | 0   | 83.3% | | LVR(FALSE→TRUE)       | 2      | 6    | 0   | 25.0% |
-| ROR(\in→\notin)       | 30     | 6    | 8   | 83.3% | | LVR(TRUE→FALSE)       | 2      | 6    | 3   | 25.0% |
-| AOR(-→+)              | 10     | 2    | 0   | 83.3% | | COR(=>→\land)         | 3      | 10   | 1   | 23.1% |
-| ROR(<→\leq)           | 4      | 1    | 0   | 80.0% | | COR(=>→\lor)          | 3      | 10   | 1   | 23.1% |
-| SOR(\union→\intersect)| 7      | 3    | 1   | 70.0% | | QOR(\E→\A, bounded)   | 3      | 10   | 1   | 23.1% |
-| AOR(*→+)              | 2      | 1    | 0   | 66.7% | | QOR(\A→\E, bounded)   | 2      | 20   | 0   | 9.1%  |
-| AOR(*→\div)           | 2      | 1    | 0   | 66.7% | | **Zero killers**      |        |      |     |       |
-| SOR(\union→\)         | 6      | 4    | 1   | 60.0% | | ROR(>→\geq)           | 0      | 6    | 0   | 0%    |
-| ROR(/=→=)             | 5      | 4    | 1   | 55.6% | | ROR(\notin→\in)       | 0      | 6    | 0   | 0%    |
-| **Pure-error (nan%)** |        |      |     |       | | TOR(<>→[]) / TOD(<>→drop)| 0   | 11   | 0   | 0%    |
-| LVR(n→n+1)            | 0      | 0    | 113 | nan%  | | TOR([]→<>) / TOD([]→drop)| 0   | 14   | 10  | 0%    |
-| LVR(n→n-1)            | 0      | 0    | 77  | nan%  | | AOR(%→\div)           | 0      | 3    | 0   | 0%    |
-| SEQ(Head→Tail)        | 0      | 0    | 1   | nan%  | | SOR(\intersect→…)     | 0      | 1+1  | 0   | 0%    |
-| SEQ(Tail→Head)        | 0      | 0    | 2   | nan%  | | COR(\equiv→=>)        | 0      | 1    | 0   | 0%    |
+| Operator | Killed | Surv | ERR·TO | Kill% |
+|----------|--------|------|--------|-------|
+| ROR(\subseteq→\in) | 10 | 0 | 11 | 100.0% |
+| SOR(\intersect→\) | 7 | 1 | 0 | 87.5% |
+| ROR(\in→\notin) | 129 | 39 | 32 | 76.8% |
+| SOR(\intersect→\union) | 6 | 2 | 0 | 75.0% |
+| AOR(+→-) | 44 | 21 | 6 | 67.7% |
+| SOR(\union→\intersect) | 15 | 16 | 2 | 48.4% |
+| ROR(\leq→<) | 7 | 8 | 0 | 46.7% |
+| COD(~→drop) | 19 | 23 | 0 | 45.2% |
+| AOR(*→+) | 4 | 5 | 0 | 44.4% |
+| SOR(\union→\) | 13 | 18 | 2 | 41.9% |
+| ROR(\leq→\geq) | 6 | 9 | 0 | 40.0% |
+| AOR(-→+) | 19 | 30 | 7 | 38.8% |
+| **COI(P→~P)** | **380** | **604** | **744** | **38.6%** |
+| ROR(<→\leq) | 10 | 19 | 0 | 34.5% |
+| ROR(/=→=) | 22 | 43 | 3 | 33.8% |
+| ROR(\geq→>) | 10 | 22 | 0 | 31.2% |
+| ROR(=→/=) | 99 | 247 | 321 | 28.6% |
+| AOR(*→\div) | 2 | 7 | 0 | 22.2% |
+| ROR(<→>) | 6 | 23 | 0 | 20.7% |
+| COR(\land→=>) | 17 | 66 | 50 | 20.5% |
+| COR(=>→\land) | 15 | 62 | 1 | 19.5% |
+| COR(=>→\lor) | 15 | 62 | 1 | 19.5% |
+| LVR(TRUE→FALSE) | 8 | 34 | 4 | 19.0% |
+| QOR(\E→\A, bounded) | 15 | 73 | 8 | 17.0% |
+| ROR(\notin→\in) | 2 | 10 | 0 | 16.7% |
+| QOR(\A→\E, bounded) | 20 | 122 | 4 | 14.1% |
+| ROR(>→\geq) | 2 | 16 | 0 | 11.1% |
+| LVR(FALSE→TRUE) | 7 | 66 | 2 | 9.6% |
+| TOR([]→<>) | 0 | 72 | 29 | 0.0% |
+| TOD([]→drop) | 0 | 72 | 29 | 0.0% |
+| TOR(<>→[]) | 0 | 37 | 0 | 0.0% |
+| TOD(<>→drop) | 0 | 37 | 0 | 0.0% |
+| COR(\equiv→=>) | 0 | 4 | 0 | 0.0% |
+| AOR(%→\div) | 0 | 3 | 0 | 0.0% |
+| AOR(\div→*) | 0 | 1 | 0 | 0.0% |
+| AOR(\div→%) | 0 | 1 | 0 | 0.0% |
+| LVR(n→n+1) | 0 | 0 | 972 | nan% |
+| LVR(n→n-1) | 0 | 0 | 525 | nan% |
+| SEQ(Head→Tail) | 0 | 0 | 8 | nan% |
+| SEQ(Tail→Head) | 0 | 0 | 4 | nan% |
 
-Corrected corpus-wide patterns (these **materially change** the pre-fix story):
+Corpus-wide patterns (30 specs):
 
-- **Numeric-literal offsets are pure noise, not "always-strong":** `LVR(n→n+1)`
-  and `LVR(n→n-1)` (190 mutants) produce **0 kills / 0 survivors — 100% TLC
-  errors** (mostly `TLC_INTEGER_TOO_BIG` overflow). Under the buggy classifier
-  these 190 counted as 100% kills and dominated the "always-strong" claim; that
-  claim was an artifact. `SEQ(Head↔Tail)` is likewise all-error (type mismatch).
-- **The genuinely strong killers are relational flips:** `ROR(\in→\notin)`
-  (83.3%), `ROR(\geq→>)` (83.3%), `ROR(<→\leq)` (80%), and the tightening
-  `ROR(\leq→<)/(\leq→\geq)/(\subseteq→\in)` (100% on small samples), plus
-  `AOR(+→-)` (100%). These flip a membership/boundary guard that a safety
-  invariant observes.
-- **`ROR(=→/=)` is the largest and now-mixed bucket** (143 outcomes): 25 killed,
-  30 survived, **88 errors** — only 45.5% kill (was reported 79.7%). Many `=→/=`
-  flips make the guard unsatisfiable or overflow rather than expose a bug.
-- **Consistently weak (≤10%)**: quantifier-*weakening* `QOR(\A→\E)` (9.1%),
-  temporal-*weakening* `TOR(<>→[])`/`TOD(<>→drop)` and `TOR([]→<>)`/`TOD([]→drop)`
-  (0%). These weaken an obligation a safety oracle structurally cannot observe —
-  candidate **selective-mutation exclusions** and motivation for
-  invariant-strengthening operators. This conclusion **survives** the fix.
-- Direction still matters: `ROR(=→/=)` (45.5%) > `ROR(/=→=)` (55.6%) is now close;
-  `QOR(\E→\A)` (strengthening, 23.1%) still beats `QOR(\A→\E)` (weakening, 9.1%).
+- **COI (negation insertion) is a strong, high-volume operator:** 380 killed /
+  604 survived / 744 `ERR·TO`, **38.6% kill%** — above the corpus average (29.6%)
+  and the third-largest kill *count* after `ROR(=→/=)` and `ROR(\in→\notin)`.
+  Wrapping a boolean-connective operand in `~` produces genuinely killable
+  mutants where relational flips don't reach; its errors come from negating
+  action conjuncts (primed-variable equalities) that leave the next-state
+  relation unspecified (`TLC_STATE_NOT_COMPLETELY_SPECIFIED_NEXT`) — correctly
+  `ERROR`, not kills.
+- **The genuinely strong killers are relational/set tightenings:**
+  `ROR(\subseteq→\in)` (100%), `ROR(\in→\notin)` (76.8%),
+  `SOR(\intersect→\)/(\intersect→\union)` (75–88%), `AOR(+→-)` (67.7%). These flip
+  a membership/boundary guard that a safety invariant observes.
+- **Numeric-literal offsets are pure noise:** `LVR(n→n+1)`/`LVR(n→n-1)` (1497
+  mutants) produce **0 kills / 0 survivors — all errors** (`TLC_INTEGER_TOO_BIG`
+  overflow); `SEQ(Head↔Tail)` is likewise all-error (type mismatch). Prime
+  candidates for **selective-mutation exclusion**.
+- **`ROR(=→/=)` is the largest bucket** (667 outcomes): 99 killed, 247 survived,
+  **321 errors** — 28.6% kill. Many `=→/=` flips make the guard unsatisfiable or
+  overflow rather than expose a bug.
+- **Consistently weak (≤17%):** temporal-*weakening* `TOR`/`TOD` (0% — 218
+  survivors, zero kills), quantifier-*weakening* `QOR(\A→\E)` (14.1%), boolean
+  `LVR` (9.6–19%). These weaken an obligation a safety oracle structurally cannot
+  observe — motivation for the invariant-strengthening operators (E1/E7).
+- **Direction still matters:** `ROR(/=→=)` (33.8%) > `ROR(=→/=)` (28.6%);
+  `QOR(\E→\A)` (strengthening, 17.0%) > `QOR(\A→\E)` (weakening, 14.1%).
 
 EWD840 (N=4) highlights (full table in the CSV):
 

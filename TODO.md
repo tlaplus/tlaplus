@@ -35,22 +35,42 @@ EXPERIMENTS.md E9.
   table (E3) across the full set (exclude Ewd998ChanID from per-operator error
   rates — outlier 90%-error profile); refresh `docs/module-coverage-statistics.md`.
 
-## Operator Implementation — Critical (implement in order)
+## Operator Implementation — Critical
 
-- [ ] **ROR**: relational operator replacement — `=`↔`#`, `<`↔`<=`↔`>`↔`>=`, `\in`↔`\notin`, `\subseteq`↔`\in` — `tlc2/tool/impl/RelationalOpSwapOperator.java`
-- [ ] **COI/COD**: insert/delete negation — `P` → `~P` (COI), `~P` → `P` (COD) — `tlc2/tool/impl/NegationInsertOperator.java`, `NegationDeleteOperator.java`
-- [ ] **COR extension**: add `=>`↔`/\`, `=>`↔`\/`, `<=>`↔`=>` variants alongside existing `\lor`↔`\land` — extend `LorLandSwapOperator` or add `ImplicationSwapOperator.java`
-- [ ] **QOR**: quantifier operator replacement — `\A`↔`\E` — `tlc2/tool/impl/QuantifierSwapOperator.java`
-- [ ] **TOR**: temporal operator replacement — `[]`↔`<>`, `<>[]`↔`[]<>` — `tlc2/tool/impl/TemporalOpSwapOperator.java`
-- [ ] **TOD**: temporal operator deletion — `[]P` → `P`, `<>P` → `P` — `tlc2/tool/impl/TemporalOpDeleteOperator.java`
-- [ ] **BBR**: replace boolean binary expression with `TRUE`/`FALSE` — `tlc2/tool/impl/BoolBinaryReplaceOperator.java`
-- [ ] **EVR**: replace expression with type-appropriate default (`0`, `{}`, `<<>>`, `TRUE`) — `tlc2/tool/impl/ExprValueReplaceOperator.java`
+Most "critical" operators are **already implemented** and wired into
+`--all-operators` (see `StandardMutationOperators.all()` +
+`NumeralOffsetOperator` + `NegationInsertOperator`). Verified against the source
+and the E6 per-operator CSVs.
+
+- [x] **ROR**: relational operator replacement — `=`↔`#`, `<`↔`<=`↔`>`↔`>=`,
+  `\in`↔`\notin`, `\subseteq`↔`\in` — `GenericOpSwapOperator` via
+  `StandardMutationOperators.rorAll()` (11 directed swaps).
+- [x] **COD**: delete negation — `~P` → `P` (`\lnot`→`$Nop` identity swap) —
+  `StandardMutationOperators.codLnotToNop()`.
+- [x] **COI**: insert negation — `P` → `~P`, scoped to boolean-connective
+  operands (`\land`/`\lor`/`=>`/`\equiv` and their list forms) so the inserted
+  `\lnot` is well-typed — `tlc2/tool/impl/NegationInsertOperator.java`
+  (2026-09-28). Structural AST insertion (not a token swap); built with the
+  SANY builtin `OpApplNode` constructor + `setArgs` splice.
+- [x] **COR extension**: `=>`↔`\land`, `=>`↔`\lor`, `\equiv`↔`=>`,
+  `\land`↔`=>` alongside the base `\lor`↔`\land` — `corAll()` + `LorLandSwapOperator`.
+- [x] **QOR**: quantifier operator replacement — `\A`↔`\E` (bounded + unbounded) —
+  `qorAll()`.
+- [x] **TOR**: temporal operator replacement — `[]`↔`<>` — `torAll()`.
+- [x] **TOD**: temporal operator deletion — `[]P`→`P`, `<>P`→`P` — `todAll()`.
+- [ ] **BBR**: replace boolean binary expression with `TRUE`/`FALSE` — `tlc2/tool/impl/BoolBinaryReplaceOperator.java` (structural node replacement; not yet implemented)
+- [ ] **EVR**: replace expression with type-appropriate default (`0`, `{}`, `<<>>`, `TRUE`) — `tlc2/tool/impl/ExprValueReplaceOperator.java` (structural node replacement; not yet implemented)
 
 ## Operator Implementation — High
 
-- [ ] **AOR**: arithmetic operator replacement — `+`↔`-`, `*`↔`\div` — `tlc2/tool/impl/ArithOpSwapOperator.java`
-- [ ] **LVR**: literal value replacement — `TRUE`↔`FALSE`, numeric `n`→`n±1` — `tlc2/tool/impl/LiteralValueReplaceOperator.java`
-- [ ] **SOR-set**: set operator replacement — `\union`↔`\intersect`↔`\` — `tlc2/tool/impl/SetOpSwapOperator.java`
+- [x] **AOR**: arithmetic operator replacement — `+`↔`-`, `*`↔`+`, `*`↔`\div`,
+  `\div`↔`%` — `StandardMutationOperators.aorAll()`.
+- [x] **LVR**: literal value replacement — `TRUE`↔`FALSE` (`lvrBoolAll()`) and
+  numeric `n`→`n±1` (`NumeralOffsetOperator`). Note: numeric offsets are
+  effectively pure-error noise on most specs (see E3) — candidate for
+  selective-mutation exclusion.
+- [x] **SOR-set**: set operator replacement — `\union`↔`\intersect`↔`\` —
+  `StandardMutationOperators.sorAll()`.
 - [ ] **QGW**: quantifier guard weakening — replace guard predicate `G` with a weaker `G'` such that `G' => G`; e.g. `i#j => P` → `i<j => P` — `tlc2/tool/impl/QuantifierGuardWeakenOperator.java`
 
 ## Operator Implementation — Medium (after Critical/High are stable)

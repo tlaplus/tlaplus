@@ -6,6 +6,7 @@ import java.util.List;
 import tlc2.TLC;
 import tlc2.tool.impl.LorLandSwapOperator;
 import tlc2.tool.impl.MutationOperator;
+import tlc2.tool.impl.NegationInsertOperator;
 import tlc2.tool.impl.NumeralOffsetOperator;
 import tlc2.tool.impl.SpecTransformer;
 import tlc2.tool.impl.StandardMutationOperators;
@@ -33,7 +34,7 @@ import util.UniqueString;
  *   <li>{@code --sor} — add all SOR-set (Set Operator Replacement) pairs</li>
  *   <li>{@code --lvr} — add LVR boolean (TRUE↔FALSE literal replacement)</li>
  *   <li>{@code --lvr-num} — add LVR numeric (n→n+1 and n→n-1 for integer literals)</li>
- *   <li>{@code --all-operators} — add all standard operators (ROR+QOR+TOR+TOD+COR+COD+AOR+SEQ+SOR+LVR-bool+LVR-num)</li>
+ *   <li>{@code --all-operators} — add all standard operators (ROR+QOR+TOR+TOD+COR+COD+COI+AOR+SEQ+SOR+LVR-bool+LVR-num)</li>
  *   <li>{@code --run-campaign} — run a full per-site mutation testing campaign
  *       using all registered operators and {@link MutationEngine}</li>
  *   <li>{@code --csv-out path.csv} — write structured per-mutant results
@@ -102,6 +103,9 @@ public class TransformingTLC {
             } else if ("--cod".equals(args[i])) {
                 operators.addAll(StandardMutationOperators.codAll());
                 i++;
+            } else if ("--coi".equals(args[i])) {
+                operators.add(new NegationInsertOperator());
+                i++;
             } else if ("--aor".equals(args[i])) {
                 operators.addAll(StandardMutationOperators.aorAll());
                 i++;
@@ -125,6 +129,7 @@ public class TransformingTLC {
                 operators.addAll(StandardMutationOperators.all());
                 operators.add(NumeralOffsetOperator.increment());
                 operators.add(NumeralOffsetOperator.decrement());
+                operators.add(new NegationInsertOperator());
                 i++;
             } else if ("--run-campaign".equals(args[i])) {
                 runCampaign = true;
