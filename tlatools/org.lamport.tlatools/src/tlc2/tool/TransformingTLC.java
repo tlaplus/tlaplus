@@ -68,6 +68,7 @@ public class TransformingTLC {
         String dumpFile = null;
         boolean runCampaign = false;
         boolean verbose = false;
+        boolean filterEquivalent = false;
         String csvOut = null;
         long timeoutSeconds = 0L;
 
@@ -124,6 +125,9 @@ public class TransformingTLC {
             } else if ("--run-campaign".equals(args[i])) {
                 runCampaign = true;
                 i++;
+            } else if ("--filter-equivalent".equals(args[i])) {
+                filterEquivalent = true;
+                i++;
             } else if ("--csv-out".equals(args[i]) && i + 1 < args.length) {
                 csvOut = args[i + 1];
                 i += 2;
@@ -157,6 +161,7 @@ public class TransformingTLC {
                     specFile, tlcArgs.toArray(new String[0]), operators, verbose,
                     csvOut != null ? java.nio.file.Paths.get(csvOut) : null,
                     timeoutSeconds);
+            engine.setFilterEquivalent(filterEquivalent);
             engine.run();
             return;
         }

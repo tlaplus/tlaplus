@@ -25,6 +25,9 @@ import tla2sany.semantic.ExternalModuleTable;
 import tla2sany.semantic.ModuleNode;
 import tlc2.TLC;
 import tlc2.TLCGlobals;
+import tlc2.output.EC;
+import tlc2.tool.impl.EquivalentMutantFilter;
+import tlc2.tool.impl.ModelConfig;
 import tlc2.tool.impl.Mutation;
 import tlc2.tool.impl.MutationOperator;
 import tlc2.tool.impl.MutationResult;
@@ -67,6 +70,16 @@ public class MutationEngine {
     private final Path csvOut;
     /** Per-mutant wall-clock budget in seconds; {@code <= 0} disables the timeout. */
     private final long timeoutSeconds;
+    /**
+     * When {@code true}, skip mutation sites in dead code (THEOREM statements and
+     * definitions unreachable from the config oracle) via {@link EquivalentMutantFilter}.
+     */
+    private boolean filterEquivalent = false;
+
+    /** Enable/disable the static equivalent-mutant pre-filter (default off). */
+    public void setFilterEquivalent(boolean filterEquivalent) {
+        this.filterEquivalent = filterEquivalent;
+    }
 
     /**
      * @param specFile  path to the root {@code .tla} file (used for enumeration)
@@ -147,6 +160,10 @@ public class MutationEngine {
             for (Mutation m : opSites) {
                 sites.add(new Site(op.name(), m));
             }
+        }
+
+        if (filterEquivalent) {
+            sites = applyEquivalentFilter(rootModule, sites);
         }
 
         if (sites.isEmpty()) {
@@ -257,6 +274,71 @@ public class MutationEngine {
     // -------------------------------------------------------------------------
     // Internal helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Drop mutation sites that {@link EquivalentMutantFilter} proves are dead
+     * code (THEOREM statements, definitions unreachable from the config oracle).
+     * On any failure the original site list is returned unchanged (fail-open),
+     * so the filter can never cause a valid mutant to be silently lost.
+     */
+    private List<Site> applyEquivalentFilter(ModuleNode rootModule, List<Site> sites) {
+        try {
+            ModelConfig config = loadConfig();
+            if (config == null) {
+                System.out.println("Equivalent-mutant filter: no config found; filter disabled.");
+                return sites;
+            }
+            EquivalentMutantFilter filter = new EquivalentMutantFilter(rootModule, config);
+            List<Site> kept = new ArrayList<>(sites.size());
+            for (Site s : sites) {
+                if (!filter.isDead(s.mutation.line())) kept.add(s);
+            }
+            int removed = sites.size() - kept.size();
+            System.out.printf(
+                    "Equivalent-mutant filter: removed %d dead-code site(s) "
+                    + "(%d unreachable-def, %d in THEOREM); %d remain.%n",
+                    removed, filter.deadDefCount(), filter.deadTheoremCount(), kept.size());
+            return kept;
+        } catch (RuntimeException e) {
+            System.out.println("Equivalent-mutant filter failed (" + e.getMessage()
+                    + "); running without it.");
+            return sites;
+        }
+    }
+
+    /**
+     * Load the model config for reachability analysis. Honours an explicit
+     * {@code -config <file>} in {@link #tlcArgs}; otherwise falls back to
+     * {@code <module>.cfg} next to the spec. Returns {@code null} if none exists.
+     */
+    private ModelConfig loadConfig() {
+        String configArg = null;
+        for (int i = 0; i < tlcArgs.length - 1; i++) {
+            if ("-config".equals(tlcArgs[i])) { configArg = tlcArgs[i + 1]; break; }
+        }
+        Path cfgPath;
+        if (configArg != null) {
+            // A relative -config path is relative to the current working
+            // directory; fall back to the spec's own directory if not found there.
+            cfgPath = Paths.get(configArg);
+            if (!cfgPath.isAbsolute() && !Files.exists(cfgPath)) {
+                Path alt = Paths.get(specFile).toAbsolutePath().getParent()
+                        .resolve(Paths.get(configArg).getFileName().toString());
+                if (Files.exists(alt)) cfgPath = alt;
+            }
+        } else {
+            cfgPath = Paths.get(specFile).toAbsolutePath();
+            String base = cfgPath.getFileName().toString();
+            if (base.endsWith(".tla")) base = base.substring(0, base.length() - 4);
+            cfgPath = cfgPath.getParent().resolve(base + ".cfg");
+        }
+        if (!Files.exists(cfgPath)) return null;
+        String cfgDir  = cfgPath.toAbsolutePath().getParent().toString();
+        String cfgName = cfgPath.getFileName().toString();
+        ModelConfig config = new ModelConfig(cfgName, new SimpleFilenameToStream(cfgDir));
+        config.parse();
+        return config;
+    }
 
     /**
      * Parse the spec with SANY and return the root module for enumeration.
@@ -389,13 +471,36 @@ public class MutationEngine {
                     : new SimpleFilenameToStream());
 
             int exitCode = tlc.process();
-            return new MutationResult(mutation,
-                    exitCode == 0 ? Outcome.SURVIVED : Outcome.KILLED,
+            return new MutationResult(mutation, classify(exitCode),
                     "exit=" + exitCode);
 
         } catch (Exception e) {
             return new MutationResult(mutation, Outcome.ERROR,
                     e.getClass().getSimpleName() + ": " + e.getMessage());
         }
+    }
+
+    /**
+     * Classify a raw TLC error-code (as returned by {@link TLC#process()}) into a
+     * mutation outcome.
+     *
+     * <p>A mutant is only {@code KILLED} when TLC reports a genuine violation of a
+     * property the specification actually states -- a safety/invariant violation,
+     * deadlock, temporal/liveness violation, false assumption, or failed assertion.
+     * TLC codes that merely indicate the mutant made the model <em>inevaluable</em>
+     * (integer-too-big, nested-expression evaluation failure, config parse/binding
+     * errors, spec parse errors, etc.) are {@code ERROR}: the mutant broke TLC's
+     * ability to run, not the spec's ability to detect a bad behavior. Counting
+     * such errors as kills would inflate the mutation score with false positives
+     * (e.g. numeric-literal mutations on dead code raising {@code TLC_INTEGER_TOO_BIG}).
+     */
+    private static Outcome classify(int exitCode) {
+        if (exitCode == EC.NO_ERROR) {
+            return Outcome.SURVIVED;
+        }
+        int status = EC.ExitStatus.errorConstantToExitStatus(exitCode);
+        boolean violation = status >= EC.ExitStatus.VIOLATION_ASSUMPTION
+                && status <= EC.ExitStatus.VIOLATION_ASSERT;
+        return violation ? Outcome.KILLED : Outcome.ERROR;
     }
 }
