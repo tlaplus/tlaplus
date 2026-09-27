@@ -543,8 +543,10 @@ public class MutationEngine {
      * ability to run, not the spec's ability to detect a bad behavior. Counting
      * such errors as kills would inflate the mutation score with false positives
      * (e.g. numeric-literal mutations on dead code raising {@code TLC_INTEGER_TOO_BIG}).
+     *
+     * <p>Package-private for unit testing (see {@code MutationEngineClassifyTest}).
      */
-    private static Outcome classify(int exitCode) {
+    static Outcome classify(int exitCode) {
         if (exitCode == EC.NO_ERROR) {
             return Outcome.SURVIVED;
         }
