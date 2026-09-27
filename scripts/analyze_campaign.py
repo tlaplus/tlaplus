@@ -8,8 +8,11 @@ optional diff between two levels (which mutants changed outcome).
 Usage:
   scripts/analyze_campaign.py FILE.csv [FILE2.csv ...]
   scripts/analyze_campaign.py --diff BASE.csv STRONGER.csv
-  scripts/analyze_campaign.py --by-operator FILE.csv
-  scripts/analyze_campaign.py --cost FILE.csv
+  scripts/analyze_campaign.py --by-operator FILE.csv [FILE2.csv ...]
+  scripts/analyze_campaign.py --cost FILE.csv [FILE2.csv ...]
+
+With multiple files, --by-operator and --cost aggregate across the whole set
+(corpus-wide E3/E4 tables).
 """
 import argparse
 import csv
@@ -41,8 +44,8 @@ def summarize(path):
     return rows
 
 
-def by_operator(path):
-    rows = load(path)
+def by_operator(paths):
+    rows = [r for p in paths for r in load(p)]
     agg = defaultdict(lambda: [0, 0, 0])  # killed, survived, error
     for r in rows:
         op = r["operator"]
@@ -52,7 +55,8 @@ def by_operator(path):
             agg[op][1] += 1
         else:
             agg[op][2] += 1
-    print(f"# per-operator kill rates for {path}")
+    label = paths[0] if len(paths) == 1 else f"{len(paths)} files (aggregated)"
+    print(f"# per-operator kill rates for {label}")
     print(f"{'operator':<28} {'killed':>6} {'surv':>5} {'err':>4} {'kill%':>7}")
     for op in sorted(agg):
         k, s, e = agg[op]
@@ -61,14 +65,15 @@ def by_operator(path):
         print(f"{op:<28} {k:>6} {s:>5} {e:>4} {pct:>6.1f}%")
 
 
-def cost(path):
-    rows = load(path)
+def cost(paths):
+    rows = [r for p in paths for r in load(p)]
     times = [int(r["time_ms"]) for r in rows if r.get("time_ms", "").isdigit()]
     if not times:
         print("no timing data")
         return
     times.sort()
-    print(f"# per-mutant TLC time (ms) for {path}")
+    label = paths[0] if len(paths) == 1 else f"{len(paths)} files (aggregated)"
+    print(f"# per-mutant TLC time (ms) for {label}")
     print(f"  n={len(times)} total={sum(times)}ms "
           f"mean={statistics.mean(times):.0f} median={statistics.median(times):.0f}")
     p = lambda q: times[min(len(times) - 1, int(q * len(times)))]
@@ -108,8 +113,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*")
     ap.add_argument("--diff", nargs=2, metavar=("BASE", "STRONGER"))
-    ap.add_argument("--by-operator", metavar="FILE")
-    ap.add_argument("--cost", metavar="FILE")
+    ap.add_argument("--by-operator", nargs="+", metavar="FILE")
+    ap.add_argument("--cost", nargs="+", metavar="FILE")
     args = ap.parse_args()
 
     if args.diff:

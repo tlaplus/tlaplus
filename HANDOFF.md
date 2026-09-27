@@ -15,7 +15,9 @@ Branch `transformer-develop`.
 - Imported 6 externally-authored specs from
   [tlaplus/Examples](https://github.com/tlaplus/Examples) (MIT) under
   `input/external/<Name>/`, wired into `configs/corpus.json` (now 11 specs, 8
-  domains, scores 52%–100%). All baselines pass, 0 timeouts, 0 errors.
+  domains, scores 52%–100%). All baselines pass; only ReadersWriters had
+  inconclusive mutants (2 `TIMEOUT` from `ROR(=→/=)` state explosion, excluded
+  from score), 0 errors.
   - CoffeeCan 67.0%, ReadersWriters 60.2%, CigaretteSmokers 85.7%,
     Chameneos 85.5%, Prisoners 74.4%, DiningPhilosophers 75.2%.
   - Results: `results/2026-09-27_corpus-growth/<spec>.{csv,log}` + `metadata.json`.

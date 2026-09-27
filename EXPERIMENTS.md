@@ -28,7 +28,7 @@ scripts/run_campaign_corpus.sh configs/corpus.json
 | Counter            | 0    | vacuity-demo         | 19    | 18     | 1        | 0       | 94.7%  |
 | EWD840             | 1    | termination-detection| 103   | 58     | 45       | 0       | 56.3%  |
 | CoffeeCan          | 1    | reduction-puzzle     | 97    | 65     | 32       | 0       | 67.0%  |
-| ReadersWriters     | 1    | concurrency-safety   | 90    | 53     | 35       | 0       | 60.2%  |
+| ReadersWriters     | 1    | concurrency-safety   | 90    | 53     | 35       | 2       | 60.2%  |
 | CigaretteSmokers   | 1    | synchronization      | 35    | 30     | 5        | 0       | 85.7%  |
 | Chameneos          | 1    | rendezvous           | 76    | 65     | 11       | 0       | 85.5%  |
 | Prisoners          | 1    | coordination-puzzle  | 86    | 64     | 22       | 0       | 74.4%  |
@@ -45,7 +45,9 @@ exactly (deterministic outcomes — the AST mutation path is stable across runs)
 Added six externally-authored specs from
 [tlaplus/Examples](https://github.com/tlaplus/Examples) (MIT), imported under
 `input/external/<Name>/`, to widen domain variance (n=5 → n=11, scores now span
-52%–100%). Selection criteria (all must hold): self-contained (EXTENDS standard
+52%–100%). All baselines pass; across the six campaigns only ReadersWriters had
+any inconclusive mutants (2 `TIMEOUT`, see E4), 0 errors. Selection criteria (all
+must hold): self-contained (EXTENDS standard
 modules only, so the mutable root module *is* the algorithm), config-expressible
 constants (model values / sets / numbers — no tuple literals), small state space,
 and a **passing** baseline so mutants can newly break it.
@@ -149,6 +151,50 @@ Command:
 scripts/analyze_campaign.py --by-operator results/tier1/EWD840.csv
 ```
 
+### Corpus-wide per-operator table (all 11 specs, 726 mutants)
+
+```bash
+scripts/analyze_campaign.py --by-operator \
+  results/2026-09-27_610b42085/*/campaign.csv \
+  results/2026-09-27_corpus-growth/*.csv
+```
+
+| Operator            | Killed | Surv | Kill% | | Operator            | Killed | Surv | Kill% |
+|---------------------|--------|------|-------|-|---------------------|--------|------|-------|
+| LVR(n→n+1)          | 123    | 0    | 100%  | | ROR(=→/=)           | 118    | 30   | 79.7% |
+| LVR(n→n-1)          | 85     | 0    | 100%  | | ROR(\in→\notin)     | 38     | 6    | 86.4% |
+| AOR(+→-)            | 15     | 0    | 100%  | | ROR(\geq→>)          | 6      | 1    | 85.7% |
+| ROR(\leq→<)          | 4      | 0    | 100%  | | ROR(<→\leq)          | 5      | 1    | 83.3% |
+| ROR(\leq→\geq)       | 4      | 0    | 100%  | | AOR(-→+)            | 11     | 2    | 84.6% |
+| ROR(\subseteq→\in)  | 5      | 0    | 100%  | | SOR(\union→\intersect)| 8   | 3    | 72.7% |
+| SEQ(Head→Tail)      | 1      | 0    | 100%  | | COR(\land→=>)        | 25     | 10   | 71.4% |
+| SEQ(Tail→Head)      | 3      | 0    | 100%  | | AOR(*→+), AOR(*→\div)| 2+2   | 1+1  | 66.7% |
+| —                   |        |      |       | | SOR(\union→\)        | 7      | 4    | 63.6% |
+| **Weak / survivors**|        |      |       | | ROR(/=→=)           | 6      | 4    | 60.0% |
+| ROR(>→\geq)          | 0      | 6    | 0%    | | ROR(<→>)            | 3      | 3    | 50.0% |
+| ROR(\notin→\in)     | 0      | 6    | 0%    | | LVR(TRUE→FALSE)     | 5      | 6    | 45.5% |
+| TOR(<>→[])          | 0      | 11   | 0%    | | COD(~→drop)         | 7      | 9    | 43.8% |
+| TOD(<>→drop)        | 0      | 11   | 0%    | | TOR([]→<>), TOD([]→drop)| 10 | 14   | 41.7% |
+| AOR(%→\div)         | 0      | 3    | 0%    | | COR(=>→\land/\lor)   | 4      | 10   | 28.6% |
+| SOR(\intersect→…)   | 0      | 1+1  | 0%    | | QOR(\E→\A)          | 4      | 10   | 28.6% |
+| COR(\equiv→=>)      | 0      | 1    | 0%    | | LVR(FALSE→TRUE)     | 2      | 6    | 25.0% |
+| —                   |        |      |       | | QOR(\A→\E)          | 2      | 20   | 9.1%  |
+
+Stable corpus-wide patterns:
+
+- **Always-strong (100%)**: literal/numeric offsets `LVR(n→n±1)` (208 mutants,
+  0 survivors), `AOR(+→-)`, tightening/`Seq` ROR variants. These change a
+  reachable value or guard boundary that essentially every invariant observes.
+- **Strong (~80–86%)**: `ROR(=→/=)` (the single largest bucket, 148 mutants),
+  `ROR(\in→\notin)`, `ROR(\geq→>)` — membership/equality flips in guards.
+- **Consistently weak (≤10%)**: quantifier-*weakening* `QOR(\A→\E)` (2/22),
+  temporal-*weakening* `TOR(<>→[])` / `TOD(<>→drop)` (0/11 each), and
+  boolean-literal flips `LVR(FALSE→TRUE)`. These weaken an obligation, so a
+  safety-invariant oracle rarely detects them — candidate **selective-mutation
+  exclusions** and a motivation for invariant-strengthening operators.
+- Direction matters: `ROR(=→/=)` kills 79.7% but its inverse `ROR(/=→=)` only
+  60%; `QOR(\E→\A)` (strengthening, 28.6%) beats `QOR(\A→\E)` (weakening, 9.1%).
+
 EWD840 (N=4) highlights (full table in the CSV):
 
 - **Strong killers (100%)**: `AOR(-→+)`, `LVR(n→n+1)`, `LVR(n→n-1)`,
@@ -174,23 +220,39 @@ needs multiple configs and is future work.
 Research question: what is the per-mutant model-checking cost, and how do we
 bound non-terminating mutants?
 
-Per-mutant TLC wall-clock (`analyze_campaign.py --cost`), full corpus, fresh
-initial-evaluation run 2026-09-27:
+Per-mutant TLC wall-clock (`analyze_campaign.py --cost`), full 11-spec corpus,
+refreshed 2026-09-27:
 
-| Spec         | n   | total   | mean | median | p95  | max   |
-|--------------|-----|---------|------|--------|------|-------|
-| TwoPhase     | 47  | 1905 ms | 41   | 26     | 77   | 276   |
-| EWD840       | 103 | 3556 ms | 35   | 28     | 77   | 353   |
-| TCommit      | 25  | 940 ms  | 38   | 24     | 123  | 238   |
-| Counter      | 19  | 703 ms  | 37   | 24     | 242  | 242   |
-| TestArithSeq | 39  | 122 ms  | 3    | 1      | 2    | 98    |
+| Spec               | n   | total    | mean | median | p95 | max     |
+|--------------------|-----|----------|------|--------|-----|---------|
+| TwoPhase           | 47  | 1905 ms  | 41   | 26     | 77  | 276     |
+| TCommit            | 25  | 940 ms   | 38   | 24     | 123 | 238     |
+| TestArithSeq       | 39  | 122 ms   | 3    | 1      | 2   | 98      |
+| Counter            | 19  | 703 ms   | 37   | 24     | 242 | 242     |
+| EWD840             | 103 | 3556 ms  | 35   | 28     | 77  | 353     |
+| CoffeeCan          | 97  | 1950 ms  | 20   | 15     | 40  | 266     |
+| ReadersWriters     | 90  | 68532 ms | 761  | 24     | 229 | 30417   |
+| CigaretteSmokers   | 35  | 1183 ms  | 34   | 22     | 73  | 241     |
+| Chameneos          | 76  | 5082 ms  | 67   | 15     | 303 | 394     |
+| Prisoners          | 86  | 2185 ms  | 25   | 19     | 64  | 277     |
+| DiningPhilosophers | 109 | 7606 ms  | 70   | 17     | 81  | 4864    |
+| **Corpus**         | 726 | 93764 ms | 129  | 19     | 205 | 30417   |
 
-Cost is dominated by a small tail; medians are ~25–30 ms even for the Tier-1
-spec, and the whole 233-mutant corpus runs in ~7 s of TLC time. Absolute timings
-vary a few ms run-to-run (JIT war-up, GC, machine load); the distribution shape
-is stable. Kill/survive outcomes are unaffected by timing.
+Cost is dominated by a small tail; the **corpus median is 19 ms** and p75 is
+32 ms, so the mean (129 ms) is skewed almost entirely by the two ReadersWriters
+timeout mutants (30 s each) and DiningPhilosophers' 4.9 s tail. Excluding the
+2 timeouts, the whole 724-mutant corpus checks in ~33 s of TLC time. Absolute
+timings vary a few ms run-to-run (JIT warm-up, GC, machine load); the
+distribution shape and kill/survive outcomes are stable.
 
-Infrastructure added: a per-mutant wall-clock budget (`--timeout <seconds>`).
+**Timeouts observed (`--timeout 30`)**: only **ReadersWriters**, 2 mutants —
+both `ROR(=→/=)` at lines 22–23. Flipping equality to inequality in the
+reader/writer-count guards removes the bound on concurrent actors, so the state
+space becomes intractable and the mutant is stopped at the budget and recorded
+as `TIMEOUT` (excluded from the 60.2% score denominator). This is the timeout
+mechanism working as intended; all other 9 specs had 0 timeouts / 0 errors.
+
+Infrastructure: a per-mutant wall-clock budget (`--timeout <seconds>`).
 A mutant exceeding the budget is stopped (via `AbstractChecker.stop()` on the
 in-process checker) and recorded as a distinct `TIMEOUT` outcome, excluded from
 the score denominator (outcome is inconclusive). Without this, a single mutant
@@ -247,3 +309,7 @@ re-run and reproduced, full-corpus per-operator + cost tables, `collectEdits`
 column-targeting fix, and corpus-growth blocker documented. Then grew the corpus
 to 11 specs (+6 from tlaplus/Examples: CoffeeCan, ReadersWriters, CigaretteSmokers,
 Chameneos, Prisoners, DiningPhilosophers), scores now span 52%–100% across 8 domains.
+Finally re-ran E3 (corpus-wide per-operator, 726 mutants) and E4 (per-spec + corpus
+cost) over all 11 specs; `analyze_campaign.py --by-operator/--cost` now aggregate
+multiple CSVs. Corrected the record: ReadersWriters has 2 `ROR(=→/=)` TIMEOUT
+mutants (state explosion), not 0.

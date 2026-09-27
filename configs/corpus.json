@@ -93,7 +93,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Readers-writers lock, mutual-exclusion safety. Base module, imported 2026-09-27. Baseline: 90 sites, 53 killed, 35 survived, 60.2%."
+      "notes": "Readers-writers lock, mutual-exclusion safety. Base module, imported 2026-09-27. 2 mutants (ROR(=->/=) at lines 22-23) TIMEOUT at 30s (state explosion), excluded from score. Baseline: 90 sites, 53 killed, 35 survived, 2 timeout, 60.2%."
     },
     {
       "name": "CigaretteSmokers",
