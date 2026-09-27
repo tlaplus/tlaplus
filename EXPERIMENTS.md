@@ -620,11 +620,52 @@ suites of incomparable configs yield several incomparable subsuming mutants. The
 `--subsume` implementation is general and handles arbitrary kill matrices —
 richer corpora with independent configs are future work.
 
+## E9 — Corpus growth toward n>=30
+
+**Goal.** Grow the frozen evaluation corpus (was n=10) toward the n>=30 target so
+per-operator and subsumption statistics generalize beyond the original specs.
+
+**Method.** Mined self-contained single-root specs from the bundled
+`tlatools/org.lamport.tlatools/test-model/examples` tree (tlaplus/Examples, MIT).
+Import rule (unchanged): EXTENDS standard/bundled modules only (Naturals,
+Integers, Sequences, FiniteSets, TLC, TLCExt), config-expressible constants,
+small state space, and a **passing clean baseline** validated with `tlc2.TLC`
+before import. Liveness properties / POSTCONDITION dropped (invariant-oracle
+campaigns); state-space CONSTRAINTs kept where needed to stay finite.
+
+**Imported this round (7 specs, corpus 10 -> 17).**
+
+| spec | domain | states | sites | killed | surv | err | score |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lock | mutual-exclusion | 12 | 59 | 19 | 4 | 36 | 82.6% |
+| Peterson | mutual-exclusion | 42 | 84 | 29 | 14 | 41 | 67.4% |
+| SimpleAllocator | resource-allocation | 400 | 222 | 15 | 57 | 150 | 20.8% |
+| SchedulingAllocator | resource-scheduling | 1690 | 190 | 44 | 52 | 94 | 45.8% |
+| AsyncTerminationDetection | termination-detection | 4097 | 251 | 13 | 65 | 172 | 16.7% |
+| SingleLaneBridge | traffic-mutual-exclusion | 3605 | 144 | 41 | 54 | 43 | 43.2% |
+| SpanTree | spanning-tree | 1236 | 68 | 7 | 35 | 25 | 16.7% |
+
+All seven baselines model-check clean ("No error has been found") under the pared
+invariant-oracle configs; the campaigns above use `--all-operators`. Metadata
+pinned in `configs/corpus.json`; modules + configs under `input/external/<name>/`
+(Peterson bundles its `Lock` dependency).
+
+**Rejected candidates (this round).** `BlockingQueuePoisonApple` — the plain
+safety `Spec` deadlocks without its bespoke `SF` fairness (baseline not clean);
+`Huang`, `YoYo`, `FiniteMonotonic` — EXTEND community modules
+(DyadicRationals/SequencesExt/UndirectedGraphs/FiniteSetsExt) not bundled here;
+`EWD998`/`EWD998Chan`/`braf`/`detector_chan96` — multi-module / non-standard
+EXTENDS; `LockHS` — prophecy/history variables (multi-module).
+
+**Status:** In progress. 17/30. Remaining candidate pool documented in TODO.md
+(vendor missing community modules, or add more single-file specs from
+tlaplus/Examples and muratdem/PlusCal-examples with authored configs).
+
 ## Last Updated
 
-2026-09-28 — **E8 subsuming/redundant mutant analysis** added (`--subsume`;
-dynamic subsumption over the E1 kill matrix; 19 killable → 1 subsuming). Prior:
-E7 invariant-strengthening operators (see below and DECISIONS.md).
+2026-09-28 — **E9 corpus growth**: +7 specs (Lock, Peterson, SimpleAllocator,
+SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree),
+corpus n=10 -> 17. Prior: E8 subsuming/redundant analysis (`--subsume`).
 
 2026-09-27 — **corrected-oracle re-run (E6).** Fixed the outcome classifier
 (genuine `VIOLATION_*` = KILLED; eval/config/parse errors = ERROR), dropped the

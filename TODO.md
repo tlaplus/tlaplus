@@ -6,6 +6,31 @@
 - [x] Fix `collectEdits` false-match risk: bound the text search to the operator-token window (binary-infix operand gap in `GenericOpSwapOperator`; node column span in `LorLandSwapOperator`) instead of a full-line `indexOf` scan — 2026-09-27
 - [ ] Write unit tests for `LorLandSwapOperator.findMatchingSites()` and `LorLandSwapMutation.apply()` — `tlatools/org.lamport.tlatools/test/`
 
+## Corpus Expansion (toward n>=30)
+
+Corpus is **n=17** (`configs/corpus.json`). Added 2026-09-28: Lock, Peterson,
+SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge,
+SpanTree (all from `tlatools/.../test-model/examples`, validated clean baselines).
+Import rule: single-root, EXTENDS bundled modules only (Naturals/Integers/
+Sequences/FiniteSets/TLC/TLCExt), config-expressible constants, small finite
+state space, passing `tlc2.TLC` baseline. See EXPERIMENTS.md E9.
+
+- [ ] Vendor the community modules `DyadicRationals`, `SequencesExt`,
+  `UndirectedGraphs`, `FiniteSetsExt`, `Functions` (from CommunityModules) into a
+  shared `input/external/lib/`, then import: `Huang`, `YoYo/YoYoNoPruning`,
+  `FiniteMonotonic/DistributedReplicatedLog`, `ewd998/EWD998`.
+- [ ] Author invariant-only configs + validate baselines for more single-file
+  specs: `SpanTreeRandom`, `ewd687a/EWD687a` (needs its INSTANCE dep),
+  `detector_chan96/EnvironmentController` (multi-module), `acp`, `cf1s-folklore`,
+  `bcastFolklore` (check EXTENDS + constant-expressibility first).
+- [ ] `BlockingQueuePoisonApple`: needs `CHECK_DEADLOCK FALSE` + verify the
+  intended-termination "deadlock" is benign (or use `SSpec`); currently rejected
+  because plain `Spec` deadlocks without its `SF` fairness.
+- [ ] Consider muratdem/PlusCal-examples (diningRound0/1 EXTENDS Naturals) —
+  author configs, validate before importing.
+- [ ] Once n>=30: re-run the corpus baseline table (E6) and per-operator table
+  (E3) across the full set; refresh `docs/module-coverage-statistics.md`.
+
 ## Operator Implementation — Critical (implement in order)
 
 - [ ] **ROR**: relational operator replacement — `=`↔`#`, `<`↔`<=`↔`>`↔`>=`, `\in`↔`\notin`, `\subseteq`↔`\in` — `tlc2/tool/impl/RelationalOpSwapOperator.java`

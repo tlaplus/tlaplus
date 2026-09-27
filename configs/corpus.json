@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=10 (2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal).",
+  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=17 (2026-09-28: added Lock, Peterson, SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree from tlaplus/Examples test-model, each with a validated clean baseline; growing toward the n>=30 target). 2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal.",
   "operator_sets": {
     "all": "--all-operators"
   },
@@ -138,6 +138,104 @@
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
       "notes": "Dining philosophers, fork mutual exclusion. Self-contained, imported 2026-09-27. Liveness prop (NobodyStarves) dropped for invariant-oracle campaigns. Corrected-oracle baseline: 109 sites, 23 killed, 27 survived, 59 error, 46.0%."
+    },
+    {
+      "name": "Lock",
+      "tier": 1,
+      "domain": "mutual-exclusion",
+      "tla": "input/external/Lock/Lock.tla",
+      "cfg": "input/external/Lock/Lock.cfg",
+      "operators": "--all-operators",
+      "constants": "(none)",
+      "invariants": ["TypeOK", "LockInv"],
+      "specification": "Spec",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (locks_auxiliary_vars, MIT)",
+      "notes": "Abstract two-process lock (PlusCal translation). EXTENDS Integers only, no constants, 12 states. Imported 2026-09-28. Liveness (WaitingLeadsToCS) dropped. Baseline: 59 sites, 19 killed, 4 survived, 36 error, 82.6%."
+    },
+    {
+      "name": "Peterson",
+      "tier": 1,
+      "domain": "mutual-exclusion",
+      "tla": "input/external/Peterson/Peterson.tla",
+      "cfg": "input/external/Peterson/Peterson.cfg",
+      "operators": "--all-operators",
+      "constants": "(none)",
+      "invariants": ["TypeOK", "Inv"],
+      "specification": "Spec",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (locks_auxiliary_vars, MIT)",
+      "notes": "Peterson's mutual-exclusion algorithm. EXTENDS Integers; instantiates Lock (bundled in the same dir). 42 states. Imported 2026-09-28. Liveness (LSpec, WaitingLeadsToPetersonCS) dropped. Baseline: 84 sites, 29 killed, 14 survived, 41 error, 67.4%."
+    },
+    {
+      "name": "SimpleAllocator",
+      "tier": 1,
+      "domain": "resource-allocation",
+      "tla": "input/external/SimpleAllocator/SimpleAllocator.tla",
+      "cfg": "input/external/SimpleAllocator/SimpleAllocator.cfg",
+      "operators": "--all-operators",
+      "constants": "Clients = {c1,c2,c3}; Resources = {r1,r2}",
+      "invariants": ["TypeInvariant", "ResourceMutex"],
+      "specification": "SimpleAllocator",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (allocator, MIT)",
+      "notes": "Simple resource allocator (mutual-exclusion on resources). EXTENDS FiniteSets, TLC, TLCExt. 400 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 222 sites, 15 killed, 57 survived, 150 error, 20.8%."
+    },
+    {
+      "name": "SchedulingAllocator",
+      "tier": 1,
+      "domain": "resource-scheduling",
+      "tla": "input/external/SchedulingAllocator/SchedulingAllocator.tla",
+      "cfg": "input/external/SchedulingAllocator/SchedulingAllocator.cfg",
+      "operators": "--all-operators",
+      "constants": "Clients = {c1,c2,c3}; Resources = {r1,r2}",
+      "invariants": ["TypeInvariant", "ResourceMutex", "AllocatorInvariant"],
+      "specification": "Allocator",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (allocator, MIT)",
+      "notes": "Scheduling resource allocator (FIFO scheduling to avoid starvation). EXTENDS FiniteSets, Sequences, Naturals, TLC, TLCExt. 1690 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 190 sites, 44 killed, 52 survived, 94 error, 45.8%."
+    },
+    {
+      "name": "AsyncTerminationDetection",
+      "tier": 1,
+      "domain": "termination-detection",
+      "tla": "input/external/AsyncTerminationDetection/AsyncTerminationDetection.tla",
+      "cfg": "input/external/AsyncTerminationDetection/AsyncTerminationDetection.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 4",
+      "invariants": ["TypeOK", "Safe"],
+      "specification": "Spec",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (ewd998, MIT)",
+      "notes": "Asynchronous termination detection (safety abstraction underlying EWD998). EXTENDS Naturals, TLC, TLCExt. StateConstraint (pending <= 3) kept to bound the counters; 4097 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 251 sites, 13 killed, 65 survived, 172 error, 16.7%."
+    },
+    {
+      "name": "SingleLaneBridge",
+      "tier": 1,
+      "domain": "traffic-mutual-exclusion",
+      "tla": "input/external/SingleLaneBridge/SingleLaneBridge.tla",
+      "cfg": "input/external/SingleLaneBridge/SingleLaneBridge.cfg",
+      "operators": "--all-operators",
+      "constants": "CarsRight = {\"r1\",\"r2\"}; CarsLeft = {\"l1\",\"l2\"}; Bridge = {4,5}; Positions = {1,2,3,4,5,6,7,8}",
+      "invariants": ["Invariants"],
+      "specification": "Spec",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (SingleLaneBridge, MIT)",
+      "notes": "Single-lane bridge traffic controller (mutual exclusion + no collision). EXTENDS Naturals, FiniteSets, Sequences. 3605 states. Imported 2026-09-28. Liveness properties dropped. Baseline: 144 sites, 41 killed, 54 survived, 43 error, 43.2%."
+    },
+    {
+      "name": "SpanTree",
+      "tier": 1,
+      "domain": "spanning-tree",
+      "tla": "input/external/SpanTree/SpanTree.tla",
+      "cfg": "input/external/SpanTree/SpanTree.cfg",
+      "operators": "--all-operators",
+      "constants": "Nodes = {n1,n2,n3,n4,n5}; Edges = {{n1,n2},{n1,n3},{n2,n3},{n2,n4},{n3,n4},{n3,n5},{n4,n5}}; MaxCardinality = 6; Root = n1",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 30,
+      "source": "tlaplus/Examples test-model (SpanningTree, MIT)",
+      "notes": "Distributed spanning-tree construction on a fixed 5-node graph. EXTENDS Integers, FiniteSets. Needs CHECK_DEADLOCK FALSE (terminates). 1236 states. Imported 2026-09-28. Liveness/Safety/AllNodesDirectChildren properties dropped (TypeOK-only oracle). Baseline: 68 sites, 7 killed, 35 survived, 25 error, 16.7%."
     }
   ]
 }
