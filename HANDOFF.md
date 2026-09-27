@@ -10,6 +10,75 @@ independently on each mutant, and report kill/survive rates.
 
 Branch `transformer-develop`.
 
+### Session 6 (2026-09-27) — E6 equivalent-mutant pre-filter + oracle fix (UNCOMMITTED)
+
+> **Key finding — needs your review before building further on it.** While adding
+> the equivalent-mutant pre-filter, its safety net uncovered a **pre-existing oracle
+> bug**: `MutationEngine` classified *any* non-zero TLC exit as `KILLED`, so TLC
+> evaluation errors (e.g. `TLC_INTEGER_TOO_BIG` from `LVR n→n±1` on dead code) were
+> counted as false kills. This **inflated every prior score (E1–E5)**.
+
+- **Fixed the classifier** (`MutationEngine.classify`): `KILLED` now requires a
+  genuine `VIOLATION_*` TLC status; evaluation/config/parse errors → `ERROR`.
+  See DECISIONS.md 2026-09-27.
+- **Added `EquivalentMutantFilter`** (`src/tlc2/tool/impl/`) + `--filter-equivalent`
+  flag: static dead-code analysis (THEOREMs + definitions unreachable from the
+  config oracle) via explicit worklist BFS over reachable definition bodies.
+- **Validated** (11-spec corpus, corrected classifier): filter removes 150 dead
+  sites, keeps **all 148 genuine kills (0 KILLED removed — gate passes)**, score
+  41.9% → 64.3%. See EXPERIMENTS.md "E6". Data (gitignored):
+  `results/2026-09-27_e6_baseline/`, `results/2026-09-27_e6_filter/`.
+- **Changed source (uncommitted, NOT pushed):**
+  - `src/tlc2/tool/impl/EquivalentMutantFilter.java` (new)
+  - `src/tlc2/tool/MutationEngine.java` (classifier fix + `--filter-equivalent` wiring)
+  - `src/tlc2/tool/TransformingTLC.java` (`--filter-equivalent` flag)
+- **Open follow-ups:** (1) `TestArithSeq` is now degenerate (39/39 ERROR) — drop or
+  fix it; (2) many ERRORs are uninformative `LVR` numeric overflows — consider
+  bounding numeric-literal mutations; (3) re-run E1–E5 under the corrected classifier
+  before citing any score; (4) reword the filter report line (counts units vs sites).
+- **Tasks 2–5 (invariant-strengthening operators, corpus→n≥30, subsuming analysis,
+  unit tests) NOT started** — paused pending your review of the oracle change, since
+  they all depend on a trustworthy kill definition.
+
+### Session 6b (2026-09-27) — corrected-oracle re-run of E1–E5 (UNCOMMITTED)
+
+Followed up the E6 oracle fix by **re-running every prior experiment** under the
+corrected classifier and resolving follow-ups (1)+(3) above. Two findings:
+
+- **All qualitative conclusions HELD; a second bug was found and fixed.**
+- **Dropped `TestArithSeq`** from `configs/corpus.json` (follow-up 1) — canonical
+  corpus is now **10 specs / 687 sites**. Corrected corpus baseline: 148 KILLED /
+  205 SURVIVED / 334 ERROR·TO = **41.9%** (data reused from
+  `results/2026-09-27_e6_baseline/`, TestArithSeq excluded).
+- **Second bug (E1 configs) found + fixed.** The E1 L1/L2 configs named
+  instance-qualified operators (`TC!TCConsistent`, `TC!TCSpec`) that a TLC `.cfg`
+  **cannot resolve** — even the unmutated spec errored (EC 2229), so the prior
+  "68.1%→100%→100%" headline was **entirely an artifact** (47 config-errors ×
+  old classifier). Fixed by adding local aliases `TCConsistentInv`/`TCSpecProp`
+  to `input/TwoPhase.tla` (bare instance refs → **0 new mutation sites**, baseline
+  stays 47) and repointing `configs/e1_monotonicity/TwoPhase_L{1,2}.cfg`. See
+  DECISIONS.md 2026-09-27.
+- **Corrected experiment outcomes:**
+  - **E1** genuinely monotone **48.3% → 62.1% → 65.5%**, 0 regressions. Hypothesis holds.
+  - **E2** vacuity gap *widened*: bounds **87.5%** vs vacuous **50.0%**; the 3
+    bounds-only kills are exactly the ROR mutations of the `Bounds` invariant (L32–33).
+  - **E3** per-operator story **rewritten**: `LVR(n→n±1)` (190 mutants) are **100%
+    TLC errors**, not the "always-strong 100% killers" — the real killers are
+    relational membership/boundary flips (`ROR(\in→\notin)` 83%, `ROR(\geq→>)` 83%,
+    `ROR(<→\leq)` 80%, `AOR(+→-)` 100%). `ROR(=→/=)` dropped to 45.5% (was 79.7%).
+  - **E4** cost unchanged (classifier-independent); table dropped TestArithSeq.
+  - **E5a** model-robustness **holds**: 0 survivors flip to killed across all 7
+    scalable specs. E5b/E5c are classifier-invariant (SURVIVED set = `exit==0`).
+- **Changed files (uncommitted):** `input/TwoPhase.tla` (+2 alias defs),
+  `configs/e1_monotonicity/TwoPhase_L{1,2}.cfg`, `configs/corpus.json`
+  (dropped TestArithSeq + corrected baseline notes), `EXPERIMENTS.md`,
+  `DECISIONS.md`. New result CSVs (gitignored): `results/e1_monotonicity/`,
+  `results/e2_vacuity/`, `results/e5_scale/`.
+- **LVR bounding (follow-up 2) still DEFERRED** per your instruction — revisit only
+  if the ERROR noise distorts a result we care about.
+- **Tasks 2–5 still NOT started** — the corrected oracle is now trustworthy, so
+  they are unblocked whenever you want to proceed.
+
 ### Session 5 (2026-09-27) — E5 survivor triage
 
 - Answered "why do mutants survive?" by ruling out state-space size as a cause.

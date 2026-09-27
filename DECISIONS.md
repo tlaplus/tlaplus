@@ -1,5 +1,115 @@
 # Decisions
 
+## 2026-09-27: E1 configs must name local aliases, not instance-qualified operators
+
+**Decision:**
+Added two local aliases to `input/TwoPhase.tla` and pointed the E1 monotonicity
+configs at them:
+
+```tla
+TCConsistentInv == TC!TCConsistent
+TCSpecProp      == TC!TCSpec
+```
+
+`configs/e1_monotonicity/TwoPhase_L1.cfg` now uses `INVARIANTS TPTypeOK
+TCConsistentInv`; `TwoPhase_L2.cfg` adds `PROPERTY TCSpecProp`.
+
+**Reason:**
+A TLC `.cfg` file **cannot reference instance-qualified names** (`TC!TCConsistent`).
+The original L1/L2 configs used `TC!TCConsistent` / `TC!TCSpec` directly, so even
+the *unmutated* spec failed with `TLC_CONFIG_SPECIFIED_NOT_DEFINED` (EC 2229,
+"the invariant TC ... is not defined"). Every L1/L2 mutant therefore errored, and
+under the old classifier all 47 errors were miscounted as kills — the prior E1
+"68.1% → 100% → 100%" headline was **entirely an artifact** of broken configs +
+the classifier bug. The aliases are bare instance references, so they add **0
+mutation sites** (the corpus TwoPhase baseline stays 47 sites, verified).
+
+**Consequences:**
+- Corrected E1 is genuinely monotone: **48.3% → 62.1% → 65.5%**, 0
+  killed→survived regressions (L1 +4 kills, L2 +1). The core hypothesis
+  (stronger properties ⇒ higher score) holds on a real oracle.
+- `input/TwoPhase.tla` now carries two extra definitions used only by the E1
+  configs; they do not affect the corpus-baseline config (`input/TwoPhase.cfg`
+  checks `TPTypeOK`) or any other experiment.
+
+**Alternatives considered:**
+- Leaving E1 broken and dropping the experiment. Rejected: monotonicity under
+  invariant strengthening is the headline claim; it must run on a valid config.
+- Inlining the refinement expressions into the cfg. Not possible — `.cfg`
+  syntax only names operators, it cannot contain expressions.
+
+---
+
+## 2026-09-27: Drop TestArithSeq from the corpus
+
+**Decision:**
+Removed the `TestArithSeq` entry from `configs/corpus.json`. The canonical corpus
+is now **10 specs** (down from 11).
+
+**Reason:**
+Under the corrected classifier, `TestArithSeq` produces 0 KILLED / 0 SURVIVED /
+39 ERROR (all `GENERAL` 1000). Its prior "100%" score was entirely false kills;
+it exercises no real oracle and only adds noise to corpus aggregates.
+
+**Consequences:**
+- Corpus baseline drops from 726 → 687 sites; corpus score reported over the 10
+  informative specs.
+- E3/E4 corpus tables are computed over the 10 specs (exclude TestArithSeq).
+
+**Alternatives considered:**
+- Bounding numeric-literal (`LVR`) mutations so TestArithSeq stops overflowing.
+  Deferred (see below) — a broader change affecting all specs; revisit only if
+  the `ERROR` noise distorts a result we care about.
+
+---
+
+## 2026-09-27: KILLED means a genuine property violation, not any non-zero TLC exit
+
+**Decision:**
+`MutationEngine.runTLCOnce` now classifies a mutant's outcome by mapping the raw
+TLC error-code (returned by `TLC.process()`) through
+`EC.ExitStatus.errorConstantToExitStatus`:
+
+- exit `0` (`NO_ERROR`) → `SURVIVED`
+- a `VIOLATION_*` status (assumption / deadlock / safety / liveness / assert,
+  i.e. EC 2104, 2107, 2110, 2114, temporal/action-property, postcondition) → `KILLED`
+- anything else (`FAILURE_*` and `ERROR_*`: `TLC_NESTED_EXPRESSION` 2103,
+  `TLC_INTEGER_TOO_BIG` 2265, config-binding errors 2231/2232/2239, `GENERAL`
+  1000, parse errors, …) → `ERROR`
+
+**Reason:**
+The previous rule was `exit == 0 ? SURVIVED : KILLED`, i.e. **any** non-zero exit
+counted as a kill. That conflated *the spec detected a bad behavior* (a real
+kill) with *the mutant made the model inevaluable* (a TLC error). Concretely,
+numeric-literal mutations (`LVR n→n±1`) on **dead code** raised
+`TLC_INTEGER_TOO_BIG` and were scored as KILLED — false positives on code TLC
+never even reaches. This was discovered when the equivalent-mutant pre-filter's
+safety net flagged 27 "KILLED" mutants removed at provably-dead sites (all
+`exit=2265`); a dead-code mutant cannot be a genuine kill.
+
+**Consequences (research integrity — important):**
+- Prior mutation scores (E1–E5, `results/2026-09-27_610b42085/` and
+  `results/2026-09-27_corpus-growth/`) were **inflated by false kills** and must
+  not be cited without re-running under the corrected classifier.
+- Corpus-level effect (11 specs, corrected classifier, unfiltered baseline
+  `results/2026-09-27_e6_baseline/`): 726 sites → 148 KILLED / 205 SURVIVED /
+  373 ERROR·TIMEOUT, score **41.9%** (down from the previously-reported inflated
+  figures). The 373 errors are dominated by `LVR` numeric-overflow and
+  config-binding mutations.
+- `TestArithSeq` collapses to 0 KILLED / 0 SURVIVED / 39 ERROR (all `GENERAL`
+  1000): its prior "100%" was entirely false kills. It is now a degenerate
+  target and should be dropped from or fixed in the corpus.
+- Follow-up worth considering: many errors are uninformative `LVR` overflows;
+  bounding/guarding numeric-literal mutations would reduce ERROR noise.
+
+**Alternatives considered:**
+- Counting evaluation errors as kills (mutation-testing tradition treats a
+  crash as "killed"). Rejected for *this* research: the goal is to detect
+  **weak/vacuous specifications**, so a kill must mean the spec's stated
+  properties distinguished the mutant, not that TLC choked.
+
+---
+
 ## 2026-05-21: Rename OperatorSwapTransformer → LorLandSwapOperator
 
 **Decision:**

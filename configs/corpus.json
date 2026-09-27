@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible.",
+  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=10 (2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal).",
   "operator_sets": {
     "all": "--all-operators"
   },
@@ -15,7 +15,7 @@
       "constants": "RM = {r1, r2, r3}",
       "invariants": ["TPTypeOK"],
       "specification": "TPSpec",
-      "notes": "Two-phase commit. Baseline: 47 sites, 32 killed, 15 survived, 68.1%. Used as the E1 monotonicity subject."
+      "notes": "Two-phase commit. Corrected-oracle baseline: 47 sites, 14 killed, 15 survived, 18 error, 48.3%. E1 monotonicity subject; TwoPhase.tla also defines aliases TCConsistentInv/TCSpecProp (0 mutation sites) used only by configs/e1_monotonicity/."
     },
     {
       "name": "TCommit",
@@ -27,19 +27,7 @@
       "constants": "RM = {r1, r2, r3}",
       "invariants": ["TCTypeOK", "TCConsistent"],
       "specification": "TCSpec",
-      "notes": "Transaction-commit abstraction (state machine underlying TwoPhase)."
-    },
-    {
-      "name": "TestArithSeq",
-      "tier": 0,
-      "domain": "arithmetic-sequences",
-      "tla": "input/TestArithSeq.tla",
-      "cfg": "input/TestArithSeq.cfg",
-      "operators": "--all-operators",
-      "constants": "(none)",
-      "invariants": ["Inv"],
-      "specification": "Init /\\ [][Next]_<<x, s>>",
-      "notes": "Small arithmetic/sequence spec exercising AOR/SEQ/LVR operators."
+      "notes": "Transaction-commit abstraction (state machine underlying TwoPhase). Corrected-oracle baseline: 25 sites, 6 killed, 12 survived, 7 error, 33.3%."
     },
     {
       "name": "Counter",
@@ -65,7 +53,7 @@
       "invariants": ["TypeOK", "Inv"],
       "specification": "Spec",
       "timeout_seconds": 30,
-      "notes": "Dijkstra termination detection. N=4 keeps state space tractable (~1054 distinct states). Needs CHECK_DEADLOCK FALSE (protocol terminates). Baseline: 103 sites, 58 killed, 45 survived, 56.3%."
+      "notes": "Dijkstra termination detection. N=4 keeps state space tractable (~1054 distinct states). Needs CHECK_DEADLOCK FALSE (protocol terminates). Corrected-oracle baseline: 103 sites, 21 killed, 45 survived, 37 error, 31.8%."
     },
     {
       "name": "CoffeeCan",
@@ -79,7 +67,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Coffee-can bean-reduction puzzle (parity invariant). Base module, imported 2026-09-27. Baseline: 97 sites, 65 killed, 32 survived, 67.0%."
+      "notes": "Coffee-can bean-reduction puzzle (parity invariant). Base module, imported 2026-09-27. Corrected-oracle baseline: 97 sites, 14 killed, 32 survived, 51 error, 30.4%."
     },
     {
       "name": "ReadersWriters",
@@ -93,7 +81,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Readers-writers lock, mutual-exclusion safety. Base module, imported 2026-09-27. 2 mutants (ROR(=->/=) at lines 22-23) TIMEOUT at 30s (state explosion), excluded from score. Baseline: 90 sites, 53 killed, 35 survived, 2 timeout, 60.2%."
+      "notes": "Readers-writers lock, mutual-exclusion safety. Base module, imported 2026-09-27. 2 mutants (ROR(=->/=) at lines 22-23) TIMEOUT at 30s (state explosion), excluded from score. Corrected-oracle baseline: 90 sites, 11 killed, 35 survived, 44 error/timeout, 23.9%."
     },
     {
       "name": "CigaretteSmokers",
@@ -107,7 +95,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Cigarette smokers synchronization problem. Self-contained, imported 2026-09-27. Baseline: 35 sites, 30 killed, 5 survived, 85.7%."
+      "notes": "Cigarette smokers synchronization problem. Self-contained, imported 2026-09-27. Corrected-oracle baseline: 35 sites, 11 killed, 5 survived, 19 error, 68.8%."
     },
     {
       "name": "Chameneos",
@@ -121,7 +109,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Chameneos concurrency/rendezvous benchmark. Self-contained, imported 2026-09-27. Needs CHECK_DEADLOCK FALSE. Baseline: 76 sites, 65 killed, 11 survived, 85.5%."
+      "notes": "Chameneos concurrency/rendezvous benchmark. Self-contained, imported 2026-09-27. Needs CHECK_DEADLOCK FALSE. Corrected-oracle baseline: 76 sites, 21 killed, 11 survived, 44 error, 65.6%."
     },
     {
       "name": "Prisoners",
@@ -135,7 +123,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Prisoners-and-switch coordination puzzle. Self-contained, imported 2026-09-27. Liveness props dropped for invariant-oracle campaigns. Baseline: 86 sites, 64 killed, 22 survived, 74.4%."
+      "notes": "Prisoners-and-switch coordination puzzle. Self-contained, imported 2026-09-27. Liveness props dropped for invariant-oracle campaigns. Corrected-oracle baseline: 86 sites, 20 killed, 22 survived, 44 error, 47.6%."
     },
     {
       "name": "DiningPhilosophers",
@@ -149,7 +137,7 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples (MIT)",
-      "notes": "Dining philosophers, fork mutual exclusion. Self-contained, imported 2026-09-27. Liveness prop (NobodyStarves) dropped for invariant-oracle campaigns. Baseline: 109 sites, 82 killed, 27 survived, 75.2%."
+      "notes": "Dining philosophers, fork mutual exclusion. Self-contained, imported 2026-09-27. Liveness prop (NobodyStarves) dropped for invariant-oracle campaigns. Corrected-oracle baseline: 109 sites, 23 killed, 27 survived, 59 error, 46.0%."
     }
   ]
 }

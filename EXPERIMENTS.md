@@ -11,34 +11,41 @@ entry point `tlc2.tool.TransformingTLC --run-campaign`. Score = killed /
 Git commit at time of runs: `610b42085` (working tree dirty — evaluation code
 changes not yet committed).
 
+> **Corrected-oracle re-run (2026-09-27, E6).** All tables below have been
+> re-run under the fixed outcome classifier (see E6 / DECISIONS.md): `KILLED`
+> now requires a genuine `VIOLATION_*` TLC status; evaluation/config/parse
+> errors are `ERROR`, not kills. `TestArithSeq` was **dropped** from the corpus
+> (all 39 of its "kills" were TLC `GENERAL` errors — a degenerate spec). The
+> canonical corpus is now **10 specs**. Pre-2026-09-27 scores in the git history
+> were inflated by false kills and must not be cited.
+
 ---
 
-## Corpus baseline (all operators)
+## Corpus baseline (all operators) — corrected oracle, 10 specs
 
-Command:
-```bash
-scripts/run_campaign_corpus.sh configs/corpus.json
-```
+Data: `results/2026-09-27_e6_baseline/<spec>.csv` (unfiltered). Regenerate the
+table with `scripts/analyze_campaign.py results/2026-09-27_e6_baseline/*.csv`
+(exclude `TestArithSeq`). `ERR·TO` = evaluation/config errors + timeouts
+(excluded from the score denominator).
 
-| Spec               | Tier | Domain               | Sites | Killed | Survived | Timeout | Score  |
-|--------------------|------|----------------------|-------|--------|----------|---------|--------|
-| TwoPhase           | 0    | distributed-commit   | 47    | 32     | 15       | 0       | 68.1%  |
-| TCommit            | 0    | distributed-commit   | 25    | 13     | 12       | 0       | 52.0%  |
-| TestArithSeq       | 0    | arithmetic-sequences | 39    | 39     | 0        | 0       | 100.0% |
-| Counter            | 0    | vacuity-demo         | 19    | 18     | 1        | 0       | 94.7%  |
-| EWD840             | 1    | termination-detection| 103   | 58     | 45       | 0       | 56.3%  |
-| CoffeeCan          | 1    | reduction-puzzle     | 97    | 65     | 32       | 0       | 67.0%  |
-| ReadersWriters     | 1    | concurrency-safety   | 90    | 53     | 35       | 2       | 60.2%  |
-| CigaretteSmokers   | 1    | synchronization      | 35    | 30     | 5        | 0       | 85.7%  |
-| Chameneos          | 1    | rendezvous           | 76    | 65     | 11       | 0       | 85.5%  |
-| Prisoners          | 1    | coordination-puzzle  | 86    | 64     | 22       | 0       | 74.4%  |
-| DiningPhilosophers | 1    | concurrency-deadlock | 109   | 82     | 27       | 0       | 75.2%  |
+| Spec               | Tier | Domain               | Sites | Killed | Survived | ERR·TO | Score  |
+|--------------------|------|----------------------|-------|--------|----------|--------|--------|
+| TwoPhase           | 0    | distributed-commit   | 47    | 14     | 15       | 18     | 48.3%  |
+| TCommit            | 0    | distributed-commit   | 25    | 6      | 12       | 7      | 33.3%  |
+| Counter            | 0    | vacuity-demo         | 19    | 7      | 1        | 11     | 87.5%  |
+| EWD840             | 1    | termination-detection| 103   | 21     | 45       | 37     | 31.8%  |
+| CoffeeCan          | 1    | reduction-puzzle     | 97    | 14     | 32       | 51     | 30.4%  |
+| ReadersWriters     | 1    | concurrency-safety   | 90    | 11     | 35       | 44     | 23.9%  |
+| CigaretteSmokers   | 1    | synchronization      | 35    | 11     | 5        | 19     | 68.8%  |
+| Chameneos          | 1    | rendezvous           | 76    | 21     | 11       | 44     | 65.6%  |
+| Prisoners          | 1    | coordination-puzzle  | 86    | 20     | 22       | 44     | 47.6%  |
+| DiningPhilosophers | 1    | concurrency-deadlock | 109   | 23     | 27       | 59     | 46.0%  |
+| **Corpus**         |      |                      | 687   | 148    | 205      | 334    | 41.9%  |
 
-Output (Tier-0 + EWD840): `results/2026-09-27_610b42085/<spec>/{campaign.csv,metadata.json,stdout.log}`.
-Output (corpus growth): `results/2026-09-27_corpus-growth/<spec>.{csv,log}` + `metadata.json`.
-
-The original five specs re-run fresh on 2026-09-27 reproduced their scores
-exactly (deterministic outcomes — the AST mutation path is stable across runs).
+The corrected corpus score is **41.9%** (was an inflated ~70% under the buggy
+classifier). The large `ERR·TO` column is dominated by numeric-literal mutations
+(`LVR(n→n±1)`) that make TLC overflow (`TLC_INTEGER_TOO_BIG`) — these are now
+correctly `ERROR`, not kills (see E3). Outcomes are deterministic across runs.
 
 ### Corpus growth (2026-09-27)
 
@@ -89,20 +96,29 @@ for L in L0 L1 L2; do
 done
 ```
 
+> **Config-syntax bug fixed (2026-09-27).** The original L1/L2 configs named the
+> instance-qualified operators `TC!TCConsistent` / `TC!TCSpec` directly, which a
+> TLC `.cfg` **cannot resolve** ("invariant TC not defined") — so the pre-fix L1/L2
+> runs were 47 config-errors each, miscounted as 100% kills by the old classifier.
+> The prior "68.1% → 100% → 100%" headline was therefore an artifact. Fix: added
+> local aliases `TCConsistentInv == TC!TCConsistent` and `TCSpecProp == TC!TCSpec`
+> to `input/TwoPhase.tla` (both are bare instance references → **0 new mutation
+> sites**, corpus baseline stays 47) and pointed the L1/L2 cfgs at the aliases.
+
 | Level | Checked properties            | Killed | Survived | Score  |
 |-------|-------------------------------|--------|----------|--------|
-| L0    | TPTypeOK                      | 32     | 15       | 68.1%  |
-| L1    | + TC!TCConsistent             | 47     | 0        | 100.0% |
-| L2    | + TC!TCSpec (property)        | 47     | 0        | 100.0% |
+| L0    | TPTypeOK                      | 14     | 15       | 48.3%  |
+| L1    | + TCConsistentInv             | 18     | 11       | 62.1%  |
+| L2    | + TCSpecProp (property)       | 19     | 10       | 65.5%  |
 
-Result: **monotone non-decreasing (68.1% → 100% → 100%)**. The exact 15 mutants
-that survive under L0 are all killed at L1 (verified via
-`analyze_campaign.py --diff`); zero killed→survived regressions. The surviving
-mutants under a type-only invariant are therefore genuine spec-weakness signals,
-not tool noise. L2 adds no kills over L1 here (the consistency invariant already
-subsumes the refinement property's discriminating power at this config).
+Result: **monotone non-decreasing (48.3% → 62.1% → 65.5%)** with **0
+killed→survived regressions** (verified via `analyze_campaign.py --diff`). L1
+newly kills 4 mutants over L0; L2 newly kills 1 more over L1. Adding stronger
+properties strictly raises the mutation score — the core hypothesis holds, now
+on a genuine oracle. (Site count is preserved at 47, so L0 equals the corrected
+corpus-baseline TwoPhase row, 14/15.) Data: `results/e1_monotonicity/TwoPhase_{L0,L1,L2}.csv`.
 
-Status: Completed.
+Status: Completed (re-run under corrected oracle + fixed configs).
 
 ---
 
@@ -116,14 +132,16 @@ Subject: `input/Counter.tla` (bounded counter) with two invariants
 Run with `--timeout 15` (a mutant makes the counter unbounded under the vacuous
 invariant → non-terminating; recorded as TIMEOUT).
 
-| Config  | Invariant   | Killed | Survived | Timeout | Score  |
-|---------|-------------|--------|----------|---------|--------|
-| bounds  | 0 <= x <= N | 18     | 1        | 0       | 94.7%  |
-| vacuous | TRUE        | 15     | 3        | 1       | 83.3%  |
+| Config  | Invariant   | Killed | Survived | ERR·TO | Score  |
+|---------|-------------|--------|----------|--------|--------|
+| bounds  | 0 <= x <= N | 7      | 1        | 11     | 87.5%  |
+| vacuous | TRUE        | 3      | 3        | 12     | 50.0%  |
 
-Key finding (`analyze_campaign.py --diff vacuous bounds`): the 3 mutants killed
-only under `Bounds` are exactly the relational mutations **of the `Bounds`
-invariant itself** (`ROR` on lines 32–33). I.e., the invariant is
+Corrected oracle: the qualitative finding is **stronger** — bounds (87.5%) vs
+vacuous (50.0%), a 37.5 pp gap. Key finding (`analyze_campaign.py --diff vacuous
+bounds`): the 3 mutants killed only under `Bounds` are exactly the relational
+mutations **of the `Bounds` invariant itself** (`ROR(\geq→>)` L32, `ROR(\leq→<)`
+and `ROR(\leq→\geq)` L33). I.e., the invariant is
 mutation-sensitive — mutating it produces a detectable difference only when it is
 actually checked. Under the vacuous config those same mutations of the intended
 safety property go undetected. This mirrors the "Diamond tier" (invariant
@@ -151,49 +169,59 @@ Command:
 scripts/analyze_campaign.py --by-operator results/tier1/EWD840.csv
 ```
 
-### Corpus-wide per-operator table (all 11 specs, 726 mutants)
+### Corpus-wide per-operator table (corrected oracle, 10 specs, 687 mutants)
 
 ```bash
-scripts/analyze_campaign.py --by-operator \
-  results/2026-09-27_610b42085/*/campaign.csv \
-  results/2026-09-27_corpus-growth/*.csv
+scripts/analyze_campaign.py --by-operator results/2026-09-27_e6_baseline/*.csv
+# (exclude TestArithSeq)
 ```
 
-| Operator            | Killed | Surv | Kill% | | Operator            | Killed | Surv | Kill% |
-|---------------------|--------|------|-------|-|---------------------|--------|------|-------|
-| LVR(n→n+1)          | 123    | 0    | 100%  | | ROR(=→/=)           | 118    | 30   | 79.7% |
-| LVR(n→n-1)          | 85     | 0    | 100%  | | ROR(\in→\notin)     | 38     | 6    | 86.4% |
-| AOR(+→-)            | 15     | 0    | 100%  | | ROR(\geq→>)          | 6      | 1    | 85.7% |
-| ROR(\leq→<)          | 4      | 0    | 100%  | | ROR(<→\leq)          | 5      | 1    | 83.3% |
-| ROR(\leq→\geq)       | 4      | 0    | 100%  | | AOR(-→+)            | 11     | 2    | 84.6% |
-| ROR(\subseteq→\in)  | 5      | 0    | 100%  | | SOR(\union→\intersect)| 8   | 3    | 72.7% |
-| SEQ(Head→Tail)      | 1      | 0    | 100%  | | COR(\land→=>)        | 25     | 10   | 71.4% |
-| SEQ(Tail→Head)      | 3      | 0    | 100%  | | AOR(*→+), AOR(*→\div)| 2+2   | 1+1  | 66.7% |
-| —                   |        |      |       | | SOR(\union→\)        | 7      | 4    | 63.6% |
-| **Weak / survivors**|        |      |       | | ROR(/=→=)           | 6      | 4    | 60.0% |
-| ROR(>→\geq)          | 0      | 6    | 0%    | | ROR(<→>)            | 3      | 3    | 50.0% |
-| ROR(\notin→\in)     | 0      | 6    | 0%    | | LVR(TRUE→FALSE)     | 5      | 6    | 45.5% |
-| TOR(<>→[])          | 0      | 11   | 0%    | | COD(~→drop)         | 7      | 9    | 43.8% |
-| TOD(<>→drop)        | 0      | 11   | 0%    | | TOR([]→<>), TOD([]→drop)| 10 | 14   | 41.7% |
-| AOR(%→\div)         | 0      | 3    | 0%    | | COR(=>→\land/\lor)   | 4      | 10   | 28.6% |
-| SOR(\intersect→…)   | 0      | 1+1  | 0%    | | QOR(\E→\A)          | 4      | 10   | 28.6% |
-| COR(\equiv→=>)      | 0      | 1    | 0%    | | LVR(FALSE→TRUE)     | 2      | 6    | 25.0% |
-| —                   |        |      |       | | QOR(\A→\E)          | 2      | 20   | 9.1%  |
+`ERR` = TLC evaluation/config errors (excluded from kill%). Sorted by kill% then
+volume; `nan%` rows produce *only* errors (no killable or survivable outcome).
 
-Stable corpus-wide patterns:
+| Operator              | Killed | Surv | ERR | Kill% | | Operator              | Killed | Surv | ERR | Kill% |
+|-----------------------|--------|------|-----|-------|-|-----------------------|--------|------|-----|-------|
+| AOR(+→-)              | 13     | 0    | 1   | 100%  | | ROR(=→/=)             | 25     | 30   | 88  | 45.5% |
+| ROR(\leq→<)           | 3      | 0    | 0   | 100%  | | COD(~→drop)           | 7      | 9    | 0   | 43.8% |
+| ROR(\leq→\geq)        | 3      | 0    | 0   | 100%  | | COR(\land→=>)         | 7      | 10   | 12  | 41.2% |
+| ROR(\subseteq→\in)    | 2      | 0    | 3   | 100%  | | ROR(<→>)              | 2      | 3    | 0   | 40.0% |
+| ROR(\geq→>)           | 5      | 1    | 0   | 83.3% | | LVR(FALSE→TRUE)       | 2      | 6    | 0   | 25.0% |
+| ROR(\in→\notin)       | 30     | 6    | 8   | 83.3% | | LVR(TRUE→FALSE)       | 2      | 6    | 3   | 25.0% |
+| AOR(-→+)              | 10     | 2    | 0   | 83.3% | | COR(=>→\land)         | 3      | 10   | 1   | 23.1% |
+| ROR(<→\leq)           | 4      | 1    | 0   | 80.0% | | COR(=>→\lor)          | 3      | 10   | 1   | 23.1% |
+| SOR(\union→\intersect)| 7      | 3    | 1   | 70.0% | | QOR(\E→\A, bounded)   | 3      | 10   | 1   | 23.1% |
+| AOR(*→+)              | 2      | 1    | 0   | 66.7% | | QOR(\A→\E, bounded)   | 2      | 20   | 0   | 9.1%  |
+| AOR(*→\div)           | 2      | 1    | 0   | 66.7% | | **Zero killers**      |        |      |     |       |
+| SOR(\union→\)         | 6      | 4    | 1   | 60.0% | | ROR(>→\geq)           | 0      | 6    | 0   | 0%    |
+| ROR(/=→=)             | 5      | 4    | 1   | 55.6% | | ROR(\notin→\in)       | 0      | 6    | 0   | 0%    |
+| **Pure-error (nan%)** |        |      |     |       | | TOR(<>→[]) / TOD(<>→drop)| 0   | 11   | 0   | 0%    |
+| LVR(n→n+1)            | 0      | 0    | 113 | nan%  | | TOR([]→<>) / TOD([]→drop)| 0   | 14   | 10  | 0%    |
+| LVR(n→n-1)            | 0      | 0    | 77  | nan%  | | AOR(%→\div)           | 0      | 3    | 0   | 0%    |
+| SEQ(Head→Tail)        | 0      | 0    | 1   | nan%  | | SOR(\intersect→…)     | 0      | 1+1  | 0   | 0%    |
+| SEQ(Tail→Head)        | 0      | 0    | 2   | nan%  | | COR(\equiv→=>)        | 0      | 1    | 0   | 0%    |
 
-- **Always-strong (100%)**: literal/numeric offsets `LVR(n→n±1)` (208 mutants,
-  0 survivors), `AOR(+→-)`, tightening/`Seq` ROR variants. These change a
-  reachable value or guard boundary that essentially every invariant observes.
-- **Strong (~80–86%)**: `ROR(=→/=)` (the single largest bucket, 148 mutants),
-  `ROR(\in→\notin)`, `ROR(\geq→>)` — membership/equality flips in guards.
-- **Consistently weak (≤10%)**: quantifier-*weakening* `QOR(\A→\E)` (2/22),
-  temporal-*weakening* `TOR(<>→[])` / `TOD(<>→drop)` (0/11 each), and
-  boolean-literal flips `LVR(FALSE→TRUE)`. These weaken an obligation, so a
-  safety-invariant oracle rarely detects them — candidate **selective-mutation
-  exclusions** and a motivation for invariant-strengthening operators.
-- Direction matters: `ROR(=→/=)` kills 79.7% but its inverse `ROR(/=→=)` only
-  60%; `QOR(\E→\A)` (strengthening, 28.6%) beats `QOR(\A→\E)` (weakening, 9.1%).
+Corrected corpus-wide patterns (these **materially change** the pre-fix story):
+
+- **Numeric-literal offsets are pure noise, not "always-strong":** `LVR(n→n+1)`
+  and `LVR(n→n-1)` (190 mutants) produce **0 kills / 0 survivors — 100% TLC
+  errors** (mostly `TLC_INTEGER_TOO_BIG` overflow). Under the buggy classifier
+  these 190 counted as 100% kills and dominated the "always-strong" claim; that
+  claim was an artifact. `SEQ(Head↔Tail)` is likewise all-error (type mismatch).
+- **The genuinely strong killers are relational flips:** `ROR(\in→\notin)`
+  (83.3%), `ROR(\geq→>)` (83.3%), `ROR(<→\leq)` (80%), and the tightening
+  `ROR(\leq→<)/(\leq→\geq)/(\subseteq→\in)` (100% on small samples), plus
+  `AOR(+→-)` (100%). These flip a membership/boundary guard that a safety
+  invariant observes.
+- **`ROR(=→/=)` is the largest and now-mixed bucket** (143 outcomes): 25 killed,
+  30 survived, **88 errors** — only 45.5% kill (was reported 79.7%). Many `=→/=`
+  flips make the guard unsatisfiable or overflow rather than expose a bug.
+- **Consistently weak (≤10%)**: quantifier-*weakening* `QOR(\A→\E)` (9.1%),
+  temporal-*weakening* `TOR(<>→[])`/`TOD(<>→drop)` and `TOR([]→<>)`/`TOD([]→drop)`
+  (0%). These weaken an obligation a safety oracle structurally cannot observe —
+  candidate **selective-mutation exclusions** and motivation for
+  invariant-strengthening operators. This conclusion **survives** the fix.
+- Direction still matters: `ROR(=→/=)` (45.5%) > `ROR(/=→=)` (55.6%) is now close;
+  `QOR(\E→\A)` (strengthening, 23.1%) still beats `QOR(\A→\E)` (weakening, 9.1%).
 
 EWD840 (N=4) highlights (full table in the CSV):
 
@@ -220,30 +248,30 @@ needs multiple configs and is future work.
 Research question: what is the per-mutant model-checking cost, and how do we
 bound non-terminating mutants?
 
-Per-mutant TLC wall-clock (`analyze_campaign.py --cost`), full 11-spec corpus,
-refreshed 2026-09-27:
+Per-mutant TLC wall-clock (`analyze_campaign.py --cost`), corrected 10-spec
+corpus, `results/2026-09-27_e6_baseline/`:
 
 | Spec               | n   | total    | mean | median | p95 | max     |
 |--------------------|-----|----------|------|--------|-----|---------|
-| TwoPhase           | 47  | 1905 ms  | 41   | 26     | 77  | 276     |
-| TCommit            | 25  | 940 ms   | 38   | 24     | 123 | 238     |
-| TestArithSeq       | 39  | 122 ms   | 3    | 1      | 2   | 98      |
-| Counter            | 19  | 703 ms   | 37   | 24     | 242 | 242     |
-| EWD840             | 103 | 3556 ms  | 35   | 28     | 77  | 353     |
-| CoffeeCan          | 97  | 1950 ms  | 20   | 15     | 40  | 266     |
-| ReadersWriters     | 90  | 68532 ms | 761  | 24     | 229 | 30417   |
-| CigaretteSmokers   | 35  | 1183 ms  | 34   | 22     | 73  | 241     |
-| Chameneos          | 76  | 5082 ms  | 67   | 15     | 303 | 394     |
-| Prisoners          | 86  | 2185 ms  | 25   | 19     | 64  | 277     |
-| DiningPhilosophers | 109 | 7606 ms  | 70   | 17     | 81  | 4864    |
-| **Corpus**         | 726 | 93764 ms | 129  | 19     | 205 | 30417   |
+| TwoPhase           | 47  | 1787 ms  | 38   | 25     | 84  | 263     |
+| TCommit            | 25  | 912 ms   | 36   | 25     | 119 | 229     |
+| Counter            | 19  | 616 ms   | 32   | 20     | 224 | 224     |
+| EWD840             | 103 | 3126 ms  | 30   | 24     | 64  | 344     |
+| CoffeeCan          | 97  | 1779 ms  | 18   | 14     | 45  | 214     |
+| ReadersWriters     | 90  | 68632 ms | 763  | 27     | 230 | 30409   |
+| CigaretteSmokers   | 35  | 1182 ms  | 34   | 22     | 77  | 225     |
+| Chameneos          | 76  | 4992 ms  | 66   | 17     | 267 | 369     |
+| Prisoners          | 86  | 2023 ms  | 24   | 18     | 57  | 248     |
+| DiningPhilosophers | 109 | 7562 ms  | 69   | 17     | 79  | 4968    |
+| **Corpus**         | 687 | 92611 ms | 135  | 19     | 207 | 30409   |
 
-Cost is dominated by a small tail; the **corpus median is 19 ms** and p75 is
-32 ms, so the mean (129 ms) is skewed almost entirely by the two ReadersWriters
-timeout mutants (30 s each) and DiningPhilosophers' 4.9 s tail. Excluding the
-2 timeouts, the whole 724-mutant corpus checks in ~33 s of TLC time. Absolute
-timings vary a few ms run-to-run (JIT warm-up, GC, machine load); the
-distribution shape and kill/survive outcomes are stable.
+Cost is classifier-independent (timings unaffected by the outcome fix). Cost is
+dominated by a small tail; the **corpus median is 19 ms** and p75 is 31 ms, so
+the mean (135 ms) is skewed almost entirely by the two ReadersWriters timeout
+mutants (30 s each) and DiningPhilosophers' 5.0 s tail. Excluding the 2 timeouts,
+the whole 685-mutant corpus checks in ~32 s of TLC time. Absolute timings vary a
+few ms run-to-run (JIT warm-up, GC, machine load); the distribution shape and
+kill/survive outcomes are stable.
 
 **Timeouts observed (`--timeout 30`)**: only **ReadersWriters**, 2 mutants —
 both `ROR(=→/=)` at lines 22–23. Flipping equality to inequality in the
@@ -283,18 +311,18 @@ Configs in `configs/e5_scale/`.
 
 | Spec               | model change       | base score | larger score | newly-killed survivors |
 |--------------------|--------------------|------------|--------------|------------------------|
-| TwoPhase           | RM 3 → 4           | 68.1%      | 68.1%        | 0                      |
-| TCommit            | RM 3 → 4           | 52.0%      | 52.0%        | 0                      |
-| EWD840             | N 4 → 5            | 56.3%      | 56.3%        | 0                      |
-| Counter            | N 3 → 5            | 94.7%      | 94.7%        | 0                      |
-| CoffeeCan          | MaxBeanCount 5 → 7 | 67.0%      | 67.0%        | 0                      |
-| DiningPhilosophers | NP 5 → 6           | 75.2%      | 75.9%*       | 0                      |
-| Prisoners          | 4 → 5 prisoners    | 74.4%      | 74.4%        | 0                      |
+| TwoPhase           | RM 3 → 4           | 48.3%      | 48.3%        | 0                      |
+| TCommit            | RM 3 → 4           | 33.3%      | 33.3%        | 0                      |
+| EWD840             | N 4 → 5            | 31.8%      | 31.8%        | 0                      |
+| Counter            | N 3 → 5            | 87.5%      | 87.5%        | 0                      |
+| CoffeeCan          | MaxBeanCount 5 → 7 | 30.4%      | 30.4%        | 0                      |
+| DiningPhilosophers | NP 5 → 6           | 46.0%      | 46.9%*       | 0                      |
+| Prisoners          | 4 → 5 prisoners    | 47.6%      | 47.6%        | 0                      |
 
-`*` DiningPhilosophers' score moved +0.7 pp only because one survivor became a
+`*` DiningPhilosophers' score moved +0.9 pp only because one survivor became a
 `TIMEOUT` at NP=6 (state explosion), shrinking the denominator — it was **not**
-killed (killed=82 both). Every diff was also monotone (no killed→survived
-regression).
+killed (killed=23 both). Every diff was also monotone (no killed→survived
+regression). Corrected oracle: identical conclusion to the pre-fix run.
 
 **Headline result: 0 survivors flip to killed across all 7 scalable specs.**
 To rule out a +1 fluke, EWD840 (the largest survivor bucket, 45) was pushed a
@@ -304,6 +332,10 @@ space): still **0 newly-killed**, identical 45 survivors. Survivors are
 ruled out; the remaining survivors are weak-oracle (b) or equivalent (c).
 
 ### E5b — Operator-category breakdown of the 205 corpus survivors
+
+> The SURVIVED set is **classifier-invariant** (survival = TLC `exit==0`, which
+> the oracle fix does not touch), so the E5b/E5c survivor analysis below is
+> unchanged by the 2026-09-27 correction. Only the *kill/error* split moved.
 
 With cause (a) excluded, classify the 205 corpus-wide survivors by the category
 of the mutation operator that produced them:
@@ -368,6 +400,74 @@ Status: Completed.
 
 ---
 
+## E6 — Equivalent-mutant pre-filter + oracle classifier correction (2026-09-27)
+
+Research question: can a cheap static pre-filter remove *provably-dead-code*
+mutation sites (so they stop polluting the survivor set as false "weak-oracle"
+signals), and does doing so leave every genuine kill intact?
+
+### Two coupled changes
+
+1. **`EquivalentMutantFilter`** (`src/tlc2/tool/impl/`): a static, over-approximate
+   dead-code analysis over the SANY AST. It marks a mutation site *dead* when it
+   falls in (a) a `THEOREM` TLC never evaluates, or (b) a definition **unreachable**
+   from the config oracle (SPECIFICATION/INIT/NEXT, INVARIANTS, PROPERTIES,
+   CONSTRAINTS, ASSUME, …). Reachability is an explicit **worklist BFS** over each
+   reachable definition's body (walk-graph does *not* auto-descend from an operator
+   application into the applied operator's body, so a single-pass walk under-
+   approximates and wrongly kills live helpers — that bug was caught by the safety
+   net below). Enabled with `--filter-equivalent`.
+
+2. **Outcome classifier fix** (`MutationEngine`): see DECISIONS.md 2026-09-27.
+   `KILLED` now requires a genuine `VIOLATION_*` TLC status; evaluation/config/parse
+   errors (`TLC_INTEGER_TOO_BIG`, `TLC_NESTED_EXPRESSION`, config-binding, `GENERAL`)
+   are `ERROR`, not kills.
+
+### How the classifier bug surfaced
+
+The filter ships with a mandatory safety net: *no genuine KILLED mutant may be
+removed* (a killed mutant is by definition reachable). The first corpus validation
+reported **27 KILLED removed** — all with `exit=2265` (`TLC_INTEGER_TOO_BIG`). A
+dead-code mutant cannot be a real kill, so this exposed the pre-existing classifier
+defect (any non-zero exit → KILLED). After the classifier fix those 27 became
+`ERROR`, and the safety net passes.
+
+### Result (11-spec corpus, corrected classifier)
+
+| set      | sites | KILLED | SURVIVED | ERROR·TO | score |
+|----------|------:|-------:|---------:|---------:|------:|
+| baseline |   726 |    148 |      205 |      373 | 41.9% |
+| filtered |   576 |    148 |       82 |      346 | 64.3% |
+
+- **Genuine KILLED removed: 0** (validation gate passes for all 11 specs).
+- Filter removes **150 provably-dead sites** (123 spurious SURVIVED + 27 ERROR),
+  raising the score 41.9% → 64.3% purely by deleting dead code, not by hiding
+  weak-oracle survivors.
+- Data: baseline `results/2026-09-27_e6_baseline/`, filtered
+  `results/2026-09-27_e6_filter/` (both gitignored).
+
+Reproduce:
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 11)
+CP="$PWD/tlatools/org.lamport.tlatools/class:$PWD/tlatools/org.lamport.tlatools/dist/tla2tools.jar"
+# baseline vs filtered for one spec
+java -cp "$CP" tlc2.tool.TransformingTLC --all-operators --run-campaign \
+  --timeout 30 --csv-out out_base.csv -config <cfg> <specModuleNoTla>
+java -cp "$CP" tlc2.tool.TransformingTLC --all-operators --run-campaign \
+  --filter-equivalent --timeout 30 --csv-out out_filt.csv -config <cfg> <specModuleNoTla>
+```
+
+Status: Completed and validated. **Caveat:** this invalidated the pre-2026-09-27
+E1–E5 scores (inflated by false kills). They have since been **re-run under the
+corrected classifier** (see the E1–E5 tables above, all dated 2026-09-27); the
+canonical corpus is now **10 specs** (`TestArithSeq` dropped). Every qualitative
+conclusion held (E1 monotonicity, E2 vacuity gap, E5a model-robustness); only the
+absolute scores dropped and the E3 per-operator story changed materially
+(numeric-literal mutations are errors, not kills).
+
+---
+
 ## Deferred / future work
 
 - **n ≥ 30 corpus**: corpus grown to 11 specs on 2026-09-27 (see "Corpus growth"
@@ -412,17 +512,17 @@ the AST `apply` path, not text edits).
 
 ## Last Updated
 
-2026-09-27 — fresh initial full evaluation: corpus campaign (5 specs), E1–E4
-re-run and reproduced, full-corpus per-operator + cost tables, `collectEdits`
-column-targeting fix, and corpus-growth blocker documented. Then grew the corpus
-to 11 specs (+6 from tlaplus/Examples: CoffeeCan, ReadersWriters, CigaretteSmokers,
-Chameneos, Prisoners, DiningPhilosophers), scores now span 52%–100% across 8 domains.
-Finally re-ran E3 (corpus-wide per-operator, 726 mutants) and E4 (per-spec + corpus
-cost) over all 11 specs; `analyze_campaign.py --by-operator/--cost` now aggregate
-multiple CSVs. Corrected the record: ReadersWriters has 2 `ROR(=→/=)` TIMEOUT
-mutants (state explosion), not 0. Then ran E5 (survivor triage): larger-model
-re-check (`configs/e5_scale/`, `--diff`) rules out state-space size as a cause
-(0 survivors flip to killed at +1 across 7 specs; EWD840 at N=6 confirms at +2),
-classified the 205 corpus survivors by operator category (39% temporal/quantifier
-weakening = out-of-oracle-scope), and worked the TCommit triage (5 equivalent
-THEOREM dead-code + 7 weak-oracle guard mutations).
+2026-09-27 — **corrected-oracle re-run (E6).** Fixed the outcome classifier
+(genuine `VIOLATION_*` = KILLED; eval/config/parse errors = ERROR), dropped the
+degenerate `TestArithSeq` (canonical corpus now 10 specs), and fixed the E1
+config-syntax bug (instance-qualified `TC!Name` in a `.cfg` → local aliases
+`TCConsistentInv`/`TCSpecProp` in `input/TwoPhase.tla`, 0 new sites). Re-ran
+E1–E5 under the corrected oracle: corpus baseline 41.9%; E1 genuinely monotone
+48.3→62.1→65.5%; E2 vacuity gap widened (87.5% vs 50.0%); E3 per-operator story
+rewritten (numeric-literal `LVR(n→n±1)` are 100% *errors*, not kills; the real
+killers are relational membership/boundary flips); E4 cost unchanged; E5a
+model-robustness holds (0 survivors flip across 7 specs). E5b/E5c survivor
+analysis is classifier-invariant and unchanged.
+
+### Older notes
+
