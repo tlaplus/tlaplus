@@ -263,6 +263,111 @@ Status: Completed.
 
 ---
 
+## E5 — Survivor triage (why do mutants survive?)
+
+Research question: a surviving mutant is a diagnostic signal, but survival has
+three possible causes — (a) **state-space too small** (the finite model never
+reaches a state that exposes the mutation), (b) **weak oracle** (the mutation
+changes reachable behavior, but no checked invariant observes it), or
+(c) **equivalent mutant** (the mutation cannot change any checked behavior).
+Only (b) and (c) are informative about the *spec*; (a) is an artifact of the
+checking budget. E5 separates these.
+
+### E5a — Model-size discriminator (rules out cause (a))
+
+Method: for every scalable spec, re-run the full campaign at a **larger finite
+model** (+1 on the size constant) and diff the outcomes against the baseline
+(`analyze_campaign.py --diff BASE LARGER`, key = `(operator, line, index)`).
+Any survivor that flips to `KILLED` at the larger model was a cause-(a) artifact.
+Configs in `configs/e5_scale/`.
+
+| Spec               | model change       | base score | larger score | newly-killed survivors |
+|--------------------|--------------------|------------|--------------|------------------------|
+| TwoPhase           | RM 3 → 4           | 68.1%      | 68.1%        | 0                      |
+| TCommit            | RM 3 → 4           | 52.0%      | 52.0%        | 0                      |
+| EWD840             | N 4 → 5            | 56.3%      | 56.3%        | 0                      |
+| Counter            | N 3 → 5            | 94.7%      | 94.7%        | 0                      |
+| CoffeeCan          | MaxBeanCount 5 → 7 | 67.0%      | 67.0%        | 0                      |
+| DiningPhilosophers | NP 5 → 6           | 75.2%      | 75.9%*       | 0                      |
+| Prisoners          | 4 → 5 prisoners    | 74.4%      | 74.4%        | 0                      |
+
+`*` DiningPhilosophers' score moved +0.7 pp only because one survivor became a
+`TIMEOUT` at NP=6 (state explosion), shrinking the denominator — it was **not**
+killed (killed=82 both). Every diff was also monotone (no killed→survived
+regression).
+
+**Headline result: 0 survivors flip to killed across all 7 scalable specs.**
+To rule out a +1 fluke, EWD840 (the largest survivor bucket, 45) was pushed a
+further step to **N = 6** (`configs/e5_scale/EWD840_N6.cfg`, ~20× the N=4 state
+space): still **0 newly-killed**, identical 45 survivors. Survivors are
+**model-robust** — they are not state-space-too-small artifacts. Cause (a) is
+ruled out; the remaining survivors are weak-oracle (b) or equivalent (c).
+
+### E5b — Operator-category breakdown of the 205 corpus survivors
+
+With cause (a) excluded, classify the 205 corpus-wide survivors by the category
+of the mutation operator that produced them:
+
+| Category                                    | survivors | share |
+|---------------------------------------------|-----------|-------|
+| relational (ROR)                            | 57        | 27.8% |
+| temporal-weakening (TOR/TOD)                | 50        | 24.4% |
+| logical-connective (COR/COD)                | 40        | 19.5% |
+| quantifier-weakening (QOR)                  | 30        | 14.6% |
+| boolean-literal flip (LVR TRUE/FALSE)       | 12        | 5.9%  |
+| set-operator (SOR)                          | 9         | 4.4%  |
+| arithmetic (AOR)                            | 7         | 3.4%  |
+
+The two *weakening* families — temporal (TOR/TOD) and quantifier (QOR) — account
+for **39% (80/205)** of all survivors. A safety-invariant oracle *structurally
+cannot* observe a temporal-operator swap (`[]`→`<>`) or a universal→existential
+weakening unless the property being weakened is itself a checked invariant; in a
+safety-only campaign these are **out-of-oracle-scope by construction**, not spec
+bugs. This is the tool measuring *oracle coverage*, and it correctly flags that
+the corpus configs check safety only.
+
+### E5c — Worked triage: TCommit (12 survivors)
+
+Manual inspection of the smallest survivor set makes the (b)/(c) split concrete.
+TCommit's cfg checks `INVARIANTS TCTypeOK TCConsistent` / `SPECIFICATION TCSpec`
+(`TCSpec == TCInit /\ [][TCNext]_rmState`).
+
+- **5 equivalent (cause c)** — all 5 survivors on line 62 mutate the
+  `THEOREM TCSpec => [](TCTypeOK /\ TCConsistent)` statement (TOR([]→<>),
+  TOD([]→drop), COR(=>→\land), COR(=>→\lor), COR(\land→=>)). TLC evaluates the
+  cfg's `INVARIANTS`/`SPECIFICATION`, **never the `THEOREM`**, so these mutate
+  dead code w.r.t. the oracle and are **provably equivalent**. (Note: this means
+  some "temporal-weakening" survivors in the E5b table are dead-code equivalents
+  on THEOREM lines, not liveness-scope survivors — the categories overlap.)
+- **7 weak-oracle (cause b)** — relational guard mutations in `canCommit`,
+  `notCommitted`, `Prepare`, and `Decide` (L16/L21/L31/L34/L37, e.g.
+  ROR(=→/=), ROR(\in→\notin)). These change reachable behavior but never
+  violate `TCConsistent` (which only forbids a simultaneous abort+commit).
+  A stronger invariant — e.g. `committed ⇒ all RMs prepared` — would kill them.
+
+### Interpretation & research implication
+
+Survivors are dominated by (c) dead-code/equivalent mutants and (b) weak-oracle
+mutants that a *stronger invariant* would catch; state-space size is **not** the
+cause. This directly motivates the flagged frontier of **invariant-strengthening
+mutation operators** and an **equivalent-mutant pre-filter** (skip mutations in
+THEOREM/unused-definition regions and provably-unreachable code) to raise the
+signal-to-noise of the survivor set.
+
+Reproduce:
+
+```bash
+# larger-model campaigns (per spec) then diff vs baseline
+java -cp "$CP" tlc2.tool.TransformingTLC --all-operators --run-campaign \
+  --timeout 45 --csv-out results/.../<Spec>.csv \
+  -config configs/e5_scale/<Spec>_<larger>.cfg <specModuleNoTla>
+python3 scripts/analyze_campaign.py --diff <baseline>.csv results/.../<Spec>.csv
+```
+
+Status: Completed.
+
+---
+
 ## Deferred / future work
 
 - **n ≥ 30 corpus**: corpus grown to 11 specs on 2026-09-27 (see "Corpus growth"
@@ -282,8 +387,11 @@ Status: Completed.
      directly from a config without a wrapper — which conflicts with (2).
   Adding these needs either root-module mutation of an `EXTENDS`-free copy or
   engine support for mutating imported modules. Recorded, not attempted.
-- **E5 survivor classification** (equivalent vs weak-spec): manual triage, not
-  automated (equivalence is undecidable in general).
+- **E5 survivor classification** — done (see E5 above): model-size ruled out as a
+  cause (0 survivors flip at +1/+2 model size across 7 specs), survivors are
+  weak-oracle or equivalent. Remaining automation gap: a static equivalent-mutant
+  pre-filter (THEOREM/unused-definition/unreachable regions) — equivalence is
+  undecidable in general, but the dead-code subset is cheap to detect.
 - **Subsuming-operator / redundancy analysis**: needs multi-config data.
 - **Invariant-strengthening & state-pruning operators**: open research frontier
   flagged by TLA-Prover; novel-contribution opportunity.
@@ -312,4 +420,9 @@ Chameneos, Prisoners, DiningPhilosophers), scores now span 52%–100% across 8 d
 Finally re-ran E3 (corpus-wide per-operator, 726 mutants) and E4 (per-spec + corpus
 cost) over all 11 specs; `analyze_campaign.py --by-operator/--cost` now aggregate
 multiple CSVs. Corrected the record: ReadersWriters has 2 `ROR(=→/=)` TIMEOUT
-mutants (state explosion), not 0.
+mutants (state explosion), not 0. Then ran E5 (survivor triage): larger-model
+re-check (`configs/e5_scale/`, `--diff`) rules out state-space size as a cause
+(0 survivors flip to killed at +1 across 7 specs; EWD840 at N=6 confirms at +2),
+classified the 205 corpus survivors by operator category (39% temporal/quantifier
+weakening = out-of-oracle-scope), and worked the TCommit triage (5 equivalent
+THEOREM dead-code + 7 weak-oracle guard mutations).

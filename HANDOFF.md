@@ -10,6 +10,29 @@ independently on each mutant, and report kill/survive rates.
 
 Branch `transformer-develop`.
 
+### Session 5 (2026-09-27) — E5 survivor triage
+
+- Answered "why do mutants survive?" by ruling out state-space size as a cause.
+  Re-ran every scalable campaign at a **larger finite model** (`configs/e5_scale/`,
+  +1 on the size constant) and diffed vs baseline (`analyze_campaign.py --diff`).
+  **0 survivors flip to killed across all 7 scalable specs**; EWD840 pushed to
+  **N=6 (+2, ~20× state space)** confirms — still 0. Survivors are model-robust.
+  - The one DiningPhilosophers score move (+0.7 pp) is a survivor→`TIMEOUT` at
+    NP=6 (state explosion shrinks the denominator), not a kill.
+  - Results: `results/2026-09-27_e5_scale/<spec>.csv` (gitignored).
+- Classified the 205 corpus survivors by operator category: relational 27.8%,
+  temporal-weakening 24.4%, logical-connective 19.5%, quantifier-weakening 14.6%
+  — the two *weakening* families (temporal+quantifier) = **39%** are
+  out-of-oracle-scope for a safety-only campaign.
+- Worked TCommit triage (12 survivors): **5 equivalent** (mutate the `THEOREM`
+  line, which TLC never evaluates → dead code) + **7 weak-oracle** (relational
+  guard mutations that preserve `TCConsistent`; a `committed ⇒ all prepared`
+  invariant would kill them).
+- Implication: motivates invariant-strengthening operators + a static
+  equivalent-mutant pre-filter (skip THEOREM/unused-definition regions).
+- Written up in `EXPERIMENTS.md` § "E5 — Survivor triage". Configs committed;
+  results are gitignored.
+
 ### Session 5 (2026-09-27) — corpus growth (n=5 → n=11)
 
 - Imported 6 externally-authored specs from
@@ -239,25 +262,29 @@ TransformingTLC.main()
 
 ## Next Steps
 
-1. **Commit the evaluation work** — working tree is dirty; the evaluation code
-   (CSV, timeout, TIMEOUT outcome, `collectEdits` column fix), `scripts/`,
-   `configs/`, `input/Counter.tla`, and `EXPERIMENTS.md` are not yet committed.
-2. **Grow the corpus to n ≥ 30** — import external `tlaplus/examples` specs.
+1. **Grow the corpus to n ≥ 30** — import external `tlaplus/examples` specs.
    NOTE: the `general/performance/` harnesses (Bloemen SCC, PaxosCommit, …) are
    blocked — they `EXTENDS stats`→`IOUtils` (CommunityModules), the engine mutates
    only the root module, and `.cfg` cannot express tuple-valued constants. See
    EXPERIMENTS.md “Deferred / future work” for the full analysis.
+2. **Invariant-strengthening operators + equivalent-mutant pre-filter** — E5
+   shows survivors are weak-oracle or equivalent (not state-space artifacts):
+   the research frontier is operators that strengthen invariants, plus a static
+   filter that skips mutations in THEOREM/unused-definition/unreachable regions.
 3. **Write unit tests** — blocked by pre-existing `test/tlc2/debug/` compile failures;
    assess a standalone test target for `GenericOpSwapOperator.enumerate()`.
-4. **Novel operators** (research frontier from TLA-Prover): invariant-strengthening
-   and state-pruning mutation operators.
+4. **Subsuming-operator / redundancy analysis** — needs multi-config data.
 
 ## Last Updated
 
-2026-09-27 (session 5) — fresh initial full evaluation (corpus + E1–E4 reproduced,
+2026-09-27 (session 5) — corpus grown to 11 specs; E3/E4 refreshed over the
+726-mutant corpus; E5 survivor triage done (larger-model re-check rules out
+state-space size, 0 survivors flip at +1/+2 across 7 specs; 205 survivors
+classified by operator; TCommit worked-triage = 5 equivalent + 7 weak-oracle).
+Earlier this session: fresh full evaluation (corpus + E1–E4 reproduced,
 per-operator + cost tables), `collectEdits` precise column-targeting fix
-(`GenericOpSwapOperator`, `LorLandSwapOperator`), corpus-growth blocker documented,
-`results/` and `*_TTrace_*` gitignored.
+(`GenericOpSwapOperator`, `LorLandSwapOperator`), `results/` and `*_TTrace_*`
+gitignored.
 
 ## Last Updated
 
