@@ -10,6 +10,31 @@ independently on each mutant, and report kill/survive rates.
 
 Branch `transformer-develop`.
 
+### Session 7 (2026-09-28) — research Tasks 2–5 (committed, UNPUSHED)
+
+All four deferred research tasks landed as focused commits on `transformer-develop`
+(HEAD `d783ad87c`, ~10 commits ahead of origin — **do not push**).
+
+- **Task 2 — invariant-strengthening operators** (`aafe490a7`): oracle-scoped
+  strengthening mutation. `OracleScope` (dual of `EquivalentMutantFilter`, scopes a
+  campaign to defs reachable only from the config `INVARIANT`/`PROPERTY`),
+  `StandardMutationOperators.strengthening()`, flags `--target-oracle`/`--strengthen`,
+  `analyze_campaign.py --oracle`. Inverse reading: SURVIVED = invariant weaker than
+  necessary. See DECISIONS.md / EXPERIMENTS.md E7.
+- **Task 5 — unit tests** (`1dfa4c417`): first JUnit tests for the mutation subsystem —
+  `MutationEngineClassifyTest` (classifier EC→Outcome) + `OracleScopeTest`
+  (`OracleScope` + `EquivalentMutantFilter`). 10/10 pass. `classify()` widened to
+  package-private.
+- **Task 4 — subsuming/redundant analysis** (`424e07569`): `analyze_campaign.py
+  --subsume` computes dynamic subsumption over a multi-config kill matrix. E8: the E1
+  ladder's 19 killable mutants collapse to **1 subsuming** (94.7% pruned) — the raw
+  score over-reports. See DECISIONS.md / EXPERIMENTS.md E8.
+- **Task 3 — corpus growth** (`d783ad87c`): corpus **n=10 → 17**. Added Lock, Peterson,
+  SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge,
+  SpanTree (tlaplus/Examples test-model), each with a validated clean baseline.
+  Remaining path to n≥30 (vendor community modules, more single-file specs) tracked in
+  TODO.md "Corpus Expansion"; EXPERIMENTS.md E9.
+
 ### Session 6 (2026-09-27) — E6 equivalent-mutant pre-filter + oracle fix (UNCOMMITTED)
 
 > **Key finding — needs your review before building further on it.** While adding
