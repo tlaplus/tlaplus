@@ -8,7 +8,37 @@ independently on each mutant, and report kill/survive rates.
 
 ## Current State
 
-Branch `transformer-develop`. As of 2026-06-03 (session 3), the following is complete:
+Branch `transformer-develop`.
+
+### Session 4 (2026-09-27) — evaluation infrastructure + experiments
+
+- **CRITICAL BUILD/RUN REQUIREMENT: use Java 11**, not the default JDK 25.
+  Building or running the jar under JDK 25 causes runtime linkage failures
+  (`NoClassDefFoundError: FPSetConfiguration`, SANY "Vector cannot be resolved")
+  because the code uses `sun.misc.Unsafe`. Set
+  `export JAVA_HOME=$(/usr/libexec/java_home -v 11)` (Corretto 11) before building
+  and running.
+- **`--csv-out path.csv`**: structured per-mutant output
+  (`spec,operator,line,index,outcome,details,time_ms`, RFC-4180 quoted).
+- **`--timeout <seconds>`**: per-mutant wall-clock budget; a mutant exceeding it is
+  recorded as a new `TIMEOUT` outcome (excluded from score) via a watchdog thread +
+  `AbstractChecker.stop()`. Prevents one non-terminating mutant from hanging the
+  whole in-process campaign.
+- **Score denominator fixed**: `killed / (killed + survived)`; TIMEOUT and ERROR
+  excluded.
+- **`scripts/run_campaign_corpus.sh`**: batch driver over `configs/corpus.json`;
+  writes `results/<date>_<sha>/<spec>/{campaign.csv,metadata.json,...}` + `run.json`
+  with git/Java provenance. Honors per-spec `timeout_seconds`.
+- **`scripts/analyze_campaign.py`**: `--by-operator`, `--cost`, `--diff BASE STRONGER`.
+- **Experiments (see `EXPERIMENTS.md`)**: E1 monotonicity (TwoPhase 68.1%→100%→100%
+  across an invariant-strengthening ladder, zero regressions), E2 vacuity
+  (Bounds 94.7% vs Vacuous 83.3%; invariant-mutants survive under `TRUE`), E3
+  per-operator effectiveness, E4 cost + timeout. Tier-1 smoke test on EWD840
+  (N=4, `CHECK_DEADLOCK FALSE`): 103 sites, 56.3%.
+- **Corpus** (`configs/corpus.json`): TwoPhase, TCommit, TestArithSeq, Counter
+  (Tier 0) + EWD840 (Tier 1). Full driver run: 5/5 specs pass.
+
+### Session 3 (2026-06-03) and earlier — mutation operators (complete)
 
 - **Per-site mutation campaign** (`--run-campaign`) works end-to-end on TwoPhase.
 - **Full mutation architecture**: `Mutation`, `MutationOperator`, `MutationResult`, `MutationEngine`.
@@ -81,22 +111,23 @@ java -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar:tlatools/org.lamport.t
 ## Commands That Worked
 
 ```bash
-# Build — two separate steps required to avoid stale jar on macOS
+# Build — MUST use Java 11; two separate steps to avoid stale jar on macOS
+export JAVA_HOME=$(/usr/libexec/java_home -v 11)
 cd tlatools/org.lamport.tlatools
 ant -f customBuild.xml clean compile && ant -f customBuild.xml dist
 cd ../..
 
 # Verify original spec passes
-java -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar tlc2.TLC \
+"$JAVA_HOME/bin/java" -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar tlc2.TLC \
   -config input/TwoPhase.cfg input/TwoPhase
 
-# Full --all-operators campaign on TwoPhase (41 operators, 47 sites, 32 killed, 68.1%)
-java -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar:tlatools/org.lamport.tlatools/class \
-  tlc2.tool.TransformingTLC --all-operators --run-campaign input/TwoPhase.tla
+# Full --all-operators campaign on TwoPhase (47 sites, 32 killed, 68.1%)
+"$JAVA_HOME/bin/java" -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar:tlatools/org.lamport.tlatools/class \
+  tlc2.tool.TransformingTLC --all-operators --run-campaign \
+  --csv-out results/twophase.csv -config input/TwoPhase.cfg input/TwoPhase
 
-# New operators on arithmetic+sequence spec (21 sites, 21 killed, 100%)
-java -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar:tlatools/org.lamport.tlatools/class \
-  tlc2.tool.TransformingTLC --aor --seq --lvr-num --run-campaign input/TestArithSeq.tla
+# Batch driver over the frozen corpus (writes results/<date>_<sha>/...)
+scripts/run_campaign_corpus.sh configs/corpus.json
 ```
 
 > **Shell quoting**: always use `'\lor'` (single quotes, one backslash). `'\\lor'` (two
@@ -175,29 +206,35 @@ TransformingTLC.main()
 ## Open Issues
 
 - No automated tests for any mutation class.
-- `TlaFileRewriter` / `collectEdits` uses `indexOf` line-range scan — can false-match in
-  comments or string literals. Fix: use exact column from SANY `Location`.
 - **Overlapping sites in compound mutants** (deferred): applying two `Mutation.apply()`
   calls to the same fresh AST where sites overlap produces unintended double mutations.
 - Lines 34 and 41 (TCommit.tla via INSTANCE) survive because `THEOREM TPSpec => TC!TCSpec`
   is not checked by TLC. Adding `PROPERTY TC!TCSpec` to the config would kill them.
 - `output/` directory must be created manually before `--dump-transformed`.
+- `collectEdits` for `\/`/`/\` n-ary lists still over-edits an explicitly nested
+  same-operator sub-list within one site's span (rare; text-dump path only).
 
 ## Next Steps
 
-1. **Strengthen TwoPhase.cfg** — add `INVARIANT TPConsistent` and/or `PROPERTY TC!TCSpec`
-   to raise the mutation score and validate that stronger specs kill more mutants.
-2. **Medium-complexity operators** (deferred) — need new-node creation or parent tracking:
-   - COI (`\lnot` insert): wrap expression in new `OpApplNode(\lnot, [expr])`
-   - BBR (replace boolean expr with TRUE/FALSE): needs new-node creation
-   - CBE (`$IfThenElse` branch extraction): arity change from 3→1
-   - QGW (quantifier guard weakening): needs guard expression access
-3. **Fix `collectEdits` column matching** — use SANY `Location.beginColumn()` instead
-   of `indexOf` to eliminate false-match risk.
-4. **Write unit tests** — at minimum for `GenericOpSwapOperator.enumerate()` and
-   `GenericMutation.apply()`.
-5. **Compound mutations** — apply two mutations to the same AST; detect/skip overlapping
-   sites.
+1. **Commit the evaluation work** — working tree is dirty; the evaluation code
+   (CSV, timeout, TIMEOUT outcome, `collectEdits` column fix), `scripts/`,
+   `configs/`, `input/Counter.tla`, and `EXPERIMENTS.md` are not yet committed.
+2. **Grow the corpus to n ≥ 30** — import external `tlaplus/examples` specs.
+   NOTE: the `general/performance/` harnesses (Bloemen SCC, PaxosCommit, …) are
+   blocked — they `EXTENDS stats`→`IOUtils` (CommunityModules), the engine mutates
+   only the root module, and `.cfg` cannot express tuple-valued constants. See
+   EXPERIMENTS.md “Deferred / future work” for the full analysis.
+3. **Write unit tests** — blocked by pre-existing `test/tlc2/debug/` compile failures;
+   assess a standalone test target for `GenericOpSwapOperator.enumerate()`.
+4. **Novel operators** (research frontier from TLA-Prover): invariant-strengthening
+   and state-pruning mutation operators.
+
+## Last Updated
+
+2026-09-27 (session 5) — fresh initial full evaluation (corpus + E1–E4 reproduced,
+per-operator + cost tables), `collectEdits` precise column-targeting fix
+(`GenericOpSwapOperator`, `LorLandSwapOperator`), corpus-growth blocker documented,
+`results/` and `*_TTrace_*` gitignored.
 
 ## Last Updated
 

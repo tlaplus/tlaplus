@@ -36,6 +36,11 @@ import util.UniqueString;
  *   <li>{@code --all-operators} — add all standard operators (ROR+QOR+TOR+TOD+COR+COD+AOR+SEQ+SOR+LVR-bool+LVR-num)</li>
  *   <li>{@code --run-campaign} — run a full per-site mutation testing campaign
  *       using all registered operators and {@link MutationEngine}</li>
+ *   <li>{@code --csv-out path.csv} — write structured per-mutant results
+ *       (spec, operator, line, index, outcome, details, time_ms) to a CSV file
+ *       (campaign mode only)</li>
+ *   <li>{@code --timeout seconds} — per-mutant wall-clock budget; a mutant that
+ *       exceeds it is recorded as {@code TIMEOUT} (campaign mode only; 0 = off)</li>
  *   <li>{@code --verbose} — when used with {@code --run-campaign}, print TLC
  *       output for each mutation run</li>
  *   <li>{@code --dump-transformed output.tla} — write the transformed spec to
@@ -63,6 +68,8 @@ public class TransformingTLC {
         String dumpFile = null;
         boolean runCampaign = false;
         boolean verbose = false;
+        String csvOut = null;
+        long timeoutSeconds = 0L;
 
         // Parse our custom arguments, collecting everything else for TLC.
         List<String> tlcArgs = new ArrayList<>();
@@ -117,6 +124,12 @@ public class TransformingTLC {
             } else if ("--run-campaign".equals(args[i])) {
                 runCampaign = true;
                 i++;
+            } else if ("--csv-out".equals(args[i]) && i + 1 < args.length) {
+                csvOut = args[i + 1];
+                i += 2;
+            } else if ("--timeout".equals(args[i]) && i + 1 < args.length) {
+                timeoutSeconds = Long.parseLong(args[i + 1]);
+                i += 2;
             } else if ("--verbose".equals(args[i])) {
                 verbose = true;
                 i++;
@@ -141,7 +154,9 @@ public class TransformingTLC {
                 System.exit(1);
             }
             MutationEngine engine = new MutationEngine(
-                    specFile, tlcArgs.toArray(new String[0]), operators, verbose);
+                    specFile, tlcArgs.toArray(new String[0]), operators, verbose,
+                    csvOut != null ? java.nio.file.Paths.get(csvOut) : null,
+                    timeoutSeconds);
             engine.run();
             return;
         }

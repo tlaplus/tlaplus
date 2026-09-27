@@ -10,6 +10,7 @@ import java.util.Map;
 import tla2sany.explorer.ExploreNode;
 import tla2sany.explorer.ExplorerVisitor;
 import tla2sany.semantic.Context;
+import tla2sany.semantic.ExprOrOpArgNode;
 import tla2sany.semantic.ModuleNode;
 import tla2sany.semantic.OpApplNode;
 import tla2sany.semantic.OpDefNode;
@@ -177,12 +178,38 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
                     i < targetForms.length ? targetForms[i] : targetForms[targetForms.length - 1]);
         }
 
+        // Restrict the text search to the window that actually contains this
+        // node's operator token. For a binary infix application that window is
+        // the gap between the two operands; confining the scan there prevents a
+        // nested same-operator expression (e.g. the outer "\/" in "a \/ b \/ c")
+        // from being mis-edited at an inner operator. Columns are 1-based in
+        // SANY Locations; wBeginCol0 is a 0-based inclusive start and
+        // wEndCol0Excl a 0-based exclusive end.
+        int wBeginLine, wBeginCol0, wEndLine, wEndCol0Excl;
+        Location l0 = null, l1 = null;
+        ExprOrOpArgNode[] args = node.getArgs();
+        if (args != null && args.length == 2
+                && args[0] != null && args[1] != null
+                && args[0].getTreeNode() != null && args[1].getTreeNode() != null) {
+            l0 = args[0].getTreeNode().getLocation();
+            l1 = args[1].getTreeNode().getLocation();
+        }
+        if (l0 != null && l1 != null) {
+            wBeginLine = l0.endLine();    wBeginCol0   = l0.endColumn();
+            wEndLine   = l1.beginLine();  wEndCol0Excl = l1.beginColumn() - 1;
+        } else {
+            wBeginLine = loc.beginLine();  wBeginCol0   = loc.beginColumn() - 1;
+            wEndLine   = loc.endLine();    wEndCol0Excl = loc.endColumn();
+        }
+
         List<TextEdit> edits = new ArrayList<>();
-        for (int lineIdx = loc.beginLine(); lineIdx <= loc.endLine() && lineIdx <= lines.size(); lineIdx++) {
+        for (int lineIdx = wBeginLine; lineIdx <= wEndLine && lineIdx <= lines.size(); lineIdx++) {
             String line = lines.get(lineIdx - 1);
+            int from   = (lineIdx == wBeginLine) ? Math.max(0, Math.min(wBeginCol0, line.length())) : 0;
+            int toExcl = (lineIdx == wEndLine)   ? Math.min(line.length(), wEndCol0Excl) : line.length();
             for (String sourceForm : sourceForms) {
-                int col = line.indexOf(sourceForm);
-                while (col >= 0) {
+                int col = line.indexOf(sourceForm, from);
+                while (col >= 0 && col + sourceForm.length() <= toExcl) {
                     edits.add(new TextEdit(lineIdx, col, sourceForm, formMapping.get(sourceForm)));
                     col = line.indexOf(sourceForm, col + 1);
                 }
@@ -261,6 +288,16 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
                     ? "line " + location.beginLine()
                     : "unknown location";
             return String.format("%s at %s [index %d]", displayName, locStr, siteIndex);
+        }
+
+        @Override
+        public int line() {
+            return location != null ? location.beginLine() : -1;
+        }
+
+        @Override
+        public int siteIndex() {
+            return siteIndex;
         }
     }
 }

@@ -52,4 +52,20 @@ public interface Mutation {
      * <p>Example: {@code "LorLandSwap \lor→\land at line 42 [index 3]"}
      */
     String describe();
+
+    /**
+     * Source line of this mutation site (1-based), or {@code -1} if unknown.
+     * Used for structured (CSV) reporting.
+     */
+    default int line() {
+        return -1;
+    }
+
+    /**
+     * Stable enumeration index of this site within its operator, or {@code -1}
+     * if not index-addressable. Used for structured (CSV) reporting.
+     */
+    default int siteIndex() {
+        return -1;
+    }
 }

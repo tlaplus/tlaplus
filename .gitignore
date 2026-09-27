@@ -45,3 +45,8 @@ tlatools/org.lamport.tlatools/test-model/test.out
 AGENTS.md
 .metals
 .vscode
+
+# Mutation-testing campaign artifacts
+results/
+*_TTrace_*.tla
+*_TTrace_*.bin

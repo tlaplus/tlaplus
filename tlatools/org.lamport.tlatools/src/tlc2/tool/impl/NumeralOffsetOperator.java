@@ -182,12 +182,21 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
         @Override
         public String describe() {
             int newVal = originalValue + delta;
-            String sign = delta > 0 ? "+" : "-";
             String loc = location != null
                     ? "at line " + location.beginLine()
                     : "(unknown location)";
             return String.format("%s %d\u2192%d %s [index %d]",
                     name(), originalValue, newVal, loc, siteIndex);
+        }
+
+        @Override
+        public int line() {
+            return location != null ? location.beginLine() : -1;
+        }
+
+        @Override
+        public int siteIndex() {
+            return siteIndex;
         }
     }
 }

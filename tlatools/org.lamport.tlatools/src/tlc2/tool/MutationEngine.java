@@ -2,11 +2,20 @@ package tlc2.tool;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import tla2sany.drivers.SANY;
 import tla2sany.modanalyzer.SpecObj;
@@ -15,6 +24,7 @@ import tla2sany.output.SimpleSanyOutput;
 import tla2sany.semantic.ExternalModuleTable;
 import tla2sany.semantic.ModuleNode;
 import tlc2.TLC;
+import tlc2.TLCGlobals;
 import tlc2.tool.impl.Mutation;
 import tlc2.tool.impl.MutationOperator;
 import tlc2.tool.impl.MutationResult;
@@ -53,6 +63,43 @@ public class MutationEngine {
     private final String[] tlcArgs;
     private final List<MutationOperator> operators;
     private final boolean verbose;
+    /** Optional path for structured per-mutant CSV output; null disables it. */
+    private final Path csvOut;
+    /** Per-mutant wall-clock budget in seconds; {@code <= 0} disables the timeout. */
+    private final long timeoutSeconds;
+
+    /**
+     * @param specFile  path to the root {@code .tla} file (used for enumeration)
+     * @param tlcArgs   standard TLC arguments (e.g. {@code ["-config", "Spec.cfg", "Spec"]})
+     *                  passed verbatim to each per-mutation TLC run
+     * @param operators the mutation operators to apply; each enumerates its own sites
+     * @param verbose   if {@code true}, TLC output is printed during each mutation run
+     * @param csvOut    optional path for structured CSV output; {@code null} disables it
+     * @param timeoutSeconds per-mutant wall-clock budget in seconds; {@code <= 0} disables it
+     */
+    public MutationEngine(String specFile, String[] tlcArgs,
+                          List<MutationOperator> operators, boolean verbose, Path csvOut,
+                          long timeoutSeconds) {
+        this.specFile  = specFile;
+        this.tlcArgs   = tlcArgs;
+        this.operators = operators;
+        this.verbose   = verbose;
+        this.csvOut    = csvOut;
+        this.timeoutSeconds = timeoutSeconds;
+    }
+
+    /**
+     * @param specFile  path to the root {@code .tla} file (used for enumeration)
+     * @param tlcArgs   standard TLC arguments (e.g. {@code ["-config", "Spec.cfg", "Spec"]})
+     *                  passed verbatim to each per-mutation TLC run
+     * @param operators the mutation operators to apply; each enumerates its own sites
+     * @param verbose   if {@code true}, TLC output is printed during each mutation run
+     * @param csvOut    optional path for structured CSV output; {@code null} disables it
+     */
+    public MutationEngine(String specFile, String[] tlcArgs,
+                          List<MutationOperator> operators, boolean verbose, Path csvOut) {
+        this(specFile, tlcArgs, operators, verbose, csvOut, 0L);
+    }
 
     /**
      * @param specFile  path to the root {@code .tla} file (used for enumeration)
@@ -63,15 +110,22 @@ public class MutationEngine {
      */
     public MutationEngine(String specFile, String[] tlcArgs,
                           List<MutationOperator> operators, boolean verbose) {
-        this.specFile  = specFile;
-        this.tlcArgs   = tlcArgs;
-        this.operators = operators;
-        this.verbose   = verbose;
+        this(specFile, tlcArgs, operators, verbose, null, 0L);
     }
 
     /** Convenience constructor with verbose output disabled. */
     public MutationEngine(String specFile, String[] tlcArgs, List<MutationOperator> operators) {
-        this(specFile, tlcArgs, operators, false);
+        this(specFile, tlcArgs, operators, false, null, 0L);
+    }
+
+    /** Pairs a mutation with the name of the operator that produced it. */
+    private static final class Site {
+        final String operator;
+        final Mutation mutation;
+        Site(String operator, Mutation mutation) {
+            this.operator = operator;
+            this.mutation = mutation;
+        }
     }
 
     /**
@@ -86,35 +140,44 @@ public class MutationEngine {
         System.out.println("Parsing spec for enumeration: " + specFile);
         ModuleNode rootModule = parseSpec();
 
-        List<Mutation> allMutations = new ArrayList<>();
+        List<Site> sites = new ArrayList<>();
         for (MutationOperator op : operators) {
-            List<Mutation> sites = op.enumerate(rootModule);
-            System.out.printf("  %s: %d site(s)%n", op.name(), sites.size());
-            allMutations.addAll(sites);
+            List<Mutation> opSites = op.enumerate(rootModule);
+            System.out.printf("  %s: %d site(s)%n", op.name(), opSites.size());
+            for (Mutation m : opSites) {
+                sites.add(new Site(op.name(), m));
+            }
         }
 
-        if (allMutations.isEmpty()) {
+        if (sites.isEmpty()) {
             System.out.println("No mutation sites found. Aborting campaign.");
             return new ArrayList<>();
         }
         System.out.printf("Total: %d mutation site(s) across %d operator(s).%n%n",
-                allMutations.size(), operators.size());
+                sites.size(), operators.size());
 
         // --- Run TLC per mutation ---
         List<MutationResult> results = new ArrayList<>();
-        for (int i = 0; i < allMutations.size(); i++) {
-            Mutation mutation = allMutations.get(i);
-            System.out.printf("[%d/%d] %s%n", i + 1, allMutations.size(), mutation.describe());
+        List<Long> timings = new ArrayList<>();
+        for (int i = 0; i < sites.size(); i++) {
+            Site site = sites.get(i);
+            Mutation mutation = site.mutation;
+            System.out.printf("[%d/%d] %s%n", i + 1, sites.size(), mutation.describe());
+            long startNanos = System.nanoTime();
             MutationResult result = runTLC(mutation);
+            long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
             results.add(result);
-            System.out.printf("       -> %s  (%s)%n", result.outcome, result.details);
+            timings.add(elapsedMs);
+            System.out.printf("       -> %s  (%s)  [%d ms]%n", result.outcome, result.details, elapsedMs);
         }
 
         // --- Summary ---
         long killed   = results.stream().filter(r -> r.outcome == Outcome.KILLED).count();
         long survived = results.stream().filter(r -> r.outcome == Outcome.SURVIVED).count();
+        long timeout  = results.stream().filter(r -> r.outcome == Outcome.TIMEOUT).count();
         long error    = results.stream().filter(r -> r.outcome == Outcome.ERROR).count();
         int  total    = results.size();
+        long scored   = killed + survived; // exclude TIMEOUT and ERROR from the score denominator
 
         System.out.println();
         System.out.println("=== Mutation Testing Summary ===");
@@ -122,9 +185,11 @@ public class MutationEngine {
         System.out.printf("  Killed:   %d%n", killed);
         System.out.printf("  Survived: %d%s%n", survived,
                 survived > 0 ? "  <-- potential weak specification" : "");
-        System.out.printf("  Error:    %d%n", error);
-        if (total > 0) {
-            System.out.printf(Locale.ROOT, "  Score:    %.1f%%%n", 100.0 * killed / total);
+        System.out.printf("  Timeout:  %d  (excluded from score)%n", timeout);
+        System.out.printf("  Error:    %d  (excluded from score)%n", error);
+        if (scored > 0) {
+            System.out.printf(Locale.ROOT, "  Score:    %.1f%%  (killed / (killed + survived))%n",
+                    100.0 * killed / scored);
         }
 
         if (survived > 0) {
@@ -137,7 +202,56 @@ public class MutationEngine {
             }
         }
 
+        if (csvOut != null) {
+            writeCsv(sites, results, timings);
+            System.out.println();
+            System.out.println("Wrote per-mutant CSV: " + csvOut);
+        }
+
         return results;
+    }
+
+    /**
+     * Write one CSV row per mutant with structured fields for downstream
+     * analysis (per-operator, per-line, cost, kill/survive).
+     */
+    private void writeCsv(List<Site> sites, List<MutationResult> results, List<Long> timings)
+            throws java.io.IOException {
+        String spec = specModuleName();
+        StringBuilder sb = new StringBuilder();
+        sb.append("spec,operator,line,index,outcome,details,time_ms\n");
+        for (int i = 0; i < results.size(); i++) {
+            Site site = sites.get(i);
+            MutationResult r = results.get(i);
+            sb.append(csv(spec)).append(',')
+              .append(csv(site.operator)).append(',')
+              .append(site.mutation.line()).append(',')
+              .append(site.mutation.siteIndex()).append(',')
+              .append(r.outcome).append(',')
+              .append(csv(r.details)).append(',')
+              .append(timings.get(i)).append('\n');
+        }
+        if (csvOut.getParent() != null) {
+            Files.createDirectories(csvOut.getParent());
+        }
+        Files.write(csvOut, sb.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Minimal RFC-4180 CSV field quoting. */
+    private static String csv(String field) {
+        if (field == null) return "";
+        if (field.contains(",") || field.contains("\"") || field.contains("\n")) {
+            return '"' + field.replace("\"", "\"\"") + '"';
+        }
+        return field;
+    }
+
+    /** Module name derived from the spec file path (without directory or extension). */
+    private String specModuleName() {
+        String fileName = Paths.get(specFile).getFileName().toString();
+        return fileName.endsWith(".tla")
+                ? fileName.substring(0, fileName.length() - 4)
+                : fileName;
     }
 
     // -------------------------------------------------------------------------
@@ -176,14 +290,12 @@ public class MutationEngine {
     }
 
     /**
-     * Run a single TLC instance with this mutation applied as a
-     * {@link SpecTransformer}. Returns a {@link MutationResult} based on the
-     * TLC exit code:
-     * <ul>
-     *   <li>0 → {@code SURVIVED} (no violation found)</li>
-     *   <li>non-zero → {@code KILLED} (TLC detected a violation or stopped early)</li>
-     *   <li>exception → {@code ERROR}</li>
-     * </ul>
+     * Run TLC against a single mutant, optionally under a per-mutant wall-clock
+     * budget. Output redirection is applied here (on the caller thread) so it is
+     * cleanly restored even when a timed-out worker is abandoned.
+     *
+     * @return {@code SURVIVED} (exit 0), {@code KILLED} (non-zero exit),
+     *         {@code TIMEOUT} (budget exceeded), or {@code ERROR} (exception).
      */
     private MutationResult runTLC(Mutation mutation) {
         PrintStream origOut = System.out;
@@ -195,6 +307,58 @@ public class MutationEngine {
             ToolIO.out = sink;
             ToolIO.err = sink;
         }
+        try {
+            if (timeoutSeconds <= 0) {
+                return runTLCOnce(mutation);
+            }
+            ExecutorService exec = Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "tlc-mutant");
+                t.setDaemon(true);
+                return t;
+            });
+            Future<MutationResult> future = exec.submit(new Callable<MutationResult>() {
+                @Override
+                public MutationResult call() {
+                    return runTLCOnce(mutation);
+                }
+            });
+            try {
+                return future.get(timeoutSeconds, TimeUnit.SECONDS);
+            } catch (TimeoutException te) {
+                // Ask the running checker to stop, then wait briefly so the
+                // worker thread can unwind (and its output redirection settle).
+                AbstractChecker mc = TLCGlobals.mainChecker;
+                if (mc != null) {
+                    try { mc.stop(); } catch (RuntimeException ignore) { /* not stoppable */ }
+                }
+                try { future.get(5, TimeUnit.SECONDS); } catch (Exception ignore) { /* abandoned */ }
+                return new MutationResult(mutation, Outcome.TIMEOUT,
+                        "timeout=" + timeoutSeconds + "s");
+            } catch (ExecutionException ee) {
+                Throwable cause = ee.getCause() != null ? ee.getCause() : ee;
+                return new MutationResult(mutation, Outcome.ERROR,
+                        cause.getClass().getSimpleName() + ": " + cause.getMessage());
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                return new MutationResult(mutation, Outcome.ERROR, "interrupted");
+            } finally {
+                exec.shutdownNow();
+            }
+        } finally {
+            if (!verbose) {
+                System.setOut(origOut);
+                System.setErr(origErr);
+                ToolIO.out = origOut;
+                ToolIO.err = origErr;
+            }
+        }
+    }
+
+    /**
+     * Run a single TLC instance with this mutation applied as a
+     * {@link SpecTransformer}, without any timeout or output redirection.
+     */
+    private MutationResult runTLCOnce(Mutation mutation) {
         try {
             TLC tlc = new TLC();
 
@@ -232,13 +396,6 @@ public class MutationEngine {
         } catch (Exception e) {
             return new MutationResult(mutation, Outcome.ERROR,
                     e.getClass().getSimpleName() + ": " + e.getMessage());
-        } finally {
-            if (!verbose) {
-                System.setOut(origOut);
-                System.setErr(origErr);
-                ToolIO.out = origOut;
-                ToolIO.err = origErr;
-            }
         }
     }
 }

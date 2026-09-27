@@ -3,7 +3,7 @@
 ## High Priority
 
 - [ ] Add more mutation operators — e.g. `=`→`#` (equality flip), `P`→`~P` (predicate negation), `>`→`>=` (comparison weakening) — `tlc2/tool/impl/`
-- [ ] Fix `TlaFileRewriter` / `LorLandSwapOperator.collectEdits` false-match risk: use exact column from SANY `Location.beginColumn()` instead of `indexOf` line-range scan
+- [x] Fix `collectEdits` false-match risk: bound the text search to the operator-token window (binary-infix operand gap in `GenericOpSwapOperator`; node column span in `LorLandSwapOperator`) instead of a full-line `indexOf` scan — 2026-09-27
 - [ ] Write unit tests for `LorLandSwapOperator.findMatchingSites()` and `LorLandSwapMutation.apply()` — `tlatools/org.lamport.tlatools/test/`
 
 ## Operator Implementation — Critical (implement in order)

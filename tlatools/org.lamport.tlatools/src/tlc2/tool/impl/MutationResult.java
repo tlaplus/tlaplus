@@ -18,6 +18,8 @@ public class MutationResult {
         KILLED,
         /** TLC completed without finding any violation — potential weak spec. */
         SURVIVED,
+        /** TLC exceeded the per-mutant time budget; outcome is inconclusive. */
+        TIMEOUT,
         /** TLC failed to complete normally (config error, exception, etc.). */
         ERROR
     }

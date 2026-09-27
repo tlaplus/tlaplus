@@ -153,12 +153,19 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
             formMapping.put(sourceForms[i], i < targetForms.length ? targetForms[i] : targetForms[0]);
         }
 
+        // Bound the scan to the node's own column span so operator text elsewhere
+        // on the begin/end lines is not mis-edited. Columns are 1-based in SANY
+        // Locations. A disjunction/conjunction list node legitimately contains
+        // several operator tokens (one per junct), so all in-span occurrences of
+        // this node's operator are replaced.
         List<TextEdit> edits = new ArrayList<>();
         for (int lineIdx = loc.beginLine(); lineIdx <= loc.endLine() && lineIdx <= lines.size(); lineIdx++) {
             String line = lines.get(lineIdx - 1);
+            int from   = (lineIdx == loc.beginLine()) ? Math.max(0, Math.min(loc.beginColumn() - 1, line.length())) : 0;
+            int toExcl = (lineIdx == loc.endLine())   ? Math.min(line.length(), loc.endColumn()) : line.length();
             for (String sourceForm : sourceForms) {
-                int col = line.indexOf(sourceForm);
-                while (col >= 0) {
+                int col = line.indexOf(sourceForm, from);
+                while (col >= 0 && col + sourceForm.length() <= toExcl) {
                     edits.add(new TextEdit(lineIdx, col, sourceForm, formMapping.get(sourceForm)));
                     col = line.indexOf(sourceForm, col + 1);
                 }
@@ -248,6 +255,16 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
                     : "unknown location";
             return String.format("LorLandSwap %s\u2192%s at %s [index %d]",
                     sourceOpName, targetOpName, locStr, siteIndex);
+        }
+
+        @Override
+        public int line() {
+            return location != null ? location.beginLine() : -1;
+        }
+
+        @Override
+        public int siteIndex() {
+            return siteIndex;
         }
     }
 }

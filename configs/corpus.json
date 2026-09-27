@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible.",
+  "operator_sets": {
+    "all": "--all-operators"
+  },
+  "specs": [
+    {
+      "name": "TwoPhase",
+      "tier": 0,
+      "domain": "distributed-commit",
+      "tla": "input/TwoPhase.tla",
+      "cfg": "input/TwoPhase.cfg",
+      "operators": "--all-operators",
+      "constants": "RM = {r1, r2, r3}",
+      "invariants": ["TPTypeOK"],
+      "specification": "TPSpec",
+      "notes": "Two-phase commit. Baseline: 47 sites, 32 killed, 15 survived, 68.1%. Used as the E1 monotonicity subject."
+    },
+    {
+      "name": "TCommit",
+      "tier": 0,
+      "domain": "distributed-commit",
+      "tla": "input/TCommit.tla",
+      "cfg": "input/TCommit.cfg",
+      "operators": "--all-operators",
+      "constants": "RM = {r1, r2, r3}",
+      "invariants": ["TCTypeOK", "TCConsistent"],
+      "specification": "TCSpec",
+      "notes": "Transaction-commit abstraction (state machine underlying TwoPhase)."
+    },
+    {
+      "name": "TestArithSeq",
+      "tier": 0,
+      "domain": "arithmetic-sequences",
+      "tla": "input/TestArithSeq.tla",
+      "cfg": "input/TestArithSeq.cfg",
+      "operators": "--all-operators",
+      "constants": "(none)",
+      "invariants": ["Inv"],
+      "specification": "Init /\\ [][Next]_<<x, s>>",
+      "notes": "Small arithmetic/sequence spec exercising AOR/SEQ/LVR operators."
+    },
+    {
+      "name": "Counter",
+      "tier": 0,
+      "domain": "vacuity-demo",
+      "tla": "input/Counter.tla",
+      "cfg": "configs/e2_vacuity/Counter_bounds.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 3",
+      "invariants": ["Bounds"],
+      "specification": "Spec",
+      "timeout_seconds": 15,
+      "notes": "E2 vacuity subject. Bounds cfg (genuine invariant) vs Counter_vacuous.cfg (TRUE). Run with --timeout 15."
+    },
+    {
+      "name": "EWD840",
+      "tier": 1,
+      "domain": "termination-detection",
+      "tla": "general/performance/EWD840/EWD840.tla",
+      "cfg": "configs/tier1/EWD840_smoke.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 4",
+      "invariants": ["TypeOK", "Inv"],
+      "specification": "Spec",
+      "timeout_seconds": 30,
+      "notes": "Dijkstra termination detection. N=4 keeps state space tractable (~1054 distinct states). Needs CHECK_DEADLOCK FALSE (protocol terminates). Baseline: 103 sites, 58 killed, 45 survived, 56.3%."
+    }
+  ]
+}
