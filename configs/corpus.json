@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=25 (2026-09-28: added Lock, Peterson, SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree, then a second batch of Queens, DijkstraMutex, AbaAsynByz, BcastFolklore, Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness from tlaplus/Examples test-model and the TLA+ Toolbox examples, each with a validated clean baseline; growing toward the n>=30 target). 2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal.",
+  "description": "Frozen evaluation corpus for TLA+ specification mutation testing. Each entry pins the spec, its TLC config, and the mutation operator set so campaigns are reproducible. n=30 (target reached 2026-09-28). Batch 1: Lock, Peterson, SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge, SpanTree. Batch 2: Queens, DijkstraMutex, AbaAsynByz, BcastFolklore, Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness. Batch 3 (community-module specs, with CommunityModules Functions/Folds/SequencesExt/FiniteSetsExt/DyadicRationals vendored per-spec dir): Ewd998, Ewd998Chan, Ewd998ChanID, BcastByz, Huang. All from tlaplus/Examples test-model, the TLA+ Toolbox examples, and CommunityModules (all MIT), each with a validated clean baseline. 2026-09-27: TestArithSeq dropped -- under the corrected oracle all 39 of its mutants are TLC evaluation errors, 0 killed/0 survived, so it carries no property-strength signal.",
   "operator_sets": {
     "all": "--all-operators"
   },
@@ -348,6 +348,76 @@
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (SpecifyingSystems/TLC/ABCorrectness, Lamport, MIT)",
       "notes": "Abstract correctness spec of the Alternating-Bit protocol (Lamport, Specifying Systems). EXTENDS Naturals, single module. 20 states. Imported 2026-09-28. Liveness (InfOftenOutOfSync) dropped; TypeInv oracle. Baseline: 44 sites, 10 killed, 6 survived, 28 error, 62.5%."
+    },
+    {
+      "name": "Ewd998",
+      "tier": 1,
+      "domain": "termination-detection",
+      "tla": "input/external/Ewd998/EWD998.tla",
+      "cfg": "input/external/Ewd998/EWD998.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 2",
+      "invariants": ["TerminationDetection", "Inv", "TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (ewd998/EWD998, MIT); bundles CommunityModules Functions, Folds (MIT) + local AsyncTerminationDetection",
+      "notes": "Dijkstra-Scholten termination detection on a ring (EWD998). EXTENDS Integers, FiniteSets, Functions, TLC, TLCExt; INSTANCE AsyncTerminationDetection. Community modules Functions/Folds vendored into the spec dir. Needs CHECK_DEADLOCK FALSE + StateConstraint. N=2 -> 2278 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped; refinement invariant TerminationDetection kept alongside Inv/TypeOK. Baseline: 381 sites, 43 killed, 50 survived, 286 error, 46.2%."
+    },
+    {
+      "name": "Ewd998Chan",
+      "tier": 1,
+      "domain": "termination-detection",
+      "tla": "input/external/Ewd998Chan/EWD998Chan.tla",
+      "cfg": "input/external/Ewd998Chan/EWD998Chan.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 2",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (ewd998/EWD998Chan, MIT); bundles CommunityModules Functions, Folds, SequencesExt, FiniteSetsExt (MIT) + local Utils, EWD998, AsyncTerminationDetection",
+      "notes": "Channel-based refinement of EWD998 (explicit inboxes). EXTENDS Integers, Sequences, FiniteSets, Utils; INSTANCE EWD998. N reduced to 2 (N=3 -> ~1.4M states). 7150 states. Needs CHECK_DEADLOCK FALSE + StateConstraint. Imported 2026-09-28. Liveness dropped (TypeOK-only oracle). Baseline: 131 sites, 23 killed, 35 survived, 70 error, 39.7%."
+    },
+    {
+      "name": "Ewd998ChanID",
+      "tier": 1,
+      "domain": "termination-detection",
+      "tla": "input/external/Ewd998ChanID/EWD998ChanID.tla",
+      "cfg": "input/external/Ewd998ChanID/EWD998ChanID.cfg",
+      "operators": "--all-operators",
+      "constants": "Node = {n1, n2, n3, n4, n5}",
+      "invariants": ["EWD998Safe", "Max3TokenRounds"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (ewd998/EWD998ChanID, MIT); bundles CommunityModules Functions, Folds, SequencesExt, FiniteSetsExt (MIT) + local Utils, EWD998, EWD998Chan, AsyncTerminationDetection",
+      "notes": "Node-ID channel refinement of EWD998 (VIEW-reduced to 14 states). EXTENDS ..., Utils, TLC, TLCExt; INSTANCE EWD998Chan. Needs CHECK_DEADLOCK FALSE + EWD998ChanStateConstraint + VIEW. Imported 2026-09-28. Caveat: the deep INSTANCE/EXTENDS stack yields an outlier 3044 mutation sites of which ~90% are TLC evaluation errors (heavily-abstracted refinement layer); baseline 3044 sites, 8 killed, 275 survived, 2760 error, 2.8%. Kept for protocol-family diversity but excluded when reporting per-operator error rates."
+    },
+    {
+      "name": "BcastByz",
+      "tier": 1,
+      "domain": "byzantine-broadcast",
+      "tla": "input/external/BcastByz/bcastByz.tla",
+      "cfg": "input/external/BcastByz/bcastByz.cfg",
+      "operators": "--all-operators",
+      "constants": "N = 10; T = 3; F = 2",
+      "invariants": ["TypeOK", "FCConstraints"],
+      "specification": "SpecNoBcast",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (bcastByz, Konnov et al. benchmark, MIT); bundles CommunityModules Functions, Folds (MIT)",
+      "notes": "Asynchronous Byzantine reliable broadcast. EXTENDS Naturals, FiniteSets, Functions. Community modules Functions/Folds vendored. SpecNoBcast + FCConstraints (finite-counter bound) keep it tiny (45 states). Imported 2026-09-28. LTL properties dropped. Baseline: 142 sites, 13 killed, 105 survived, 23 error, 11.0%."
+    },
+    {
+      "name": "Huang",
+      "tier": 1,
+      "domain": "termination-detection",
+      "tla": "input/external/Huang/Huang.tla",
+      "cfg": "input/external/Huang/Huang.cfg",
+      "operators": "--all-operators",
+      "constants": "Procs = {P1, P2, P3, L}; Leader = L (model values)",
+      "invariants": ["TypeOK"],
+      "specification": "Spec",
+      "timeout_seconds": 60,
+      "source": "tlaplus/Examples test-model (Huang, MIT); bundles CommunityModules DyadicRationals, SequencesExt, FiniteSetsExt, Folds, Functions (MIT)",
+      "notes": "Huang's termination-detection algorithm (weight-throwing, dyadic rationals). EXTENDS Naturals, DyadicRationals, Sequences, SequencesExt, Functions. Five community modules vendored into the spec dir. Needs CHECK_DEADLOCK FALSE + StateConstraint. 308 states. Imported 2026-09-28. Liveness (Safe/Live)/ALIAS dropped (TypeOK-only oracle). Baseline: 68 sites, 6 killed, 29 survived, 32 error, 17.1%."
     }
   ]
 }

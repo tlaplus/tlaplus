@@ -702,7 +702,50 @@ goal-negation invariant in the Toolbox); the memory family
 (vendor the community modules to unlock `Huang`/`YoYo`/`FiniteMonotonic`/`EWD998`/
 `bcastByz`, or mine more single-file specs).
 
+**Imported third batch (5 community-module specs, corpus 25 -> 30 — target reached).**
+
+The remaining high-value specs EXTEND CommunityModules that are not bundled in
+`tla2tools.jar`. Resolved by vendoring the required modules (+ their transitive
+`Folds`/`Functions`/`FiniteSetsExt`/`SequencesExt`/`DyadicRationals` closure) from
+the official `tlaplus/CommunityModules` repo (MIT) **into each spec's own
+directory** (same self-contained pattern as `Peterson` bundling `Lock`).
+
+| spec | domain | states | sites | killed | surv | err | score |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ewd998 | termination-detection | 2278 | 381 | 43 | 50 | 286 | 46.2% |
+| Ewd998Chan | termination-detection | 7150 | 131 | 23 | 35 | 70 | 39.7% |
+| Ewd998ChanID | termination-detection | 14 | 3044 | 8 | 275 | 2760 | 2.8% |
+| BcastByz | byzantine-broadcast | 45 | 142 | 13 | 105 | 23 | 11.0% |
+| Huang | termination-detection | 308 | 68 | 6 | 29 | 32 | 17.1% |
+
+Vendored modules (per spec dir): `Functions`, `Folds` (EWD998, bcastByz);
+`+ SequencesExt`, `FiniteSetsExt` (EWD998Chan/ChanID via `Utils`); `+ DyadicRationals`
+(Huang). Local dependencies bundled: `AsyncTerminationDetection` (EWD998 family),
+`Utils`/`EWD998`/`EWD998Chan` (the channel refinements). `EWD998Chan` reduced to
+`N=2` (`N=3` blows up to ~1.4M states).
+
+**EWD998ChanID caveat.** Its deep `INSTANCE`/`EXTENDS` stack produces an outlier
+3044 mutation sites of which ~90% are TLC evaluation errors (mutations landing in
+the heavily-abstracted refinement layer / instance machinery). The baseline is
+clean and the 2.8% score is real, but the spec is flagged in `corpus.json` to be
+excluded when reporting per-operator error rates so it does not skew the
+aggregate.
+
+**Rejected batch 3.** `YoYo/YoYoNoPruning` and `FiniteMonotonic/DistributedReplicatedLog`
+are MC-wrapper specs whose graph/log constants are supplied as *operators* in the
+`MC*` module (not cfg model values), so a direct base-module campaign would need
+those constants reconstructed — deferred.
+
+**Status:** DONE. 30/30 — target reached. Next: re-run the full-corpus baseline
+table (E6) and per-operator table (E3) across all 30 specs; refresh
+`docs/module-coverage-statistics.md`.
+
 ## Last Updated
+
+2026-09-28 — **E9 corpus growth (batch 3)**: +5 community-module specs (Ewd998,
+Ewd998Chan, Ewd998ChanID, BcastByz, Huang) with CommunityModules
+(Functions/Folds/SequencesExt/FiniteSetsExt/DyadicRationals, MIT) vendored
+per-spec-dir. **Corpus n=25 -> 30 — target reached.**
 
 2026-09-28 — **E9 corpus growth (batch 2)**: +8 specs (Queens, DijkstraMutex,
 AbaAsynByz, BcastFolklore, Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness),

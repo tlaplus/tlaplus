@@ -8,33 +8,32 @@
 
 ## Corpus Expansion (toward n>=30)
 
-Corpus is **n=25** (`configs/corpus.json`). Batch 1 (2026-09-28): Lock, Peterson,
-SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection, SingleLaneBridge,
-SpanTree. Batch 2 (2026-09-28): Queens, DijkstraMutex, AbaAsynByz, BcastFolklore,
-Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness (all validated clean baselines).
-Import rule: single-root, EXTENDS bundled modules only (Naturals/Integers/
-Sequences/FiniteSets/TLC/TLCExt), config-expressible constants, small finite
-state space, passing `tlc2.TLC` baseline. For multi-module protocols (e.g. ACP),
-campaign the **base** module directly as root (the engine mutates only the root
-AST); declare model values in the cfg without `EXTENDS TLC`. See EXPERIMENTS.md E9.
+Corpus is **n=30 — target reached** (`configs/corpus.json`). Batch 1 (2026-09-28):
+Lock, Peterson, SimpleAllocator, SchedulingAllocator, AsyncTerminationDetection,
+SingleLaneBridge, SpanTree. Batch 2: Queens, DijkstraMutex, AbaAsynByz,
+BcastFolklore, Cf1sFolklore, NbacgGuer01, AcpSb, ABCorrectness. Batch 3
+(community-module specs, CommunityModules vendored per-spec-dir): Ewd998,
+Ewd998Chan, Ewd998ChanID, BcastByz, Huang. Import rule: single-root, EXTENDS
+bundled modules only (Naturals/Integers/Sequences/FiniteSets/TLC/TLCExt) or
+vendored CommunityModules bundled into the spec dir, config-expressible constants,
+small finite state space, passing `tlc2.TLC` baseline. For multi-module protocols
+(e.g. ACP), campaign the **base** module directly as root (the engine mutates only
+the root AST); declare model values in the cfg without `EXTENDS TLC`. See
+EXPERIMENTS.md E9.
 
-- [ ] Need **5 more** to reach n>=30. Highest-yield path: vendor the community
-  modules `DyadicRationals`, `SequencesExt`, `UndirectedGraphs`, `FiniteSetsExt`,
-  `Functions` (from CommunityModules) into a shared `input/external/lib/`, then
-  import `Huang`, `YoYo/YoYoNoPruning`, `FiniteMonotonic/DistributedReplicatedLog`,
-  `ewd998/EWD998`, and `bcastByz` (needs `Functions`). Requires a network fetch of
-  the official CommunityModules `.tla` files.
-- [ ] Alternative single-file candidates still to try: `SpanTreeRandom`,
-  `ewd687a/EWD687a` (needs the community `Graphs` module via INSTANCE),
-  the memory family `InternalMemory`/`WriteThroughCache` (interface constants come
-  via INSTANCE substitution — not cfg-expressible as-is).
+- [x] Reached n>=30 (n=30). Vendored CommunityModules Functions, Folds,
+  SequencesExt, FiniteSetsExt, DyadicRationals (MIT) into the EWD998-family /
+  Huang / bcastByz spec dirs.
+- [ ] Optional further growth: `YoYo/YoYoNoPruning` and
+  `FiniteMonotonic/DistributedReplicatedLog` are MC-wrapper specs whose graph/log
+  constants are MC-module operators (not cfg model values) — need base-module
+  retarget with reconstructed constants before importing.
 - [ ] `BlockingQueuePoisonApple`: needs `CHECK_DEADLOCK FALSE` + verify the
   intended-termination "deadlock" is benign (or use `SSpec`); currently rejected
   because plain `Spec` deadlocks without its `SF` fairness.
-- [ ] Consider muratdem/PlusCal-examples (diningRound0/1 EXTENDS Naturals) —
-  author configs, validate before importing (not in the local tree; needs fetch).
-- [ ] Once n>=30: re-run the corpus baseline table (E6) and per-operator table
-  (E3) across the full set; refresh `docs/module-coverage-statistics.md`.
+- [ ] **Now that n>=30**: re-run the corpus baseline table (E6) and per-operator
+  table (E3) across the full set (exclude Ewd998ChanID from per-operator error
+  rates — outlier 90%-error profile); refresh `docs/module-coverage-statistics.md`.
 
 ## Operator Implementation — Critical (implement in order)
 
