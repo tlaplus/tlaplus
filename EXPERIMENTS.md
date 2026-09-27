@@ -20,19 +20,49 @@ Command:
 scripts/run_campaign_corpus.sh configs/corpus.json
 ```
 
-| Spec         | Tier | Sites | Killed | Survived | Timeout | Score  |
-|--------------|------|-------|--------|----------|---------|--------|
-| TwoPhase     | 0    | 47    | 32     | 15       | 0       | 68.1%  |
-| TCommit      | 0    | 25    | 13     | 12       | 0       | 52.0%  |
-| TestArithSeq | 0    | 39    | 39     | 0        | 0       | 100.0% |
-| Counter      | 0    | 19    | 18     | 1        | 0       | 94.7%  |
-| EWD840       | 1    | 103   | 58     | 45       | 0       | 56.3%  |
+| Spec               | Tier | Domain               | Sites | Killed | Survived | Timeout | Score  |
+|--------------------|------|----------------------|-------|--------|----------|---------|--------|
+| TwoPhase           | 0    | distributed-commit   | 47    | 32     | 15       | 0       | 68.1%  |
+| TCommit            | 0    | distributed-commit   | 25    | 13     | 12       | 0       | 52.0%  |
+| TestArithSeq       | 0    | arithmetic-sequences | 39    | 39     | 0        | 0       | 100.0% |
+| Counter            | 0    | vacuity-demo         | 19    | 18     | 1        | 0       | 94.7%  |
+| EWD840             | 1    | termination-detection| 103   | 58     | 45       | 0       | 56.3%  |
+| CoffeeCan          | 1    | reduction-puzzle     | 97    | 65     | 32       | 0       | 67.0%  |
+| ReadersWriters     | 1    | concurrency-safety   | 90    | 53     | 35       | 0       | 60.2%  |
+| CigaretteSmokers   | 1    | synchronization      | 35    | 30     | 5        | 0       | 85.7%  |
+| Chameneos          | 1    | rendezvous           | 76    | 65     | 11       | 0       | 85.5%  |
+| Prisoners          | 1    | coordination-puzzle  | 86    | 64     | 22       | 0       | 74.4%  |
+| DiningPhilosophers | 1    | concurrency-deadlock | 109   | 82     | 27       | 0       | 75.2%  |
 
-Output: `results/2026-09-27_610b42085/<spec>/{campaign.csv,metadata.json,stdout.log}`.
+Output (Tier-0 + EWD840): `results/2026-09-27_610b42085/<spec>/{campaign.csv,metadata.json,stdout.log}`.
+Output (corpus growth): `results/2026-09-27_corpus-growth/<spec>.{csv,log}` + `metadata.json`.
 
-Re-run fresh on 2026-09-27 as the initial full evaluation; all five specs
-reproduced the scores above exactly (deterministic outcomes — the AST mutation
-path is stable across runs).
+The original five specs re-run fresh on 2026-09-27 reproduced their scores
+exactly (deterministic outcomes — the AST mutation path is stable across runs).
+
+### Corpus growth (2026-09-27)
+
+Added six externally-authored specs from
+[tlaplus/Examples](https://github.com/tlaplus/Examples) (MIT), imported under
+`input/external/<Name>/`, to widen domain variance (n=5 → n=11, scores now span
+52%–100%). Selection criteria (all must hold): self-contained (EXTENDS standard
+modules only, so the mutable root module *is* the algorithm), config-expressible
+constants (model values / sets / numbers — no tuple literals), small state space,
+and a **passing** baseline so mutants can newly break it.
+
+- **CoffeeCan** / **ReadersWriters**: imported the *base* modules (not the `AP*`
+  Apalache wrappers, which `INSTANCE` the base and expose no algorithm sites in
+  the root). Hand-written invariant-only cfgs.
+- **Prisoners** / **DiningPhilosophers**: original liveness properties dropped
+  from the cfg so campaigns stay deterministic and invariant-oracle-consistent
+  with the rest of the corpus.
+- **DieHard** was surveyed but **dropped**: its base `DieHarder` needs a
+  function-valued `Capacity` constant that a `.cfg` cannot express, and its AP
+  wrapper exposes no algorithm sites.
+
+muratdem/PlusCal-examples was also surveyed; its specs are self-contained but
+ship without `.cfg` files, so they would each need a config authored and a
+baseline validated — deferred.
 
 ---
 
@@ -173,8 +203,10 @@ Status: Completed.
 
 ## Deferred / future work
 
-- **n ≥ 30 corpus**: requires importing external `tlaplus/examples` specs.
-  Current corpus is 5 specs (4 Tier-0 + 1 Tier-1).
+- **n ≥ 30 corpus**: corpus grown to 11 specs on 2026-09-27 (see "Corpus growth"
+  above). Reaching n ≥ 30 needs ~19 more self-contained, config-expressible,
+  passing-baseline specs — e.g. authoring configs for muratdem/PlusCal-examples
+  (diningRound, BenOr, Streamlet) or more `tlaplus/Examples` single-file specs.
 - **Additional Tier-1 specs** (Bloemen SCC, PaxosCommit, MongoRepl, …): the
   `general/performance/` harnesses are **blocked** for this evaluation by three
   concrete issues, discovered 2026-09-27:
@@ -212,4 +244,6 @@ the AST `apply` path, not text edits).
 
 2026-09-27 — fresh initial full evaluation: corpus campaign (5 specs), E1–E4
 re-run and reproduced, full-corpus per-operator + cost tables, `collectEdits`
-column-targeting fix, and corpus-growth blocker documented.
+column-targeting fix, and corpus-growth blocker documented. Then grew the corpus
+to 11 specs (+6 from tlaplus/Examples: CoffeeCan, ReadersWriters, CigaretteSmokers,
+Chameneos, Prisoners, DiningPhilosophers), scores now span 52%–100% across 8 domains.

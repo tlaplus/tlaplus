@@ -10,6 +10,26 @@ independently on each mutant, and report kill/survive rates.
 
 Branch `transformer-develop`.
 
+### Session 5 (2026-09-27) — corpus growth (n=5 → n=11)
+
+- Imported 6 externally-authored specs from
+  [tlaplus/Examples](https://github.com/tlaplus/Examples) (MIT) under
+  `input/external/<Name>/`, wired into `configs/corpus.json` (now 11 specs, 8
+  domains, scores 52%–100%). All baselines pass, 0 timeouts, 0 errors.
+  - CoffeeCan 67.0%, ReadersWriters 60.2%, CigaretteSmokers 85.7%,
+    Chameneos 85.5%, Prisoners 74.4%, DiningPhilosophers 75.2%.
+  - Results: `results/2026-09-27_corpus-growth/<spec>.{csv,log}` + `metadata.json`.
+  - CoffeeCan/ReadersWriters use the *base* modules (not the `AP*` Apalache
+    wrappers that `INSTANCE` the base and expose no root-module sites).
+  - Prisoners/DiningPhilosophers cfgs drop liveness props for deterministic
+    invariant-oracle campaigns.
+  - DieHard dropped (function-valued `Capacity` constant not cfg-expressible;
+    AP wrapper exposes no algorithm sites). muratdem/PlusCal-examples deferred
+    (self-contained but ship without `.cfg` files).
+- Selection criteria for any future import: self-contained (EXTENDS standard
+  modules only, root module = the algorithm), config-expressible constants (no
+  tuple literals), small state space, **passing** baseline.
+
 ### Session 4 (2026-09-27) — evaluation infrastructure + experiments
 
 - **CRITICAL BUILD/RUN REQUIREMENT: use Java 11**, not the default JDK 25.
@@ -36,7 +56,8 @@ Branch `transformer-develop`.
   per-operator effectiveness, E4 cost + timeout. Tier-1 smoke test on EWD840
   (N=4, `CHECK_DEADLOCK FALSE`): 103 sites, 56.3%.
 - **Corpus** (`configs/corpus.json`): TwoPhase, TCommit, TestArithSeq, Counter
-  (Tier 0) + EWD840 (Tier 1). Full driver run: 5/5 specs pass.
+  (Tier 0) + EWD840 and 6 imported specs (Tier 1). 11 specs total; full driver
+  run: 11/11 baselines pass. See Session 5 for the growth details.
 
 ### Session 3 (2026-06-03) and earlier — mutation operators (complete)
 
