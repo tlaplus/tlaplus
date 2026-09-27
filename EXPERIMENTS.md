@@ -510,7 +510,72 @@ Verified via dump on a nested-operator spec: `x + 1 + 2` → `x - 1 - 2` and
 and `=` untouched. This path does not affect campaign scores (the campaign uses
 the AST `apply` path, not text edits).
 
+## E7 — Invariant-strengthening operators (oracle-scoped strengthening mutation)
+
+**Research question:** can the tool detect when a specification's stated
+invariant is *weaker than necessary* — i.e. the spec obeys a strictly stronger
+invariant it does not claim? Ordinary mutation testing cannot see this: it
+perturbs the system model and asks whether the oracle notices. E7 inverts the
+target and perturbs the *oracle* instead.
+
+**Method.** Restrict the campaign to the checked oracle (`--target-oracle`,
+definitions reachable from `INVARIANT`/`PROPERTY` via `OracleScope`) and apply
+only strictly-strengthening swaps (`--strengthen`: `\leq→<`, `\geq→>`,
+`\subseteq→\in`, `\E→\A`, `\lor→\land`, `<>→[]`). Each mutant strengthens the
+invariant and re-checks the **unmodified** spec. Reading (inverse of ordinary
+mutation testing, see DECISIONS.md):
+
+- **SURVIVED** ⇒ the strengthened invariant still holds ⇒ the stated invariant
+  is *strengthenable* (weaker than necessary).
+- **KILLED** ⇒ the strengthened invariant is violated ⇒ already *tight* here.
+
+Report with `scripts/analyze_campaign.py --oracle` (strengthenable rate =
+SURVIVED / (SURVIVED + KILLED)).
+
+**Subject.** `input/OracleDemo.tla` — a bounded counter (0…N, reset) with two
+candidate invariants: `Tight == 0 <= x <= N` and `Weak == 0 <= x <= N + 1`.
+Configs `configs/e7_oracle/OracleDemo_{tight,weak}.cfg` (N=3). Both baselines
+model-check clean.
+
+Run:
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 11)
+CP=tlatools/org.lamport.tlatools/dist/tla2tools.jar
+for lvl in tight weak; do
+  cp configs/e7_oracle/OracleDemo_$lvl.cfg input/
+  "$JAVA_HOME/bin/java" -cp "$CP" tlc2.tool.TransformingTLC \
+    --strengthen --run-campaign --target-oracle --timeout 30 \
+    --csv-out results/e7_oracle/OracleDemo_$lvl.csv \
+    -config input/OracleDemo_$lvl.cfg input/OracleDemo
+done
+python3 scripts/analyze_campaign.py --oracle results/e7_oracle/OracleDemo_weak.csv
+```
+
+**Result.** Oracle scope kept the 2 invariant sites and dropped the 3
+system-model sites in both runs.
+
+| invariant | oracle sites | tight (KILLED) | strengthenable (SURVIVED) | strengthenable rate |
+|-----------|:---:|:---:|:---:|:---:|
+| `Tight` (`x <= N`)     | 2 | 2 | 0 | **0.0%** |
+| `Weak`  (`x <= N + 1`) | 2 | 1 | 1 | **50.0%** |
+
+For `Weak`, the flagged candidate is `ROR(\leq→<)` at the upper-bound line: the
+tightened bound `x < N + 1` (= `x <= N`) still holds, so the tool reports the
+stated invariant as strengthenable and points at exactly the slack conjunct. For
+`Tight`, every strengthening is a genuine violation, so nothing is flagged.
+
+**Status:** Completed (mechanism validated on a purpose-built subject).
+
+**Caveat.** The strengthening direction is guaranteed only in positive position
+(see DECISIONS.md); SURVIVED sites under negation/implication antecedents are not
+valid strengthenings. `OracleDemo`'s invariants are positive-position
+conjunctions, so the demonstration is unaffected. Applying E7 across the full
+corpus (and polarity-aware enumeration) is future work.
+
 ## Last Updated
+
+2026-09-28 — **E7 invariant-strengthening operators** added (oracle-scoped
+strengthening mutation; see below and DECISIONS.md).
 
 2026-09-27 — **corrected-oracle re-run (E6).** Fixed the outcome classifier
 (genuine `VIOLATION_*` = KILLED; eval/config/parse errors = ERROR), dropped the

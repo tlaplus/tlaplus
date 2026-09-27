@@ -32,6 +32,7 @@ import tlc2.tool.impl.Mutation;
 import tlc2.tool.impl.MutationOperator;
 import tlc2.tool.impl.MutationResult;
 import tlc2.tool.impl.MutationResult.Outcome;
+import tlc2.tool.impl.OracleScope;
 import tlc2.tool.impl.SpecTransformer;
 import util.FileUtil;
 import util.SimpleFilenameToStream;
@@ -75,10 +76,22 @@ public class MutationEngine {
      * definitions unreachable from the config oracle) via {@link EquivalentMutantFilter}.
      */
     private boolean filterEquivalent = false;
+    /**
+     * When {@code true}, restrict mutation sites to the checked oracle — the
+     * definitions reachable from the config's {@code INVARIANT}/{@code PROPERTY}
+     * formulas — via {@link OracleScope}. This turns the campaign into an
+     * oracle-mutation run rather than a system-model mutation run.
+     */
+    private boolean targetOracle = false;
 
     /** Enable/disable the static equivalent-mutant pre-filter (default off). */
     public void setFilterEquivalent(boolean filterEquivalent) {
         this.filterEquivalent = filterEquivalent;
+    }
+
+    /** Enable/disable restricting mutation sites to the checked oracle (default off). */
+    public void setTargetOracle(boolean targetOracle) {
+        this.targetOracle = targetOracle;
     }
 
     /**
@@ -164,6 +177,10 @@ public class MutationEngine {
 
         if (filterEquivalent) {
             sites = applyEquivalentFilter(rootModule, sites);
+        }
+
+        if (targetOracle) {
+            sites = applyOracleScope(rootModule, sites);
         }
 
         if (sites.isEmpty()) {
@@ -302,6 +319,38 @@ public class MutationEngine {
             return kept;
         } catch (RuntimeException e) {
             System.out.println("Equivalent-mutant filter failed (" + e.getMessage()
+                    + "); running without it.");
+            return sites;
+        }
+    }
+
+    /**
+     * Restrict mutation sites to the checked oracle — definitions reachable from
+     * the config's {@code INVARIANT}/{@code PROPERTY} formulas — via
+     * {@link OracleScope}. On any failure the original list is returned unchanged
+     * (fail-open). When no config is available the scope cannot be computed, so
+     * the campaign runs unrestricted with a warning.
+     */
+    private List<Site> applyOracleScope(ModuleNode rootModule, List<Site> sites) {
+        try {
+            ModelConfig config = loadConfig();
+            if (config == null) {
+                System.out.println("Oracle scope: no config found; scoping disabled.");
+                return sites;
+            }
+            OracleScope scope = new OracleScope(rootModule, config);
+            List<Site> kept = new ArrayList<>(sites.size());
+            for (Site s : sites) {
+                if (scope.inScope(s.mutation.line())) kept.add(s);
+            }
+            int removed = sites.size() - kept.size();
+            System.out.printf(
+                    "Oracle scope: kept %d site(s) inside %d invariant/property "
+                    + "definition(s); dropped %d site(s) outside the checked oracle.%n",
+                    kept.size(), scope.oracleDefCount(), removed);
+            return kept;
+        } catch (RuntimeException e) {
+            System.out.println("Oracle scope failed (" + e.getMessage()
                     + "); running without it.");
             return sites;
         }

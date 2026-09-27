@@ -1,5 +1,66 @@
 # Decisions
 
+## 2026-09-28: Invariant-strengthening = oracle-scoped strengthening mutation
+
+**Decision:**
+Implement "invariant-strengthening operators" (the future-work item flagged by
+the E5 survivor triage and the TLA-Prover invariant-mutation frontier) as an
+**oracle-scoped strengthening campaign** that reuses the existing engine rather
+than as a new bespoke synthesis pass. Three pieces:
+
+1. `OracleScope` (`src/tlc2/tool/impl/OracleScope.java`) — dual of
+   `EquivalentMutantFilter`. Computes the transitive closure of definitions
+   reachable **only** from the config's `INVARIANT`/`PROPERTY` formulas.
+   `inScope(line)` restricts a campaign to the checked oracle.
+2. `StandardMutationOperators.strengthening()` — a curated set of directed swaps
+   that make a predicate strictly stronger in positive position (`P' => P`):
+   `\leq→<`, `\geq→>`, `\subseteq→\in`, `\E→\A` (bounded+unbounded),
+   `\lor→\land`, `<>→[]`.
+3. Flags `--target-oracle` (scope to invariants/properties) and `--strengthen`
+   (load the strengthening set) on `TransformingTLC`; `MutationEngine.setTargetOracle`.
+
+**Interpretation (inverse of ordinary mutation testing).** In an oracle-scoped
+strengthening campaign the engine keeps its literal semantics (KILLED = TLC
+violation) but the reading flips:
+
+- **SURVIVED** — the strengthened invariant still holds on the *unmodified*
+  spec ⇒ the stated invariant is **weaker than necessary** (a strengthening
+  candidate; the spec actually obeys a tighter property).
+- **KILLED** — the strengthened invariant is violated ⇒ the invariant is
+  already **tight** at that site.
+- **ERROR** — the strengthening made the formula inevaluable.
+
+`scripts/analyze_campaign.py --oracle` reports the *strengthenable rate*
+= SURVIVED / (SURVIVED + KILLED) and lists the candidate sites.
+
+**Why this design.** It is faithful to the cited frontier (mutate the oracle,
+not the system model), minimal (reuses the BFS from `EquivalentMutantFilter`,
+the existing directed operators, and the engine/CSV path), and testable. TLC
+soundly confirms the mutated formula *is* an invariant of the spec, so the
+"stronger invariant also holds" claim is exact.
+
+**Known limitation (recorded).** The `P' => P` guarantee holds only in positive
+(monotone) position. Under an odd number of negations, or on the antecedent of
+an implication, the same swap weakens instead of strengthens, so a SURVIVED
+result there is not a valid strengthening. SURVIVED sites are therefore reported
+as **candidate** strengthenings; the soundness of "the mutated formula is an
+invariant" is unconditional, but "stronger than the original" assumes positive
+position. Polarity-aware enumeration is deferred.
+
+**Alternatives considered:**
+- Invariant *synthesis* (generate fresh candidate invariants and test them):
+  much larger, not a mutation operator, deferred.
+- Reversing KILLED/SURVIVED labels inside the engine: rejected — it would make
+  the engine's semantics config-dependent and confuse the shared CSV/analysis
+  path. The inversion lives only in the `--oracle` analysis view.
+
+**Validation:** `input/OracleDemo.tla` with a tight and a slack invariant
+(`configs/e7_oracle/`). Tight invariant → 2/2 KILLED (0% strengthenable); slack
+`x <= N+1` → 1 SURVIVED (`\leq→<` at the upper bound) + 1 KILLED (50%
+strengthenable), correctly flagging the slack bound. See EXPERIMENTS.md E7.
+
+---
+
 ## 2026-09-27: E1 configs must name local aliases, not instance-qualified operators
 
 **Decision:**

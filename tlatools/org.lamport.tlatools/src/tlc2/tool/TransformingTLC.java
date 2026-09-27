@@ -69,6 +69,7 @@ public class TransformingTLC {
         boolean runCampaign = false;
         boolean verbose = false;
         boolean filterEquivalent = false;
+        boolean targetOracle = false;
         String csvOut = null;
         long timeoutSeconds = 0L;
 
@@ -117,6 +118,9 @@ public class TransformingTLC {
                 operators.add(NumeralOffsetOperator.increment());
                 operators.add(NumeralOffsetOperator.decrement());
                 i++;
+            } else if ("--strengthen".equals(args[i])) {
+                operators.addAll(StandardMutationOperators.strengthening());
+                i++;
             } else if ("--all-operators".equals(args[i])) {
                 operators.addAll(StandardMutationOperators.all());
                 operators.add(NumeralOffsetOperator.increment());
@@ -127,6 +131,9 @@ public class TransformingTLC {
                 i++;
             } else if ("--filter-equivalent".equals(args[i])) {
                 filterEquivalent = true;
+                i++;
+            } else if ("--target-oracle".equals(args[i])) {
+                targetOracle = true;
                 i++;
             } else if ("--csv-out".equals(args[i]) && i + 1 < args.length) {
                 csvOut = args[i + 1];
@@ -162,6 +169,7 @@ public class TransformingTLC {
                     csvOut != null ? java.nio.file.Paths.get(csvOut) : null,
                     timeoutSeconds);
             engine.setFilterEquivalent(filterEquivalent);
+            engine.setTargetOracle(targetOracle);
             engine.run();
             return;
         }

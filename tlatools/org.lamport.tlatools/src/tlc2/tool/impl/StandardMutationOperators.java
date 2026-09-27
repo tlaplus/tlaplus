@@ -533,6 +533,49 @@ public final class StandardMutationOperators {
         return ops;
     }
 
+    /**
+     * Curated set of <em>strengthening</em> operators: directed swaps that,
+     * applied in positive (monotone) position, replace a predicate {@code P}
+     * with a strictly stronger predicate {@code P'} such that {@code P' => P}.
+     *
+     * <p>Intended for oracle-mutation campaigns (see {@link OracleScope}). When
+     * a strengthening mutation is applied to an {@code INVARIANT} formula and
+     * the unmodified spec still satisfies it (the mutant {@code SURVIVED}), the
+     * original invariant was weaker than necessary — a stronger invariant also
+     * holds. When the strengthened invariant is violated (the mutant
+     * {@code KILLED}), the original invariant is already tight at that site.
+     *
+     * <p>The set:
+     * <ul>
+     *   <li>{@code \leq} → {@code <} and {@code \geq} → {@code >} (tighten bounds)</li>
+     *   <li>{@code \E} → {@code \A}, bounded and unbounded (universal is stronger)</li>
+     *   <li>{@code \subseteq} → {@code \in} (membership is stronger than inclusion
+     *       for the common {@code x \subseteq S} vs {@code x \in S} shape)</li>
+     *   <li>{@code \lor} → {@code \land} (conjunction is stronger)</li>
+     *   <li>{@code <>} → {@code []} (always is stronger than eventually)</li>
+     * </ul>
+     *
+     * <p><b>Caveat.</b> The {@code P' => P} guarantee holds only in positive
+     * position. Under an odd number of negations (or on the antecedent of an
+     * implication) the same swap weakens instead of strengthens, so a
+     * {@code SURVIVED} result there is not a valid strengthening. The tool
+     * therefore reports {@code SURVIVED} oracle sites as <em>candidate</em>
+     * strengthenings; TLC confirms soundly that the mutated formula is an
+     * invariant, but the "stronger than the original" claim assumes positive
+     * position.
+     */
+    public static List<MutationOperator> strengthening() {
+        List<MutationOperator> ops = new ArrayList<>();
+        ops.add(rorLeqToLt());
+        ops.add(rorGeqToGt());
+        ops.add(rorSubseteqToIn());
+        ops.add(qorBoundedExistsToForall());
+        ops.add(qorUnboundedExistsToForall());
+        ops.add(new LorLandSwapOperator(us("\\lor"), us("\\land")));
+        ops.add(torDiamondToBox());
+        return ops;
+    }
+
     // =========================================================================
     // Helper
     // =========================================================================

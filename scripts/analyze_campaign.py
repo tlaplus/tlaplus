@@ -10,9 +10,16 @@ Usage:
   scripts/analyze_campaign.py --diff BASE.csv STRONGER.csv
   scripts/analyze_campaign.py --by-operator FILE.csv [FILE2.csv ...]
   scripts/analyze_campaign.py --cost FILE.csv [FILE2.csv ...]
+  scripts/analyze_campaign.py --oracle FILE.csv [FILE2.csv ...]
 
 With multiple files, --by-operator and --cost aggregate across the whole set
 (corpus-wide E3/E4 tables).
+
+--oracle reinterprets an oracle-scoped strengthening campaign (run with
+--target-oracle --strengthen): there a SURVIVED mutant means the strengthened
+invariant still holds on the unmodified spec, i.e. the stated invariant is
+weaker than necessary (a strengthening candidate), while a KILLED mutant means
+the invariant is already tight at that site.
 """
 import argparse
 import csv
@@ -109,12 +116,44 @@ def diff(base_path, strong_path):
         print("\nmonotone: no killed->survived regressions.")
 
 
+def oracle(paths):
+    """Report the strengthenable rate of an oracle-scoped strengthening campaign.
+
+    In such a campaign KILLED/SURVIVED carry the *inverse* of the usual meaning:
+      SURVIVED -> the strengthened invariant still holds => strengthenable
+                  (the stated invariant is weaker than necessary at this site)
+      KILLED   -> the strengthened invariant is violated => already tight here
+    """
+    rows = [r for p in paths for r in load(p)]
+    tight = sum(1 for r in rows if r["outcome"] == "KILLED")
+    strengthenable = sum(1 for r in rows if r["outcome"] == "SURVIVED")
+    error = sum(1 for r in rows if r["outcome"] == "ERROR")
+    scored = tight + strengthenable
+    rate = (100.0 * strengthenable / scored) if scored else float("nan")
+    label = paths[0] if len(paths) == 1 else f"{len(paths)} files (aggregated)"
+    print(f"# invariant-strengthening (oracle-mutation) analysis for {label}")
+    print(f"  oracle sites={len(rows)} tight(KILLED)={tight} "
+          f"strengthenable(SURVIVED)={strengthenable} error={error}")
+    print(f"  strengthenable rate={rate:.1f}%  "
+          f"(SURVIVED / (SURVIVED + KILLED))")
+    cand = [r for r in rows if r["outcome"] == "SURVIVED"]
+    if cand:
+        print("\ncandidate strengthenings (stated invariant is weaker than necessary):")
+        for r in sorted(cand, key=lambda r: (r["spec"], int(r["line"]), r["operator"])):
+            print(f"  ~ {r['spec']}: {r['operator']} at line {r['line']} "
+                  f"[index {r['index']}]")
+    else:
+        print("\nno strengthenable sites: the checked invariant is tight "
+              "under this operator set.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*")
     ap.add_argument("--diff", nargs=2, metavar=("BASE", "STRONGER"))
     ap.add_argument("--by-operator", nargs="+", metavar="FILE")
     ap.add_argument("--cost", nargs="+", metavar="FILE")
+    ap.add_argument("--oracle", nargs="+", metavar="FILE")
     args = ap.parse_args()
 
     if args.diff:
@@ -123,6 +162,8 @@ def main():
         by_operator(args.by_operator)
     elif args.cost:
         cost(args.cost)
+    elif args.oracle:
+        oracle(args.oracle)
     elif args.files:
         for f in args.files:
             summarize(f)
