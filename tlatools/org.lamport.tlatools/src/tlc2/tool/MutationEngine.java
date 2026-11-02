@@ -750,7 +750,9 @@ public class MutationEngine {
         ToolIO.err = verbose ? origErr : capture;
         if (stateDiff) StateFingerprintCollector.reset();
         try {
-            if (timeoutSeconds <= 0) {
+            // The baseline (mutation == null) is never cut short: a timed-out
+            // baseline would abort the whole campaign on a merely loaded machine.
+            if (timeoutSeconds <= 0 || mutation == null) {
                 return runTLCOnce(mutation, obs);
             }
             ExecutorService exec = Executors.newSingleThreadExecutor(r -> {

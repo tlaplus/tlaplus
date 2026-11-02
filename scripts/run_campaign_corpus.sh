@@ -15,6 +15,8 @@
 #   --run-id     -> <date>_<git sha>
 #   --workers    -> 1   (TLC workers per mutant; fixed so verdicts and state
 #                        counts are deterministic and timeouts comparable)
+#   --jobs       -> 1   (specs run in parallel, each in its own JVM; largest
+#                        state spaces first)
 #   --follow-up  -> after the campaigns, run the evaluation follow-up passes
 #                   (scripts/evaluate.py timeouts + survivors + killvec) and write
 #                   <run dir>/report.md  (see EVALUATION.md)
@@ -39,6 +41,7 @@ ONLY=""
 RUN_ID_OVERRIDE=""
 WORKERS=1
 FOLLOW_UP=false
+JOBS=1
 
 # --- parse args -------------------------------------------------------------
 POSITIONAL=()
@@ -49,6 +52,7 @@ while [[ $# -gt 0 ]]; do
     --run-id)    RUN_ID_OVERRIDE="$2"; shift 2 ;;
     --workers)   WORKERS="$2"; shift 2 ;;
     --follow-up) FOLLOW_UP=true; shift ;;
+    --jobs)      JOBS="$2"; shift 2 ;;
     -h|--help)   grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)           POSITIONAL+=("$1"); shift ;;
   esac
@@ -62,6 +66,8 @@ if [[ -z "${JAVA_HOME:-}" ]] && command -v /usr/libexec/java_home >/dev/null 2>&
   if J11="$(/usr/libexec/java_home -v 11 2>/dev/null)"; then export JAVA_HOME="$J11"; fi
 fi
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+# Per-JVM heap cap so parallel jobs cannot exhaust memory (override via MT_JAVA_OPTS).
+export MT_JAVA_OPTS="${MT_JAVA_OPTS:--Xmx2500m}"
 JVER="$("$JAVA" -version 2>&1 | head -1)"
 case "$JVER" in
   *\"11.*) : ;;
@@ -108,7 +114,28 @@ PY
 }
 
 TOTAL=0; FAILED=0
-while IFS=$'\t' read -r NAME TLA CFG OPS TIMEOUT; do
+if [[ "$JOBS" -gt 1 && -z "$ONLY" ]]; then
+  # Parallel mode: one child invocation per spec (largest baseline state space
+  # first, from the "N distinct states" in each entry's notes), same run dir.
+  echo "Parallel mode: $JOBS jobs"
+  python3 - "$CORPUS" <<'PY' > "$RUN_DIR/.order"
+import json, re, sys
+specs = json.load(open(sys.argv[1]))["specs"]
+def size(s):
+    m = re.findall(r"([\d,]+) distinct states?", s.get("notes", ""))
+    return max((int(x.replace(",", "")) for x in m), default=0)
+for s in sorted(specs, key=size, reverse=True):
+    print(s["name"])
+PY
+  set +e
+  xargs -P "$JOBS" -I{} "$0" "$CORPUS" --only {} --run-id "$RUN_ID" --out-root "$OUT_ROOT" \
+    --workers "$WORKERS" < "$RUN_DIR/.order" > "$RUN_DIR/parallel.log" 2>&1
+  set -e
+  TOTAL="$(wc -l < "$RUN_DIR/.order" | tr -d ' ')"
+  FAILED="$(python3 -c "import json,glob,sys; print(sum(1 for p in glob.glob(sys.argv[1]+'/*/metadata.json') if json.load(open(p))['exit_code']!=0))" "$RUN_DIR")"
+  grep -E '^>>>|Score|FAILED' "$RUN_DIR/parallel.log" || true
+fi
+while [[ "$JOBS" -le 1 || -n "$ONLY" ]] && IFS=$'\t' read -r NAME TLA CFG OPS TIMEOUT; do
   [[ -z "$NAME" ]] && continue
   TOTAL=$((TOTAL + 1))
   SPEC_DIR="$RUN_DIR/$NAME"
@@ -120,7 +147,7 @@ while IFS=$'\t' read -r NAME TLA CFG OPS TIMEOUT; do
 
   META_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mt-meta.XXXXXX")"
   set +e
-  "$JAVA" -cp "$CP" tlc2.tool.TransformingTLC \
+  "$JAVA" $MT_JAVA_OPTS -cp "$CP" tlc2.tool.TransformingTLC \
     $OPS --run-campaign ${TIMEOUT_ARGS[@]+"${TIMEOUT_ARGS[@]}"} \
     --csv-out "$SPEC_DIR/campaign.csv" \
     -workers "$WORKERS" -noTE -metadir "$META_DIR" \

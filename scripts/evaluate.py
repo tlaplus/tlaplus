@@ -53,6 +53,7 @@ JAR = os.path.join(REPO, "tlatools/org.lamport.tlatools/dist/tla2tools.jar")
 # rebuilds of class/ and shadows any older engine classes inside tla2tools.jar.
 CLASSPATH = ENGINE_JAR + os.pathsep + JAR
 
+JAVA_OPTS = os.environ.get("MT_JAVA_OPTS", "-Xmx2500m").split()
 KILL_KINDS = {"safety", "liveness", "deadlock", "assert"}
 STARTUP_KINDS = {"assumption", "config"}
 CFG_KEYWORDS = {
@@ -159,7 +160,7 @@ def run_engine(spec, cfg, out_csv, select=None, extra=(), timeout=60, workdir=No
 def _run_engine_once(spec, cfg, out_csv, select, extra, timeout, workdir, log, operators):
     spec_arg = spec[:-4] if spec.endswith(".tla") else spec
     md = tempfile.mkdtemp(prefix="mt-meta-", dir=workdir)
-    cmd = [java(), "-cp", CLASSPATH, "tlc2.tool.TransformingTLC", *operators, "--run-campaign",
+    cmd = [java(), *JAVA_OPTS, "-cp", CLASSPATH, "tlc2.tool.TransformingTLC", *operators, "--run-campaign",
            "--timeout", str(timeout), "--csv-out", out_csv, *extra]
     if select:
         cmd += ["--select-sites", select]
@@ -207,7 +208,7 @@ def run_tlc(spec, cfg, timeout=600, workdir=None):
     """Plain TLC run; returns a verdict dict parsed from TLC's output."""
     spec_arg = spec[:-4] if spec.endswith(".tla") else spec
     md = tempfile.mkdtemp(prefix="mt-meta-", dir=workdir)
-    cmd = [java(), "-cp", CLASSPATH, "tlc2.TLC", "-workers", "1", "-noTE", "-metadir", md,
+    cmd = [java(), *JAVA_OPTS, "-cp", CLASSPATH, "tlc2.TLC", "-workers", "1", "-noTE", "-metadir", md,
            "-config", cfg, spec_arg]
     try:
         p = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=timeout)
@@ -399,8 +400,18 @@ def cmd_survivors(a):
         if spec.get("cfg_large"):
             out = os.path.join(d, "large.csv")
             if a.force or not os.path.exists(out):
-                print(f"[{name}] larger bound {spec['cfg_large']}")
-                run_engine(spec["tla"], spec["cfg_large"], out, select=sel,
+                # Only survivors that could be hidden by the bound: restricting
+                # survivors (subset of the original's states) are skipped.
+                dp = os.path.join(d, "survivors.csv")
+                diff = {key(r): r for r in read_csv(dp)} if os.path.exists(dp) else {}
+                cand = [r for r in surv if (r.get("region") or "behaviour") == "behaviour"
+                        and survivor_class(r, diff, None, None) in ("expanding", "state_equivalent", "unclassified")]
+                lsel = os.path.join(d, "large.select.csv")
+                write_csv(lsel, cand)
+                print(f"[{name}] larger bound {spec['cfg_large']} for {len(cand)} survivor(s)")
+                if not cand:
+                    continue
+                run_engine(spec["tla"], spec["cfg_large"], out, select=lsel,
                            timeout=a.large_timeout or max(timeout, 300), workdir=d,
                            log=os.path.join(d, "large.log"))
 
