@@ -15,7 +15,12 @@
       "constants": "RM = {r1, r2, r3}",
       "invariants": ["TPTypeOK"],
       "specification": "TPSpec",
-      "notes": "Two-phase commit. Corrected-oracle baseline: 47 sites, 14 killed, 15 survived, 18 error, 48.3%. E1 monotonicity subject; TwoPhase.tla also defines aliases TCConsistentInv/TCSpecProp (0 mutation sites) used only by configs/e1_monotonicity/."
+      "notes": "Two-phase commit. Corrected-oracle baseline: 47 sites, 14 killed, 15 survived, 18 error, 48.3%. E1 monotonicity subject; TwoPhase.tla also defines aliases TCConsistentInv/TCSpecProp (0 mutation sites) used only by configs/e1_monotonicity/.",
+      "witnesses": {
+        "SomeRMCommitted": "\\E rm \\in RM : rmState[rm] = \"committed\"",
+        "SomeRMAborted": "\\E rm \\in RM : rmState[rm] = \"aborted\""
+      },
+      "cfg_large": "input/TwoPhase_large.cfg"
     },
     {
       "name": "TCommit",
@@ -27,7 +32,12 @@
       "constants": "RM = {r1, r2, r3}",
       "invariants": ["TCTypeOK", "TCConsistent"],
       "specification": "TCSpec",
-      "notes": "Transaction-commit abstraction (state machine underlying TwoPhase). Corrected-oracle baseline: 25 sites, 6 killed, 12 survived, 7 error, 33.3%."
+      "notes": "Transaction-commit abstraction (state machine underlying TwoPhase). Corrected-oracle baseline: 25 sites, 6 killed, 12 survived, 7 error, 33.3%.",
+      "witnesses": {
+        "SomeRMCommitted": "\\E rm \\in RM : rmState[rm] = \"committed\"",
+        "SomeRMAborted": "\\E rm \\in RM : rmState[rm] = \"aborted\""
+      },
+      "cfg_large": "input/TCommit_large.cfg"
     },
     {
       "name": "EWD840",
@@ -40,7 +50,11 @@
       "invariants": ["TypeOK", "Inv"],
       "specification": "Spec",
       "timeout_seconds": 30,
-      "notes": "Dijkstra termination detection. N=4 keeps state space tractable (~1054 distinct states). Needs CHECK_DEADLOCK FALSE (protocol terminates). Corrected-oracle baseline: 103 sites, 21 killed, 45 survived, 37 error, 31.8%."
+      "notes": "Dijkstra termination detection. N=4 keeps state space tractable (~1054 distinct states). Needs CHECK_DEADLOCK FALSE (protocol terminates). Corrected-oracle baseline: 103 sites, 21 killed, 45 survived, 37 error, 31.8%.",
+      "witnesses": {
+        "TerminationDetected": "terminationDetected"
+      },
+      "cfg_large": "configs/tier1/EWD840_large.cfg"
     },
     {
       "name": "Peterson",
@@ -54,7 +68,10 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples test-model (locks_auxiliary_vars, MIT)",
-      "notes": "Peterson's mutual-exclusion algorithm. EXTENDS Integers; instantiates Lock (bundled in the same dir). 42 states. Imported 2026-09-28. Liveness (LSpec, WaitingLeadsToPetersonCS) dropped. Baseline: 84 sites, 29 killed, 14 survived, 41 error, 67.4%."
+      "notes": "Peterson's mutual-exclusion algorithm. EXTENDS Integers; instantiates Lock (bundled in the same dir). 42 states. Imported 2026-09-28. Liveness (LSpec, WaitingLeadsToPetersonCS) dropped. Baseline: 84 sites, 29 killed, 14 survived, 41 error, 67.4%.",
+      "witnesses": {
+        "SomeProcessInCS": "\\E p \\in ProcSet : pc[p] = \"cs\""
+      }
     },
     {
       "name": "SimpleAllocator",
@@ -68,7 +85,11 @@
       "specification": "SimpleAllocator",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples test-model (allocator, MIT)",
-      "notes": "Simple resource allocator (mutual-exclusion on resources). EXTENDS FiniteSets, TLC, TLCExt. 400 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 222 sites, 15 killed, 57 survived, 150 error, 20.8%."
+      "notes": "Simple resource allocator (mutual-exclusion on resources). EXTENDS FiniteSets, TLC, TLCExt. 400 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 222 sites, 15 killed, 57 survived, 150 error, 20.8%.",
+      "witnesses": {
+        "SomeClientHoldsResource": "\\E c \\in Clients : alloc[c] # {}"
+      },
+      "cfg_large": "input/external/SimpleAllocator/SimpleAllocator_large.cfg"
     },
     {
       "name": "SchedulingAllocator",
@@ -82,7 +103,11 @@
       "specification": "Allocator",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples test-model (allocator, MIT)",
-      "notes": "Scheduling resource allocator (FIFO scheduling to avoid starvation). EXTENDS FiniteSets, Sequences, Naturals, TLC, TLCExt. 1690 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 190 sites, 44 killed, 52 survived, 94 error, 45.8%."
+      "notes": "Scheduling resource allocator (FIFO scheduling to avoid starvation). EXTENDS FiniteSets, Sequences, Naturals, TLC, TLCExt. 1690 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 190 sites, 44 killed, 52 survived, 94 error, 45.8%.",
+      "witnesses": {
+        "SomeClientHoldsResource": "\\E c \\in Clients : alloc[c] # {}"
+      },
+      "cfg_large": "input/external/SchedulingAllocator/SchedulingAllocator_large.cfg"
     },
     {
       "name": "AsyncTerminationDetection",
@@ -96,7 +121,11 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples test-model (ewd998, MIT)",
-      "notes": "Asynchronous termination detection (safety abstraction underlying EWD998). EXTENDS Naturals, TLC, TLCExt. StateConstraint (pending <= 3) kept to bound the counters; 4097 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 251 sites, 13 killed, 65 survived, 172 error, 16.7%."
+      "notes": "Asynchronous termination detection (safety abstraction underlying EWD998). EXTENDS Naturals, TLC, TLCExt. StateConstraint (pending <= 3) kept to bound the counters; 4097 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped. Baseline: 251 sites, 13 killed, 65 survived, 172 error, 16.7%.",
+      "witnesses": {
+        "SomeMessagePending": "\\E i \\in Node : pending[i] > 0"
+      },
+      "cfg_large": "input/external/AsyncTerminationDetection/AsyncTerminationDetection_large.cfg"
     },
     {
       "name": "SpanTree",
@@ -110,7 +139,11 @@
       "specification": "Spec",
       "timeout_seconds": 30,
       "source": "tlaplus/Examples test-model (SpanningTree, MIT)",
-      "notes": "Distributed spanning-tree construction on a fixed 5-node graph. EXTENDS Integers, FiniteSets. Needs CHECK_DEADLOCK FALSE (terminates). 1236 states. Imported 2026-09-28. Liveness/Safety/AllNodesDirectChildren properties dropped (TypeOK-only oracle). Baseline: 68 sites, 7 killed, 35 survived, 25 error, 16.7%."
+      "notes": "Distributed spanning-tree construction on a fixed 5-node graph. EXTENDS Integers, FiniteSets. Needs CHECK_DEADLOCK FALSE (terminates). 1236 states. Imported 2026-09-28. Liveness/Safety/AllNodesDirectChildren properties dropped (TypeOK-only oracle). Baseline: 68 sites, 7 killed, 35 survived, 25 error, 16.7%.",
+      "witnesses": {
+        "TreeComplete": "PostCondition"
+      },
+      "cfg_large": "input/external/SpanTree/SpanTree_large.cfg"
     },
     {
       "name": "DijkstraMutex",
@@ -124,7 +157,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "TLA+ Toolbox standalone examples (DijkstraMutex.zip, MIT)",
-      "notes": "Dijkstra's mutual-exclusion algorithm (PlusCal). EXTENDS Integers. Proc reduced to 2 to bound the state space (660 states). Imported 2026-09-28. Liveness dropped; MutualExclusion safety invariant kept. Baseline: 89 sites, 17 killed, 34 survived, 38 error, 33.3%."
+      "notes": "Dijkstra's mutual-exclusion algorithm (PlusCal). EXTENDS Integers. Proc reduced to 2 to bound the state space (660 states). Imported 2026-09-28. Liveness dropped; MutualExclusion safety invariant kept. Baseline: 89 sites, 17 killed, 34 survived, 38 error, 33.3%.",
+      "witnesses": {
+        "SomeProcessInCS": "\\E p \\in Proc : pc[p] = \"cs\""
+      },
+      "cfg_large": "input/external/DijkstraMutex/DijkstraMutex_large.cfg"
     },
     {
       "name": "AbaAsynByz",
@@ -138,7 +175,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (aba-asyn-byz, Konnov et al. benchmark, MIT)",
-      "notes": "Asynchronous Byzantine agreement (Bracha-Toueg). EXTENDS Naturals, TLC, TLCExt. Uses CONSTRAINT StateConstraint to bound message counters (13633 states). Imported 2026-09-28. LTL properties/POSTCONDITION dropped (TypeOK-only oracle). Baseline: 510 sites, 21 killed, 92 survived, 397 error, 18.6%."
+      "notes": "Asynchronous Byzantine agreement (Bracha-Toueg). EXTENDS Naturals, TLC, TLCExt. Uses CONSTRAINT StateConstraint to bound message counters (13633 states). Imported 2026-09-28. LTL properties/POSTCONDITION dropped (TypeOK-only oracle). Baseline: 510 sites, 21 killed, 92 survived, 397 error, 18.6%.",
+      "witnesses": {
+        "EchoQuorumReceived": "\\E i \\in Proc : nRcvdE[i] >= guardE"
+      },
+      "cfg_large": "input/external/AbaAsynByz/aba_asyn_byz_large.cfg"
     },
     {
       "name": "BcastFolklore",
@@ -152,7 +193,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (bcastFolklore, Konnov et al. benchmark, MIT)",
-      "notes": "Folklore reliable broadcast under crash faults. EXTENDS Naturals, TLC. CONSTRAINT StateConstraint bounds the run (2632 states). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 136 sites, 14 killed, 80 survived, 42 error, 14.9%."
+      "notes": "Folklore reliable broadcast under crash faults. EXTENDS Naturals, TLC. CONSTRAINT StateConstraint bounds the run (2632 states). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 136 sites, 14 killed, 80 survived, 42 error, 14.9%.",
+      "witnesses": {
+        "AllCorrectAccepted": "\\A i \\in Corr : pc[i] = \"AC\""
+      },
+      "cfg_large": "input/external/BcastFolklore/bcastFolklore_large.cfg"
     },
     {
       "name": "Cf1sFolklore",
@@ -166,7 +211,8 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (cf1s-folklore, Konnov et al. benchmark, MIT)",
-      "notes": "One-step condition-based consensus (folklore). EXTENDS Naturals, FiniteSets, TLC. CONSTRAINT StateConstraint bounds the run (10016 states). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 191 sites, 22 killed, 94 survived, 75 error, 19.0%."
+      "notes": "One-step condition-based consensus (folklore). EXTENDS Naturals, FiniteSets, TLC. CONSTRAINT StateConstraint bounds the run (10016 states). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 191 sites, 22 killed, 94 survived, 75 error, 19.0%.",
+      "cfg_large": "input/external/Cf1sFolklore/cf1s_folklore_large.cfg"
     },
     {
       "name": "NbacgGuer01",
@@ -180,7 +226,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (nbacg_guer01, Konnov et al. benchmark, MIT)",
-      "notes": "Non-blocking atomic commit (Guerraoui 2001). EXTENDS Naturals, FiniteSets. N=3 -> 24922 states (finite without an added constraint). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 186 sites, 20 killed, 100 survived, 66 error, 16.7%."
+      "notes": "Non-blocking atomic commit (Guerraoui 2001). EXTENDS Naturals, FiniteSets. N=3 -> 24922 states (finite without an added constraint). Imported 2026-09-28. LTL properties dropped (TypeOK-only oracle). Baseline: 186 sites, 20 killed, 100 survived, 66 error, 16.7%.",
+      "witnesses": {
+        "SomeCommitted": "\\E i \\in Proc : pc[i] = \"COMMIT\"",
+        "SomeAborted": "\\E i \\in Proc : pc[i] = \"ABORT\""
+      },
+      "cfg_large": "input/external/NbacgGuer01/nbacg_guer01_large.cfg"
     },
     {
       "name": "AcpSb",
@@ -194,7 +245,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (acp/ACP_SB, Charron-Bost & Merz, MIT)",
-      "notes": "Atomic Commitment Protocol, silent-decision variant (Charron-Bost & Merz). Campaign targets the ACP_SB root module directly (not the thin ACP_SB_TLC wrapper) so mutations hit the protocol logic; model values are declared in the cfg without EXTENDS TLC. Needs CHECK_DEADLOCK FALSE. 54944 states. Imported 2026-09-28. Liveness/AllDecide dropped; TypeInv-only oracle. Baseline: 167 sites, 4 killed, 144 survived, 19 error, 2.7% -- an intentionally weak type-invariant oracle for a commit protocol."
+      "notes": "Atomic Commitment Protocol, silent-decision variant (Charron-Bost & Merz). Campaign targets the ACP_SB root module directly (not the thin ACP_SB_TLC wrapper) so mutations hit the protocol logic; model values are declared in the cfg without EXTENDS TLC. Needs CHECK_DEADLOCK FALSE. 54944 states. Imported 2026-09-28. Liveness/AllDecide dropped; TypeInv-only oracle. Baseline: 167 sites, 4 killed, 144 survived, 19 error, 2.7% -- an intentionally weak type-invariant oracle for a commit protocol.",
+      "witnesses": {
+        "SomeParticipantCommitted": "\\E i \\in participants : participant[i].decision = commit",
+        "SomeParticipantAborted": "\\E i \\in participants : participant[i].decision = abort"
+      },
+      "cfg_large": "input/external/AcpSb/ACP_SB_large.cfg"
     },
     {
       "name": "Ewd998",
@@ -208,7 +264,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (ewd998/EWD998, MIT); bundles CommunityModules Functions, Folds (MIT) + local AsyncTerminationDetection",
-      "notes": "Dijkstra-Scholten termination detection on a ring (EWD998). EXTENDS Integers, FiniteSets, Functions, TLC, TLCExt; INSTANCE AsyncTerminationDetection. Community modules Functions/Folds vendored into the spec dir. Needs CHECK_DEADLOCK FALSE + StateConstraint. N=2 -> 2278 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped; refinement invariant TerminationDetection kept alongside Inv/TypeOK. Baseline: 381 sites, 43 killed, 50 survived, 286 error, 46.2%."
+      "notes": "Dijkstra-Scholten termination detection on a ring (EWD998). EXTENDS Integers, FiniteSets, Functions, TLC, TLCExt; INSTANCE AsyncTerminationDetection. Community modules Functions/Folds vendored into the spec dir. Needs CHECK_DEADLOCK FALSE + StateConstraint. N=2 -> 2278 states. Imported 2026-09-28. Liveness/POSTCONDITION dropped; refinement invariant TerminationDetection kept alongside Inv/TypeOK. Baseline: 381 sites, 43 killed, 50 survived, 286 error, 46.2%.",
+      "witnesses": {
+        "TerminationDetected": "terminationDetected"
+      },
+      "cfg_large": "input/external/Ewd998/EWD998_large.cfg"
     },
     {
       "name": "Ewd998Chan",
@@ -222,7 +282,10 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (ewd998/EWD998Chan, MIT); bundles CommunityModules Functions, Folds, SequencesExt, FiniteSetsExt (MIT) + local Utils, EWD998, AsyncTerminationDetection",
-      "notes": "Channel-based refinement of EWD998 (explicit inboxes). EXTENDS Integers, Sequences, FiniteSets, Utils; INSTANCE EWD998. N reduced to 2 (N=3 -> ~1.4M states). 7150 states. Needs CHECK_DEADLOCK FALSE + StateConstraint. Imported 2026-09-28. Liveness dropped (TypeOK-only oracle). Baseline: 131 sites, 23 killed, 35 survived, 70 error, 39.7%."
+      "notes": "Channel-based refinement of EWD998 (explicit inboxes). EXTENDS Integers, Sequences, FiniteSets, Utils; INSTANCE EWD998. N reduced to 2 (N=3 -> ~1.4M states). 7150 states. Needs CHECK_DEADLOCK FALSE + StateConstraint. Imported 2026-09-28. Liveness dropped (TypeOK-only oracle). Baseline: 131 sites, 23 killed, 35 survived, 70 error, 39.7%.",
+      "witnesses": {
+        "TerminationDetected": "(\\E j \\in 1..Len(inbox[0]) : inbox[0][j].type = \"tok\" /\\ inbox[0][j].color = \"white\" /\\ inbox[0][j].q + counter[0] = 0) /\\ color[0] = \"white\" /\\ ~active[0]"
+      }
     },
     {
       "name": "Ewd998ChanID",
@@ -236,7 +299,10 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (ewd998/EWD998ChanID, MIT); bundles CommunityModules Functions, Folds, SequencesExt, FiniteSetsExt (MIT) + local Utils, EWD998, EWD998Chan, AsyncTerminationDetection",
-      "notes": "Node-ID channel refinement of EWD998 (VIEW-reduced to 14 states). EXTENDS ..., Utils, TLC, TLCExt; INSTANCE EWD998Chan. Needs CHECK_DEADLOCK FALSE + EWD998ChanStateConstraint + VIEW. Imported 2026-09-28. Caveat: the deep INSTANCE/EXTENDS stack yields an outlier 3044 mutation sites of which ~90% are TLC evaluation errors (heavily-abstracted refinement layer); baseline 3044 sites, 8 killed, 275 survived, 2760 error, 2.8%. Kept for protocol-family diversity but excluded when reporting per-operator error rates."
+      "notes": "Node-ID channel refinement of EWD998 (VIEW-reduced to 14 states). EXTENDS ..., Utils, TLC, TLCExt; INSTANCE EWD998Chan. Needs CHECK_DEADLOCK FALSE + EWD998ChanStateConstraint + VIEW. Imported 2026-09-28. Caveat: the deep INSTANCE/EXTENDS stack yields an outlier 3044 mutation sites of which ~90% are TLC evaluation errors (heavily-abstracted refinement layer); baseline 3044 sites, 8 killed, 275 survived, 2760 error, 2.8%. Kept for protocol-family diversity but excluded when reporting per-operator error rates.",
+      "witnesses": {
+        "TerminationDetected": "terminationDetected"
+      }
     },
     {
       "name": "BcastByz",
@@ -264,7 +330,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "tlaplus/Examples test-model (Huang, MIT); bundles CommunityModules DyadicRationals, SequencesExt, FiniteSetsExt, Folds, Functions (MIT)",
-      "notes": "Huang's termination-detection algorithm (weight-throwing, dyadic rationals). EXTENDS Naturals, DyadicRationals, Sequences, SequencesExt, Functions. Five community modules vendored into the spec dir. Needs CHECK_DEADLOCK FALSE + StateConstraint. 308 states. Imported 2026-09-28. Liveness (Safe/Live)/ALIAS dropped (TypeOK-only oracle). Baseline: 68 sites, 6 killed, 29 survived, 32 error, 17.1%."
+      "notes": "Huang's termination-detection algorithm (weight-throwing, dyadic rationals). EXTENDS Naturals, DyadicRationals, Sequences, SequencesExt, Functions. Five community modules vendored into the spec dir. Needs CHECK_DEADLOCK FALSE + StateConstraint. 308 states. Imported 2026-09-28. Liveness (Safe/Live)/ALIAS dropped (TypeOK-only oracle). Baseline: 68 sites, 6 killed, 29 survived, 32 error, 17.1%.",
+      "witnesses": {
+        "TerminationDetected": "TerminationDetected",
+        "SomeWorkerActive": "\\E p \\in Procs \\ {Leader} : active[p]"
+      },
+      "cfg_large": "input/external/Huang/Huang_large.cfg"
     },
     {
       "name": "Raft",
@@ -278,7 +349,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "in-tree general/performance/MongoRepl/RaftMongo.tla (origin github.com/visualzhou/mongo-repl-tla; TLA+ performance test-model, authorship disclaimed in README)",
-      "notes": "Simplified Raft/MongoDB-replication consensus (gossip-pull oplog sync + one-shot election). Imported 2026-10-16 as input/external/Raft/Raft.tla: module renamed RaftMongo->Raft, a bounding StateConstraint (globalCurrentTerm <= 3, Len(log[i]) <= 4) added so TLC terminates without the MC wrapper. EXTENDS Naturals, FiniteSets, Sequences, TLC only (self-contained). Non-trivial safety oracle NeverRollbackCommitted (not a type invariant). Needs CHECK_DEADLOCK FALSE. Baseline: 2041 distinct states, clean. Campaign: 122 sites, 9 killed, 49 survived, 63 error, 1 timeout, 15.5%."
+      "notes": "Simplified Raft/MongoDB-replication consensus (gossip-pull oplog sync + one-shot election). Imported 2026-10-16 as input/external/Raft/Raft.tla: module renamed RaftMongo->Raft, a bounding StateConstraint (globalCurrentTerm <= 3, Len(log[i]) <= 4) added so TLC terminates without the MC wrapper. EXTENDS Naturals, FiniteSets, Sequences, TLC only (self-contained). Non-trivial safety oracle NeverRollbackCommitted (not a type invariant). Needs CHECK_DEADLOCK FALSE. Baseline: 2041 distinct states, clean. Campaign: 122 sites, 9 killed, 49 survived, 63 error, 1 timeout, 15.5%.",
+      "witnesses": {
+        "SomeEntryCommitted": "\\E i \\in Server : Len(log[i]) > 0 /\\ LogTerm(i, Len(log[i])) = globalCurrentTerm /\\ {n \\in Server : Len(log[n]) >= Len(log[i]) /\\ LogTerm(n, Len(log[i])) = LogTerm(i, Len(log[i]))} \\in Quorum"
+      },
+      "cfg_large": "input/external/Raft/Raft_large.cfg"
     },
     {
       "name": "StandardRaft",
@@ -292,7 +367,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/Vanlightly/raft-tlaplus/blob/main/specifications/standard-raft/Raft.tla @ 69ad9d6092f1ff32536726e4dd945e306bc1b73d; MIT; no vendored modules",
-      "notes": "Jack Vanlightly's model-checking-optimised standard Raft (message bag, one-entry AppendEntries, bounded elections/restarts). Mods: module Raft->StandardRaft; removed liveness defs (NoStuttering, LivenessSpec, ValuesNotStuck + helpers) and TestInv; added constant MaxMessages + StateConstraint (Cardinality(DOMAIN messages) <= MaxMessages) because the original is intractable (>1.37M distinct states after 4 min on 6 workers); Value {v1}->{v1,v2} (log divergence unreachable with 1 value); VIEW dropped (no effect), SYMMETRY kept (needed). 86,637 distinct states, depth 23; baseline 8-9 s (-workers 1). Imported 2026-11-02. ROR smoke (10-min cap hit, partial 108/145): 145 sites, 13 killed, 42 survived, 52 error, 1 timeout."
+      "notes": "Jack Vanlightly's model-checking-optimised standard Raft (message bag, one-entry AppendEntries, bounded elections/restarts). Mods: module Raft->StandardRaft; removed liveness defs (NoStuttering, LivenessSpec, ValuesNotStuck + helpers) and TestInv; added constant MaxMessages + StateConstraint (Cardinality(DOMAIN messages) <= MaxMessages) because the original is intractable (>1.37M distinct states after 4 min on 6 workers); Value {v1}->{v1,v2} (log divergence unreachable with 1 value); VIEW dropped (no effect), SYMMETRY kept (needed). 86,637 distinct states, depth 23; baseline 8-9 s (-workers 1). Imported 2026-11-02. ROR smoke (10-min cap hit, partial 108/145): 145 sites, 13 killed, 42 survived, 52 error, 1 timeout.",
+      "witnesses": {
+        "SomeValueAcked": "\\E v \\in Value : acked[v] = TRUE",
+        "FollowerLearnsCommit": "\\E i \\in Server : state[i] = Follower /\\ commitIndex[i] > 0"
+      },
+      "cfg_large": "input/external/StandardRaft/StandardRaft_large.cfg"
     },
     {
       "name": "MongoStaticRaft",
@@ -308,8 +388,10 @@
       "source": "https://github.com/will62794/logless-reconfig/blob/master/MongoStaticRaft.tla (+ MCMongoStaticRaft.tla, models/MCMongoStaticRaft.cfg, Defs.tla) @ 05178a700a05e3a3e7f1808c39a5f61f2e6cece0; no LICENSE file in repo (research use); no vendored modules (Defs inlined)",
       "notes": "Static (no-reconfig) MongoDB Raft (Schultz et al.): pull-based replication, explicit rollback, atomic quorum election. Mods: Defs.Quorums/Empty inlined; MaxTerm/MaxLogLen + StateConstraint moved from MC wrapper into root; action property LeaderAppendOnly removed. Constants as in the original MC cfg. 31,084 distinct states, depth 15; baseline 3-4 s (-workers 1). Imported 2026-11-02. ROR smoke (complete): 62 sites, 23 killed, 20 survived, 19 error, 0 timeout (53.5%).",
       "witnesses": {
-        "SomeEntryCommitted": "committed # {}"
-      }
+        "SomeEntryCommitted": "committed # {}",
+        "CommitInLaterTerm": "\\E c \\in committed : c.term > 1"
+      },
+      "cfg_large": "input/external/MongoStaticRaft/MongoStaticRaft_large.cfg"
     },
     {
       "name": "MongoDynamicRaft",
@@ -323,7 +405,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/will62794/logless-reconfig/blob/master/MongoLoglessDynamicRaft.tla (+ MCMongoLoglessDynamicRaft.tla, models/MCMongoLoglessDynamicRaft.cfg, Defs.tla) @ 05178a700a05e3a3e7f1808c39a5f61f2e6cece0; no LICENSE file in repo (research use); no vendored modules (Defs inlined)",
-      "notes": "MongoDB logless dynamic-reconfiguration config protocol. Mods: module renamed MongoLoglessDynamicRaft->MongoDynamicRaft; Defs.Quorums/QuorumsOverlap inlined; MaxTerm/MaxConfigVersion, StateConstraint and OnePrimaryPerTerm (the only safety property in spec/MC) moved from MC wrapper into root. Constants as in the original MC cfg. 66,259 distinct states, depth 14; baseline 5-6 s (-workers 1). Imported 2026-11-02. ROR smoke (complete): 50 sites, 11 killed, 23 survived, 16 error, 0 timeout (32.4%)."
+      "notes": "MongoDB logless dynamic-reconfiguration config protocol. Mods: module renamed MongoLoglessDynamicRaft->MongoDynamicRaft; Defs.Quorums/QuorumsOverlap inlined; MaxTerm/MaxConfigVersion, StateConstraint and OnePrimaryPerTerm (the only safety property in spec/MC) moved from MC wrapper into root. Constants as in the original MC cfg. 66,259 distinct states, depth 14; baseline 5-6 s (-workers 1). Imported 2026-11-02. ROR smoke (complete): 50 sites, 11 killed, 23 survived, 16 error, 0 timeout (32.4%).",
+      "witnesses": {
+        "ReconfigCommitted": "\\E i \\in Server : configVersion[i] > 1 /\\ ConfigQuorumCheck(i)",
+        "SecondReconfig": "\\E i \\in Server : configVersion[i] > 2"
+      },
+      "cfg_large": "input/external/MongoDynamicRaft/MongoDynamicRaft_large.cfg"
     },
     {
       "name": "KRaft",
@@ -337,7 +424,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/Vanlightly/raft-tlaplus/blob/main/specifications/pull-raft/KRaft.tla @ 69ad9d6092f1ff32536726e4dd945e306bc1b73d; MIT; no vendored modules",
-      "notes": "Kafka KRaft pull-based Raft (Vanlightly). Mods: removed liveness defs and TestInv; added constant MaxMessages + StateConstraint (Cardinality(DOMAIN messages) <= MaxMessages); Value {v1}->{v1,v2}; VIEW dropped (identical state count), SYMMETRY kept. Bound sweep: K=12 21,743 / K=13 49,535 / K=14 103,185 / K=15 205,915 distinct states; K=13 is the smallest bound reaching a Diverging FetchResponse (truncation path). 49,535 distinct states, depth 22; baseline 7 s (-workers 1). Imported 2026-11-02. ROR smoke (10-min cap hit, partial 150/215): 215 sites, 31 killed, 61 survived, 58 error, 0 timeout."
+      "notes": "Kafka KRaft pull-based Raft (Vanlightly). Mods: removed liveness defs and TestInv; added constant MaxMessages + StateConstraint (Cardinality(DOMAIN messages) <= MaxMessages); Value {v1}->{v1,v2}; VIEW dropped (identical state count), SYMMETRY kept. Bound sweep: K=12 21,743 / K=13 49,535 / K=14 103,185 / K=15 205,915 distinct states; K=13 is the smallest bound reaching a Diverging FetchResponse (truncation path). 49,535 distinct states, depth 22; baseline 7 s (-workers 1). Imported 2026-11-02. ROR smoke (10-min cap hit, partial 150/215): 215 sites, 31 killed, 61 survived, 58 error, 0 timeout.",
+      "witnesses": {
+        "SomeValueAcked": "\\E v \\in Value : acked[v] = TRUE",
+        "FollowerHighWatermark": "\\E i \\in Server : state[i] = Follower /\\ highWatermark[i] > 0"
+      },
+      "cfg_large": "input/external/KRaft/KRaft_large.cfg"
     },
     {
       "name": "FPaxos",
@@ -351,7 +443,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/fpaxos/fpaxos-tlaplus/blob/ca5e524b7942c8d5db2cb713e8c9b68ddd049e47/FPaxos.tla (+ MCFPaxos.cfg, MCFPaxosFourAcc.tla) @ ca5e524b7942c8d5db2cb713e8c9b68ddd049e47; MIT (c) 2016 Heidi Howard / TLA+ project; no vendored modules",
-      "notes": "Single-decree Flexible Paxos (phase-1 and phase-2 quorums only need to intersect each other). Root .tla identical to upstream except Decided(v) corrected from \\A b to \\E b (2026-11-02: upstream definition makes Safety nearly vacuous; never reported upstream; kept as seeded oracle fault FPaxos_seeded.tla); MC wrapper constants inlined into the cfg as explicit sets (model-value acceptors); Ballot reduced 0..2 -> {0,1} and Value 0..2 -> {0,1} because three ballots with four acceptors ran >3 min; added Safety invariant and CHECK_DEADLOCK FALSE. 39,937 distinct states; baseline ~3 s (-workers 1). Imported 2026-11-02. ROR smoke: 44 sites, 18 killed, 10 survived, 15 error, 1 timeout."
+      "notes": "Single-decree Flexible Paxos (phase-1 and phase-2 quorums only need to intersect each other). Root .tla identical to upstream except Decided(v) corrected from \\A b to \\E b (2026-11-02: upstream definition makes Safety nearly vacuous; never reported upstream; kept as seeded oracle fault FPaxos_seeded.tla); MC wrapper constants inlined into the cfg as explicit sets (model-value acceptors); Ballot reduced 0..2 -> {0,1} and Value 0..2 -> {0,1} because three ballots with four acceptors ran >3 min; added Safety invariant and CHECK_DEADLOCK FALSE. 39,937 distinct states; baseline ~3 s (-workers 1). Imported 2026-11-02. ROR smoke: 44 sites, 18 killed, 10 survived, 15 error, 1 timeout.",
+      "witnesses": {
+        "SomeValueDecided": "\\E v \\in Value : Decided(v)"
+      },
+      "cfg_large": "input/external/FPaxos/FPaxos_large.cfg"
     },
     {
       "name": "Paxos",
@@ -382,7 +478,11 @@
       "specification": "FastSpec",
       "timeout_seconds": 60,
       "source": "https://github.com/tlaplus/Examples/tree/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/SimplifiedFastPaxos (FastPaxos.tla, FastPaxos.cfg) @ 0e32a039a4286cc3e1b0f70c00eaff3178d49f85; MIT; vendored Paxos.tla (unmodified upstream, not mutated)",
-      "notes": "Simplified Fast Paxos with a unique coordinator: fast rounds, collision recovery in classic rounds. Only the FastPaxos root is mutated. Added FastDecidable(v) + FastConsistencyInv (state-predicate form of PaxosConsistency, covering both FastDecide and ClassicDecide) and replaced the PROPERTY with that INVARIANT; Ballots 0..4 -> {0,1,2,3}; CHECK_DEADLOCK FALSE. 1,597 distinct states; baseline ~3 s (-workers 1). Imported 2026-11-02. ROR smoke: 58 sites, 29 killed, 22 survived, 7 error, 0 timeout."
+      "notes": "Simplified Fast Paxos with a unique coordinator: fast rounds, collision recovery in classic rounds. Only the FastPaxos root is mutated. Added FastDecidable(v) + FastConsistencyInv (state-predicate form of PaxosConsistency, covering both FastDecide and ClassicDecide) and replaced the PROPERTY with that INVARIANT; Ballots 0..4 -> {0,1,2,3}; CHECK_DEADLOCK FALSE. 1,597 distinct states; baseline ~3 s (-workers 1). Imported 2026-11-02. ROR smoke: 58 sites, 29 killed, 22 survived, 7 error, 0 timeout.",
+      "witnesses": {
+        "SomeValueDecided": "decision # none"
+      },
+      "cfg_large": "input/external/FastPaxos/FastPaxos_large.cfg"
     },
     {
       "name": "MultiPaxos",
@@ -396,7 +496,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/tlaplus/Examples/tree/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/MultiPaxos-SMR (MultiPaxos.tla, MultiPaxos_MC.tla, MultiPaxos_MC_small.cfg) @ 0e32a039a4286cc3e1b0f70c00eaff3178d49f85; MIT; no vendored modules",
-      "notes": "MultiPaxos log replication (PlusCal, translation not regenerated) with linearizability checked on the client-observed history. MC wrapper definitions (SymmetricPerms, TypeOK, Linearizability and helpers) moved verbatim into the root after END TRANSLATION; ConstMaxBallot dropped (MaxBallot=2 in cfg); CHECK_DEADLOCK FALSE. Upstream small model (3 replicas) = 343,796 states, ~1-2 min, so tightened to 2 replicas (majority = both), 2 writes, 1 read. 6,332 distinct states; baseline ~2 s (-workers 1). Imported 2026-11-02. ROR smoke: 119 sites, 35 killed, 45 survived, 38 error, 1 timeout."
+      "notes": "MultiPaxos log replication (PlusCal, translation not regenerated) with linearizability checked on the client-observed history. MC wrapper definitions (SymmetricPerms, TypeOK, Linearizability and helpers) moved verbatim into the root after END TRANSLATION; ConstMaxBallot dropped (MaxBallot=2 in cfg); CHECK_DEADLOCK FALSE. Upstream small model (3 replicas) = 343,796 states, ~1-2 min, so tightened to 2 replicas (majority = both), 2 writes, 1 read. 6,332 distinct states; baseline ~2 s (-workers 1). Imported 2026-11-02. ROR smoke: 119 sites, 35 killed, 45 survived, 38 error, 1 timeout.",
+      "witnesses": {
+        "SomeCommandAcked": "acksRecv # {}",
+        "AllCommandsAcked": "terminated"
+      },
+      "cfg_large": "input/external/MultiPaxos/MultiPaxos_large.cfg"
     },
     {
       "name": "Percolator",
@@ -410,7 +515,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/pingcap/tla-plus/blob/8ae629ddf9f5ad8efc763bff93e3e43ce0a3585d/Percolator/Percolator.tla (+ Test1.tla/Test1.cfg) @ 8ae629ddf9f5ad8efc763bff93e3e43ce0a3585d; Apache-2.0; no vendored modules",
-      "notes": "TiKV/TiDB Percolator transaction protocol: 2PC with primary/secondary locks over multi-version KV, snapshot-isolation check. Mods: function-valued CLIENT_PRIMARY_KEY replaced by constant PRIMARY_KEY + definition; Symmetry from Test1 moved into root; PercolatorSpec renamed to Spec; TLAPS THEOREM removed; Test1 wrapper dropped; KEY reduced 3->2; CHECK_DEADLOCK FALSE. 60,818 distinct states; baseline ~2.5-3.3 s (-workers 1). Imported 2026-11-02. ROR smoke: 89 sites, 40 killed, 15 survived, 34 error, 0 timeout."
+      "notes": "TiKV/TiDB Percolator transaction protocol: 2PC with primary/secondary locks over multi-version KV, snapshot-isolation check. Mods: function-valued CLIENT_PRIMARY_KEY replaced by constant PRIMARY_KEY + definition; Symmetry from Test1 moved into root; PercolatorSpec renamed to Spec; TLAPS THEOREM removed; Test1 wrapper dropped; KEY reduced 3->2; CHECK_DEADLOCK FALSE. 60,818 distinct states; baseline ~2.5-3.3 s (-workers 1). Imported 2026-11-02. ROR smoke: 89 sites, 40 killed, 15 survived, 34 error, 0 timeout.",
+      "witnesses": {
+        "SomeTxnCommitted": "\\E c \\in CLIENT : client_state[c] = \"committed\"",
+        "SecondaryKeyCommitted": "\\E k \\in KEY \\ {PRIMARY_KEY} : Len(key_write[k]) > 0"
+      },
+      "cfg_large": "input/external/Percolator/Percolator_large.cfg"
     },
     {
       "name": "KVsnap",
@@ -424,7 +534,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/tlaplus/Examples/blob/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/KeyValueStore/KVsnap.tla (+ MCKVsnap.tla/.cfg) @ 0e32a039a4286cc3e1b0f70c00eaff3178d49f85; MIT; vendored Util.tla, ClientCentric.tla (tlaplus/Examples) and Functions.tla, Folds.tla (CommunityModules @ 1805e9d5, MIT), all unmodified",
-      "notes": "PlusCal snapshot-isolation KV store; SI checked via ClientCentric isolation model. Mods: removed unused Termination and Serialization definitions; MCKVsnap wrapper dropped; TxId 3->2 (symmetry not needed); CHECK_DEADLOCK FALSE. 2,098 distinct states; baseline ~1.0 s (-workers 1); the 3-txn upstream model took 12-19 s and killed the same ROR mutants. Imported 2026-11-02. ROR smoke: 34 sites, 7 killed, 4 survived, 22 error, 1 timeout."
+      "notes": "PlusCal snapshot-isolation KV store; SI checked via ClientCentric isolation model. Mods: removed unused Termination and Serialization definitions; MCKVsnap wrapper dropped; TxId 3->2 (symmetry not needed); CHECK_DEADLOCK FALSE. 2,098 distinct states; baseline ~1.0 s (-workers 1); the 3-txn upstream model took 12-19 s and killed the same ROR mutants. Imported 2026-11-02. ROR smoke: 34 sites, 7 killed, 4 survived, 22 error, 1 timeout.",
+      "witnesses": {
+        "SomeTxnCommitted": "\\E txn \\in TxId : pc[txn] = \"Done\" /\\ txn \\notin tx",
+        "SomeTxnAbortedOnConflict": "\\E txn \\in TxId : pc[txn] = \"Done\" /\\ txn \\in tx"
+      },
+      "cfg_large": "input/external/KVsnap/KVsnap_large.cfg"
     },
     {
       "name": "CrdbStoreLiveness",
@@ -438,7 +553,12 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/cockroachdb/cockroach/blob/d30c905fff79ef825adc96bcc647f1872a90f2ff/docs/tla-plus/StoreLiveness/StoreLiveness.tla (+ StoreLiveness.cfg) @ d30c905fff79ef825adc96bcc647f1872a90f2ff; CockroachDB Software License (research use); no vendored modules",
-      "notes": "PlusCal model of CockroachDB Store Liveness (heartbeat-based support epochs underlying Raft leader leases); PlusCal asserts (support disjointness) still active. No type invariant in spec. Mods: .tla byte-identical to upstream; cfg MaxClock 3->2 and HeartbeatIntervals {1,2}->{1} (upstream >5.8M states, unfinished after 10 min); chosen bounds killed a superset of the ROR mutants killed by larger alternatives. 11,134 distinct states; baseline ~1.0-1.3 s (-workers 1). Imported 2026-11-02. ROR smoke: 106 sites, 25 killed, 32 survived, 44 error, 5 timeout."
+      "notes": "PlusCal model of CockroachDB Store Liveness (heartbeat-based support epochs underlying Raft leader leases); PlusCal asserts (support disjointness) still active. No type invariant in spec. Mods: .tla byte-identical to upstream; cfg MaxClock 3->2 and HeartbeatIntervals {1,2}->{1} (upstream >5.8M states, unfinished after 10 min); chosen bounds killed a superset of the ROR mutants killed by larger alternatives. 11,134 distinct states; baseline ~1.0-1.3 s (-workers 1). Imported 2026-11-02. ROR smoke: 106 sites, 25 killed, 32 survived, 44 error, 5 timeout.",
+      "witnesses": {
+        "SupportEstablished": "\\E i \\in Nodes : \\E j \\in Nodes \\ {i} : SupportFromEpochValid(i, j)",
+        "SupportWithdrawn": "\\E i \\in Nodes : max_withdrawn[i] > 0"
+      },
+      "cfg_large": "input/external/CrdbStoreLiveness/StoreLiveness_large.cfg"
     },
     {
       "name": "CrdbParallelCommits",
@@ -452,7 +572,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/cockroachdb/cockroach/blob/d30c905fff79ef825adc96bcc647f1872a90f2ff/docs/tla-plus/ParallelCommits/ParallelCommits.tla (+ ParallelCommits.cfg) @ d30c905fff79ef825adc96bcc647f1872a90f2ff; CockroachDB Software License (research use); no vendored modules",
-      "notes": "PlusCal model of CockroachDB parallel commits: committer staging writes and txn record vs concurrent recovery (preventer) processes; PlusCal asserts still active (36 of 53 ROR kills are exit 2132, likely assertion failures). Mods: removed unused temporal/action property definitions and Termination; added PreventerSymmetry; MAX_ATTEMPTS 3->2; CHECK_DEADLOCK FALSE. Smaller alternatives each lost ROR kills. 645,391 distinct states; baseline ~8.7-9.2 s (-workers 1). Imported 2026-11-02. ROR smoke: 175 sites, 53 killed, 30 survived, 92 error, 0 timeout."
+      "notes": "PlusCal model of CockroachDB parallel commits: committer staging writes and txn record vs concurrent recovery (preventer) processes; PlusCal asserts still active (36 of 53 ROR kills are exit 2132, likely assertion failures). Mods: removed unused temporal/action property definitions and Termination; added PreventerSymmetry; MAX_ATTEMPTS 3->2; CHECK_DEADLOCK FALSE. Smaller alternatives each lost ROR kills. 645,391 distinct states; baseline ~8.7-9.2 s (-workers 1). Imported 2026-11-02. ROR smoke: 175 sites, 53 killed, 30 survived, 92 error, 0 timeout.",
+      "witnesses": {
+        "ClientAcked": "commit_ack",
+        "TxnAborted": "RecordAborted"
+      }
     },
     {
       "name": "ZenWithTerms",
@@ -466,7 +590,11 @@
       "specification": "Init/Next",
       "timeout_seconds": 60,
       "source": "https://github.com/elastic/elasticsearch-formal-models/blob/ca30663506a7e18de9d23fabbc70a369903d7c98/ZenWithTerms/tla/ZenWithTerms.tla (+ ZenWithTerms.toolbox model launch file) @ ca30663506a7e18de9d23fabbc70a369903d7c98; Apache-2.0; no vendored modules",
-      "notes": "Elasticsearch Zen2 cluster coordination (terms, joins, publish/commit, reconfiguration). Mods: protocol actions and invariants unchanged; cfg written from the Toolbox model; appended MCTerms/MCVersions/MCInitialVersions (substituted for Nat-valued definitions) and Symmetry; StateConstraint message bound 15 -> 8; Nodes 3 -> 2 (3 nodes far beyond budget even with tight bounds); model still reaches commits incl. reconfiguration commits and the P2b scenario. 128,831 distinct states; baseline ~25 s (-workers 1, loaded machine). Imported 2026-11-02. ROR smoke (complete): 149 sites, 50 killed, 35 survived, 64 error, 0 timeout."
+      "notes": "Elasticsearch Zen2 cluster coordination (terms, joins, publish/commit, reconfiguration). Mods: protocol actions and invariants unchanged; cfg written from the Toolbox model; appended MCTerms/MCVersions/MCInitialVersions (substituted for Nat-valued definitions) and Symmetry; StateConstraint message bound 15 -> 8; Nodes 3 -> 2 (3 nodes far beyond budget even with tight bounds); model still reaches commits incl. reconfiguration commits and the P2b scenario. 128,831 distinct states; baseline ~25 s (-workers 1, loaded machine). Imported 2026-11-02. ROR smoke (complete): 149 sites, 50 killed, 35 survived, 64 error, 0 timeout.",
+      "witnesses": {
+        "ValueCommitted": "\\E m \\in messages : CommittedPublishRequest(m)",
+        "ReconfigCommitted": "\\E n \\in Nodes : lastCommittedConfiguration[n] # {} /\\ lastCommittedConfiguration[n] # initialConfiguration"
+      }
     },
     {
       "name": "SwarmKit",
@@ -480,7 +608,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/moby/swarmkit/tree/074508be6b394a83397ac7896054a481c5b663ba/design/tla (SwarmKit.tla, Types.tla, Tasks.tla, EventCounter.tla, WorkerSpec.tla, models/SwarmKit.cfg) @ 074508be6b394a83397ac7896054a481c5b663ba; Apache-2.0; vendored Types, Tasks, EventCounter, WorkerSpec (unmodified)",
-      "notes": "Docker SwarmKit task orchestration (user, orchestrator, allocator, scheduler, reaper as inner modules of the root). Mods: no .tla changes; root checked directly (in-repo MC.tla wrapper EXTENDS missing stats module, not used); cfg = upstream models/SwarmKit.cfg minus PROPERTY TransitionsOK (action property) and EventuallyAsDesired (liveness). 5,190 distinct states; baseline ~2 s (-workers 1). Imported 2026-11-02. ROR smoke (complete): 56 sites, 13 killed, 29 survived, 12 error, 2 timeout."
+      "notes": "Docker SwarmKit task orchestration (user, orchestrator, allocator, scheduler, reaper as inner modules of the root). Mods: no .tla changes; root checked directly (in-repo MC.tla wrapper EXTENDS missing stats module, not used); cfg = upstream models/SwarmKit.cfg minus PROPERTY TransitionsOK (action property) and EventuallyAsDesired (liveness). 5,190 distinct states; baseline ~2 s (-workers 1). Imported 2026-11-02. ROR smoke (complete): 56 sites, 13 killed, 29 survived, 12 error, 2 timeout.",
+      "witnesses": {
+        "SomeTaskRunning": "\\E t \\in tasks : State(t) = running"
+      },
+      "cfg_large": "input/external/SwarmKit/SwarmKit_large.cfg"
     },
     {
       "name": "VSR",
@@ -494,7 +626,11 @@
       "specification": "Init/Next",
       "timeout_seconds": 60,
       "source": "https://github.com/Vanlightly/vsr-tlaplus/blob/7566e8af7bb4f5e323bb5601340c7d8192a1fab8/vsr-revisited/paper/VSR.tla (+ VSR.cfg) @ 7566e8af7bb4f5e323bb5601340c7d8192a1fab8; MIT; no vendored modules",
-      "notes": "Viewstamped Replication Revisited (normal operation, view change; recovery marked first-draft upstream and disabled via RestartEmptyLimit = 0 as upstream). Mods: FiniteSetsExt/SequencesExt removed from EXTENDS and Quantify inlined; added StateConstraint (Cardinality(DOMAIN messages) <= 15); StartViewOnTimerLimit 2 -> 1; VIEW dropped (no effect), SYMMETRY kept. Upstream-commented invariants not enabled: AcknowledgedWritesExistOnMajority is violated on the baseline, NoLogDivergence is vacuous as written. 79,879 distinct states; baseline ~17 s (-workers 1, loaded machine). Imported 2026-11-02. ROR smoke (partial 122/198, stopped): 5 killed, 37 survived, 80 error, 0 timeout -- single-invariant oracle is weak."
+      "notes": "Viewstamped Replication Revisited (normal operation, view change; recovery marked first-draft upstream and disabled via RestartEmptyLimit = 0 as upstream). Mods: FiniteSetsExt/SequencesExt removed from EXTENDS and Quantify inlined; added StateConstraint (Cardinality(DOMAIN messages) <= 15); StartViewOnTimerLimit 2 -> 1; VIEW dropped (no effect), SYMMETRY kept. Upstream-commented invariants not enabled: AcknowledgedWritesExistOnMajority is violated on the baseline, NoLogDivergence is vacuous as written. 79,879 distinct states; baseline ~17 s (-workers 1, loaded machine). Imported 2026-11-02. ROR smoke (partial 122/198, stopped): 5 killed, 37 survived, 80 error, 0 timeout -- single-invariant oracle is weak.",
+      "witnesses": {
+        "WriteAcknowledged": "\\E v \\in DOMAIN aux_client_acked : aux_client_acked[v] = TRUE",
+        "ViewChangeCompleted": "\\E r \\in replicas : rep_view_number[r] > 1 /\\ rep_status[r] = Normal"
+      }
     },
     {
       "name": "KafkaReplication",
@@ -508,7 +644,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/hachikuji/kafka-specification Kip320.tla (+ Kip279.tla, KafkaReplication.tla, Util.tla inlined) @ d68782b5772f93e2ef01f8a9ff68bbd9370f6b7f; Apache-2.0 (file headers); vendored unchanged: FiniteReplicatedLog.tla, IdSequence.tla",
-      "notes": "Kafka single-partition replication (controller, LeaderAndIsr, ISR, high watermark) with KIP-320 epoch fencing. EXTENDS chain flattened into the root; unused base definitions not copied; added ReplicaSymmetry (EXTENDS Integers, TLC); THEOREMs dropped; actions/Next/Spec unchanged. Own cfg (upstream has none). TypeOk is not TLC-evaluable (record vs Nil=-1 comparison); LeaderInIsr is false at Init; both omitted. 123,311 distinct states, depth 26; baseline 12.5 s standalone (-workers 1), up to ~37 s under host load (without symmetry: 737,794 states / ~114 s). Imported 2026-11-02. ROR smoke (complete): 49 sites, 11 killed, 23 survived, 15 error, 0 timeout (32.4%). Seeded variants in the dir: Kip320_seeded (first try), _truncatehw, _kip101, _kip279."
+      "notes": "Kafka single-partition replication (controller, LeaderAndIsr, ISR, high watermark) with KIP-320 epoch fencing. EXTENDS chain flattened into the root; unused base definitions not copied; added ReplicaSymmetry (EXTENDS Integers, TLC); THEOREMs dropped; actions/Next/Spec unchanged. Own cfg (upstream has none). TypeOk is not TLC-evaluable (record vs Nil=-1 comparison); LeaderInIsr is false at Init; both omitted. 123,311 distinct states, depth 26; baseline 12.5 s standalone (-workers 1), up to ~37 s under host load (without symmetry: 737,794 states / ~114 s). Imported 2026-11-02. ROR smoke (complete): 49 sites, 11 killed, 23 survived, 15 error, 0 timeout (32.4%). Seeded variants in the dir: Kip320_seeded (first try), _truncatehw, _kip101, _kip279.",
+      "witnesses": {
+        "HighWatermarkAdvanced": "\\E r \\in Replicas : replicaState[r].hw > ReplicaLog!StartOffset"
+      },
+      "cfg_large": "input/external/KafkaReplication/Kip320_large.cfg"
     },
     {
       "name": "RaftMongo",
@@ -522,7 +662,11 @@
       "specification": "Spec",
       "timeout_seconds": 60,
       "source": "https://github.com/visualzhou/mongo-repl-tla/blob/f40449bb2838c989e5836c45b2b7db95bf4d9599/RaftMongo.tla @ f40449bb2838c989e5836c45b2b7db95bf4d9599; no LICENSE file (research use, attributed); no vendored modules",
-      "notes": "MongoDB replication Raft (Siyuan Zhou) at the SERVER-39367 fix: pull-based oplog sync, rollback, commit-point learning with term check. Newer, richer version of the spec our simplified 'Raft' entry derives from (that one has no commit points). Mods: only an appended StateConstraint (globalCurrentTerm <= 3, Len(log[i]) <= 3). 38,107 distinct states; baseline ~5 s (-workers 1). Imported 2026-11-02 as the fixed base of the seeded fault RaftMongo-39367 (configs/seeded_faults.json)."
+      "notes": "MongoDB replication Raft (Siyuan Zhou) at the SERVER-39367 fix: pull-based oplog sync, rollback, commit-point learning with term check. Newer, richer version of the spec our simplified 'Raft' entry derives from (that one has no commit points). Mods: only an appended StateConstraint (globalCurrentTerm <= 3, Len(log[i]) <= 3). 38,107 distinct states; baseline ~5 s (-workers 1). Imported 2026-11-02 as the fixed base of the seeded fault RaftMongo-39367 (configs/seeded_faults.json).",
+      "witnesses": {
+        "CommitPointAdvanced": "\\E i \\in Server : commitPoint[i].index > 0",
+        "CommitPointLearned": "\\E i \\in Server : state[i] # Leader /\\ commitPoint[i].index > 0"
+      }
     }
   ]
 }

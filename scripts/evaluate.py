@@ -204,12 +204,12 @@ def _run_engine_isolated(spec, cfg, out_csv, select, extra, timeout, workdir, lo
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def run_tlc(spec, cfg, timeout=600, workdir=None):
+def run_tlc(spec, cfg, timeout=600, workdir=None, extra=()):
     """Plain TLC run; returns a verdict dict parsed from TLC's output."""
     spec_arg = spec[:-4] if spec.endswith(".tla") else spec
     md = tempfile.mkdtemp(prefix="mt-meta-", dir=workdir)
     cmd = [java(), *JAVA_OPTS, "-cp", CLASSPATH, "tlc2.TLC", "-workers", "1", "-noTE", "-metadir", md,
-           "-config", cfg, spec_arg]
+           *extra, "-config", cfg, spec_arg]
     try:
         p = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=timeout)
         out = p.stdout + p.stderr
@@ -223,7 +223,8 @@ def run_tlc(spec, cfg, timeout=600, workdir=None):
 
 
 def parse_tlc_output(out, timed_out=False):
-    v = {"verdict": "error", "violated": "", "distinct_states": None, "trace_length": None}
+    v = {"verdict": "error", "violated": "", "distinct_states": None, "trace_length": None,
+         "violated_all": sorted(set(x.rstrip(".:") for x in re.findall(r"Error: Invariant (\S+) is violated", out)))}
     m = re.findall(r"([\d,.]+) distinct states? found", out)
     if m:
         v["distinct_states"] = int(re.sub(r"[,.]", "", m[-1]))
@@ -385,15 +386,39 @@ def cmd_survivors(a):
                 try:
                     defs = {f"MTWitness_{w}": f"~({e})" for w, e in spec["witnesses"].items()}
                     tla = spec_copy_with_defs(spec["tla"], defs, tmp)
-                    cfg = os.path.join(tmp, "witness.cfg")
-                    with open(cfg, "w") as f:
-                        f.write(cfg_with_invariants(os.path.join(REPO, spec["cfg"]), list(defs)))
-                    run_engine(tla, cfg, out, select=sel, timeout=timeout, workdir=d,
-                               extra=["--allow-failing-baseline"], log=os.path.join(d, "witness.log"))
-                    meta = json.load(open(out + ".meta.json")) if os.path.exists(out + ".meta.json") else {}
-                    if (meta.get("baseline") or {}).get("outcome") != "KILLED":
-                        print(f"[{name}] WARNING: a witness goal is not reachable in the unmutated spec "
-                              f"(baseline {meta.get('baseline')}); witness results are not meaningful")
+                    # One run per goal: TLC stops at the first violation, so a combined
+                    # run would let an easy goal mask a harder one. A goal is reached
+                    # iff its witness invariant ~goal is violated.
+                    reach, merged = [], {}
+                    for g, inv in zip(spec["witnesses"], defs):
+                        cfg = os.path.join(tmp, f"witness_{g}.cfg")
+                        with open(cfg, "w") as f:
+                            f.write(cfg_with_invariants(os.path.join(REPO, spec["cfg"]), [inv]))
+                        base = run_tlc(tla, cfg, max(timeout, 300), tmp)
+                        if base["verdict"] == "invariant" and base["violated"] == inv:
+                            reach.append(g)
+                        else:
+                            print(f"[{name}] WARNING: witness goal {g} not reachable in the unmutated spec "
+                                  f"({base['verdict']}); skipped")
+                            continue
+                        part = os.path.join(d, f"witness_{g}.csv")
+                        for r in run_engine(tla, cfg, part, select=sel, timeout=timeout, workdir=d,
+                                            extra=["--no-baseline"], log=os.path.join(d, "witness.log")):
+                            m = merged.setdefault(key(r), dict(r, violated_all="", outcome="SURVIVED", timeouts="0"))
+                            if r["outcome"] == "KILLED" and r.get("violated") == inv:
+                                m["violated_all"] = ";".join(x for x in (m["violated_all"], inv) if x)
+                                m["outcome"] = "KILLED"
+                            elif r["outcome"] == "TIMEOUT":
+                                m["timeouts"] = str(int(m["timeouts"]) + 1)
+                    with open(os.path.join(d, "witness.baseline.json"), "w") as f:
+                        json.dump({"witnesses": spec["witnesses"], "reachable_in_baseline": reach}, f, indent=1)
+                    rows_out = []
+                    for m in merged.values():
+                        if m["timeouts"] != "0" and m["outcome"] == "SURVIVED":
+                            m["outcome"] = "TIMEOUT"  # an unreached goal may just be slow
+                        rows_out.append(m)
+                    if rows_out:
+                        write_csv(out, rows_out)
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -549,6 +574,21 @@ def ladder_from(c):
     ]))
 
 
+def lost_goals(spec_dir, witness_rows, k):
+    """Witness goals reachable in the baseline but not in mutant k (None if unknown)."""
+    if witness_rows is None or k not in witness_rows:
+        return None
+    bp = os.path.join(spec_dir, "witness.baseline.json")
+    if not os.path.exists(bp):
+        return None
+    base = set(json.load(open(bp))["reachable_in_baseline"])
+    r = witness_rows[k]
+    if r["outcome"] == "TIMEOUT":
+        return None
+    got = {x[len("MTWitness_"):] for x in (r.get("violated_all") or "").split(";") if x.startswith("MTWitness_")}
+    return sorted(base - got)
+
+
 def pct(n, d):
     return 100.0 * n / d if d else float("nan")
 
@@ -572,13 +612,19 @@ def analyse_spec(name, d):
     covered = lambda r: (r.get("region") or "behaviour") in ("behaviour", "oracle")  # noqa: E731
     behav = lambda r: (r.get("region") or "behaviour") == "behaviour"  # noqa: E731
     surv_cls = Counter()
-    progress_lost = 0
+    progress_lost = progress_lost_all = 0
+    lost_by_goal = Counter()
     for r in rows:
         if r["outcome"] != "SURVIVED":
             continue
         surv_cls[survivor_class(r, diff, witness, large)] += 1
-        if witness is not None and key(r) in witness and witness[key(r)]["outcome"] == "SURVIVED":
-            progress_lost += 1  # the witness invariant (= "goal never reached") held
+        lg = lost_goals(d, witness, key(r))
+        if lg:
+            progress_lost += 1
+            lost_by_goal.update(lg)
+            bp = json.load(open(os.path.join(d, "witness.baseline.json")))["reachable_in_baseline"]
+            if len(lg) == len(bp):
+                progress_lost_all += 1
     counts = Counter({
         "K": count(lambda r: kind_of(r) in KILL_KINDS),
         "S": count(lambda r: r["outcome"] == "SURVIVED"),
@@ -613,6 +659,7 @@ def analyse_spec(name, d):
         "symmetry": meta.get("symmetry"), "kinds": dict(kinds), "regions": dict(regions),
         "killed": K, "survived": S, "assumption_kills": A, "ladder": ladder, "counts": dict(counts),
         "survivor_classes": dict(surv_cls), "progress_lost": progress_lost if witness else None,
+        "progress_lost_all": progress_lost_all if witness else None, "lost_by_goal": dict(lost_by_goal),
         "followups": {"state_diff": diff is not None, "witness": witness is not None,
                       "large": large is not None, "killvec": matrix is not None},
         "subsumption": sub, "per_operator": {k: dict(v) for k, v in per_op.items()},
@@ -661,14 +708,18 @@ def cmd_report(a):
     L.append("## 3. Survivor taxonomy\n")
     classes = ["dead", "config", "oracle_slack", "state_equivalent", "restricting", "small_scope",
                "expanding", "unclassified"]
-    L.append("| spec | survived | " + " | ".join(classes) + " | progress lost (witness) |")
-    L.append("|---|---:|" + "---:|" * len(classes) + "---:|")
+    L.append("| spec | survived | " + " | ".join(classes) + " | lost ≥1 goal | lost all goals |")
+    L.append("|---|---:|" + "---:|" * len(classes) + "---:|---:|")
     totc = Counter()
     for s in specs:
         totc.update(s["survivor_classes"])
         L.append(f"| {s['spec']} | {s['survived']} | " + " | ".join(str(s['survivor_classes'].get(c, 0)) for c in classes)
-                 + f" | {fmt(s['progress_lost'])} |")
-    L.append(f"| **total** | {sum(s['survived'] for s in specs)} | " + " | ".join(str(totc.get(c, 0)) for c in classes) + " | |\n")
+                 + f" | {fmt(s['progress_lost'])} | {fmt(s['progress_lost_all'])} |")
+    L.append(f"| **total** | {sum(s['survived'] for s in specs)} | " + " | ".join(str(totc.get(c, 0)) for c in classes)
+             + f" | {sum(s['progress_lost'] or 0 for s in specs)} | {sum(s['progress_lost_all'] or 0 for s in specs)} |\n")
+    L.append("Progress witnesses (corpus `witnesses`) are goals reachable in the unmutated spec; "
+             "a survivor that can no longer reach one has lost protocol behaviour that no safety "
+             "invariant can observe.\n")
     L.append("`state_equivalent` and `restricting` survivors cannot be killed by any state invariant "
              "(their reachable states are a subset of the original's); `expanding` survivors reach new "
              "states without violating an invariant and are the candidates for manual equivalence "
@@ -964,6 +1015,56 @@ def cmd_faults(a):
 
 
 # ---------------------------------------------------------------------------
+# inspect: survivor listing for qualitative analysis
+# ---------------------------------------------------------------------------
+
+def cmd_inspect(a):
+    """Markdown listing of survivors of the requested classes with their source
+    lines, state-diff facts and witness / larger-bound verdicts."""
+    corpus = load_corpus(a.corpus)
+    L = [f"# Survivor inspection ({', '.join(a.classes)})\n", f"Run: `{a.run_dir}`\n"]
+    total = 0
+    for name, d in spec_dirs(a.run_dir, a.only):
+        rows = effective_rows(d)
+
+        def load_opt(fn):
+            p = os.path.join(d, fn)
+            return {key(r): r for r in read_csv(p)} if os.path.exists(p) else None
+
+        diff, wit, large = load_opt("survivors.csv"), load_opt("witness.csv"), load_opt("large.csv")
+        src = open(os.path.join(REPO, corpus[name]["tla"])).read().split("\n") if name in corpus else []
+        sel = []
+        for r in rows:
+            if r["outcome"] != "SURVIVED":
+                continue
+            c = survivor_class(r, diff, wit, large)
+            if c in a.classes:
+                sel.append((c, r))
+        if not sel:
+            continue
+        total += len(sel)
+        L.append(f"\n## {name} ({len(sel)})\n")
+        L.append("| class | operator | line | source | states new / missing | witness goals | larger bound |")
+        L.append("|---|---|---:|---|---|---|---|")
+        for c, r in sorted(sel, key=lambda x: (x[0], int_or(x[1]["line"]))):
+            k = key(r)
+            ln = int_or(r["line"])
+            text = src[ln - 1].strip().replace("|", "\\|") if 0 < ln <= len(src) else ""
+            dd = diff.get(k) if diff else None
+            nm = f"{dd['states_new']} / {dd['states_missing']}" if dd else "n/a"
+            lg = lost_goals(d, wit, k)
+            w = "n/a" if lg is None else ("all reached" if not lg else "lost: " + ", ".join(lg))
+            lb = "n/a" if not large or k not in large else large[k]["outcome"] + (
+                f" ({large[k].get('violated')})" if large[k].get("violated") else "")
+            L.append(f"| {c} | `{r['operator']}` | {ln} | `{text[:90]}` | {nm} | {w} | {lb} |")
+    L.insert(2, f"Total listed: {total}\n")
+    out = a.out or os.path.join(a.run_dir, "survivors_inspection.md")
+    with open(out, "w") as f:
+        f.write("\n".join(L) + "\n")
+    print(f"wrote {out} ({total} survivor(s))")
+
+
+# ---------------------------------------------------------------------------
 # stats
 # ---------------------------------------------------------------------------
 
@@ -1062,6 +1163,11 @@ def main():
     p.add_argument("--campaigns", action="store_true",
                    help="also run fixed-vs-seeded mutation campaigns for oracle faults")
     p.set_defaults(fn=cmd_faults)
+
+    p = sub.add_parser("inspect", help="markdown listing of survivors for qualitative analysis")
+    p.add_argument("run_dir"); p.add_argument("--only", nargs="*"); p.add_argument("--out")
+    p.add_argument("--classes", nargs="*", default=["expanding", "small_scope", "oracle_slack"])
+    p.set_defaults(fn=cmd_inspect)
 
     p = sub.add_parser("stats", help="statistical tests over a per-spec score table")
     p.add_argument("table")

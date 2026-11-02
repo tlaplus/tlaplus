@@ -110,9 +110,10 @@ the mutant) and `states_missing` (reachable only in the original).
 
 Corpus entries can declare **progress witnesses** (`"witnesses": {"Name":
 "<state predicate>"}`): goals the protocol must be able to reach (e.g. `decision #
-none`). The witness run checks `~goal` as an invariant on the survivors; the
-baseline must violate it (goal reachable). A survivor for which `~goal` holds has
-lost the ability to make progress — the reachability / non-vacuity witness of
+none`). Each goal is checked separately (TLC stops at the first violation, so a
+combined run would let an easy goal mask a harder one): `~goal` as an invariant
+on the survivors, after confirming the unmutated spec violates it (goal
+reachable). A survivor for which `~goal` holds has lost that progress — the reachability / non-vacuity witness of
 Beer et al. (1997) and Kupferman (2006). Witness definitions are appended to a
 temporary copy of the spec, so site keys and line numbers stay aligned.
 
