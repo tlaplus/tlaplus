@@ -1010,25 +1010,58 @@ def cmd_faults(a):
                 r["coupling_note"] = "no kill vectors for this spec in --run (run `evaluate.py killvec`)"
             else:
                 r["coupling_note"] = "fault not detected by the corpus oracle; coupling undefined"
-        # oracle faults: compare mutation scores of the fixed vs seeded oracle
+        # oracle faults: compare mutation scores of the fixed vs seeded oracle, under the
+        # corpus config and (if different) under the discovery config, which may check
+        # the property the fault lives in when the corpus config does not.
         if f["fault_class"] == "oracle" and a.campaigns:
-            for which, mod in (("fixed", fx["tla"]), ("seeded", sd["tla"])):
-                out = os.path.join(out_dir, f"{f['id']}.{which}.csv")
-                if not os.path.exists(out):
-                    run_engine(mod, fx["cfg"], out, workdir=out_dir,
-                               timeout=corpus.get(f["spec"], {}).get("timeout_seconds", 60),
-                               log=os.path.join(out_dir, f"{f['id']}.{which}.log"))
-                rows = read_csv(out) if os.path.exists(out) else []
-                K = sum(1 for x in rows if kind_of(x) in KILL_KINDS)
-                S = sum(1 for x in rows if x["outcome"] == "SURVIVED")
-                r[f"{which}_oracle_score"] = pct(K, K + S)
-            fa = {key(x): x for x in read_csv(os.path.join(out_dir, f"{f['id']}.fixed.csv"))}
-            sa = {key(x): x for x in read_csv(os.path.join(out_dir, f"{f['id']}.seeded.csv"))}
-            r["killed_only_by_fixed_oracle"] = sorted(
-                k for k in fa if k in sa and fa[k]["outcome"] == "KILLED" and sa[k]["outcome"] == "SURVIVED")
+            r["oracle_comparison"] = {}
+            for label, cfg in (("corpus_cfg", fx["cfg"]), ("discovery_cfg", sd["cfg"])):
+                if label == "discovery_cfg" and os.path.abspath(sd["cfg"]) == os.path.abspath(fx["cfg"]):
+                    continue
+                res = {}
+                for which, mod in (("fixed", fx["tla"]), ("seeded", sd["tla"])):
+                    out = os.path.join(out_dir, f"{f['id']}.{label}.{which}.csv")
+                    legacy = os.path.join(out_dir, f"{f['id']}.{which}.csv")
+                    if label == "corpus_cfg" and not os.path.exists(out) and os.path.exists(legacy):
+                        shutil.copy(legacy, out)
+                    if not os.path.exists(out):
+                        sel = None
+                        if cfg_has_properties(cfg):
+                            # one JVM per mutant: select every site of the spec's campaign
+                            src = os.path.join(a.run, f["spec"], "campaign.csv") if a.run else None
+                            if not src or not os.path.exists(src):
+                                res[which] = None
+                                continue
+                            sel = src
+                        run_engine(mod, cfg, out, select=sel, workdir=out_dir,
+                                   timeout=corpus.get(f["spec"], {}).get("timeout_seconds", 60),
+                                   log=os.path.join(out_dir, f"{f['id']}.{label}.{which}.log"))
+                    rows = read_csv(out) if os.path.exists(out) else []
+                    res[which] = {key(x): x for x in rows}
+                if not res.get("fixed") or not res.get("seeded"):
+                    continue
+                sc = {}
+                for which in ("fixed", "seeded"):
+                    rows = res[which].values()
+                    K = sum(1 for x in rows if kind_of(x) in KILL_KINDS)
+                    S = sum(1 for x in rows if x["outcome"] == "SURVIVED")
+                    sc[which] = pct(K, K + S)
+                fa, sa = res["fixed"], res["seeded"]
+                only = sorted(k for k in fa if k in sa and fa[k]["outcome"] == "KILLED"
+                              and kind_of(fa[k]) in KILL_KINDS and sa[k]["outcome"] == "SURVIVED")
+                r["oracle_comparison"][label] = {"fixed_score": sc["fixed"], "seeded_score": sc["seeded"],
+                                                 "killed_only_by_fixed_oracle": only}
         results.append(r)
 
-    with open(os.path.join(out_dir, "faults.json"), "w") as fh:
+    # merge with earlier results (by id) so a --only re-run keeps the other faults
+    fj = os.path.join(out_dir, "faults.json")
+    if a.only and os.path.exists(fj):
+        new = {r["id"]: r for r in results}
+        order = [f["id"] for f in faults]
+        old_res = {r["id"]: r for r in json.load(open(fj))}
+        old_res.update(new)
+        results = [old_res[i] for i in order if i in old_res]
+    with open(fj, "w") as fh:
         json.dump(results, fh, indent=1)
     L = ["# Real-fault (seeded) evaluation\n",
          "| fault | class | kind | ev. | fixed ok | corpus oracle detects | discovery cfg detects | detection vector | coupled mutants |",
@@ -1036,9 +1069,11 @@ def cmd_faults(a):
     for r in results:
         cm = (f"{r['coupled_mutants']}/{r['killable_mutants']}" if "coupled_mutants" in r
               else r.get("coupling_note", ""))
-        if r["fault_class"] == "oracle" and "fixed_oracle_score" in r:
-            cm = (f"score fixed {fmt(r['fixed_oracle_score'])}% vs seeded {fmt(r['seeded_oracle_score'])}%; "
-                  f"{len(r['killed_only_by_fixed_oracle'])} mutant(s) killed only by the fixed oracle")
+        if r["fault_class"] == "oracle" and r.get("oracle_comparison"):
+            cm = "; ".join(
+                f"{lbl}: score fixed {fmt(c['fixed_score'])}% vs seeded {fmt(c['seeded_score'])}%, "
+                f"{len(c['killed_only_by_fixed_oracle'])} mutant(s) killed only by the fixed oracle"
+                for lbl, c in r["oracle_comparison"].items())
         L.append(f"| {r['id']} | {r['fault_class']} | {r['property_kind']} | {r['evidence']} | {r['sanity_ok']} | "
                  f"{r['detected_by_corpus_oracle']} ({r['seeded_corpus_cfg']['verdict']}) | "
                  f"{r['detected_under_discovery_cfg']} ({r['seeded_seeded_cfg']['verdict']}) | "
