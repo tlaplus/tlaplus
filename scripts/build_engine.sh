@@ -27,10 +27,13 @@ ant -f customBuild.xml -Dclass.dir="$PRIVATE" -Dtest.class.dir=target/mt-test-cl
 [[ -f dist/tla2tools.jar ]] || { ant -f customBuild.xml compile && ant -f customBuild.xml dist; }
 
 JAR_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}jar"
-"$JAR_BIN" cf dist/mutation-tools.jar -C "$PRIVATE" .
+# Write to a temporary file and rename: JVMs that are still running keep reading
+# the old (unlinked) jar instead of a file rewritten under them.
+"$JAR_BIN" cf dist/mutation-tools.jar.tmp -C "$PRIVATE" .
 
 for c in tlc2/tool/MutationEngine.class tlc2/tool/TransformingTLC.class \
          tlc2/tool/impl/SiteRegions.class tlc2/tool/impl/StateFingerprintCollector.class; do
-  unzip -l dist/mutation-tools.jar "$c" >/dev/null || { echo "error: $c missing from snapshot" >&2; exit 1; }
+  unzip -l dist/mutation-tools.jar.tmp "$c" >/dev/null || { echo "error: $c missing from snapshot" >&2; exit 1; }
 done
+mv -f dist/mutation-tools.jar.tmp dist/mutation-tools.jar
 echo "Built $TOOLS/dist/mutation-tools.jar"

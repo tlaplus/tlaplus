@@ -144,7 +144,7 @@ def cfg_has_properties(cfg):
 
 
 def run_engine(spec, cfg, out_csv, select=None, extra=(), timeout=60, workdir=None, log=None,
-               operators=("--all-operators",)):
+               operators=("--all-operators",), java_props=()):
     """Run TransformingTLC on spec (path with or without .tla) and return the CSV rows.
 
     Configs with temporal PROPERTYs are run one mutant per JVM: TLC's liveness
@@ -154,13 +154,13 @@ def run_engine(spec, cfg, out_csv, select=None, extra=(), timeout=60, workdir=No
     _check_engine()
     if cfg_has_properties(cfg):
         return _run_engine_isolated(spec, cfg, out_csv, select, extra, timeout, workdir, log, operators)
-    return _run_engine_once(spec, cfg, out_csv, select, extra, timeout, workdir, log, operators)
+    return _run_engine_once(spec, cfg, out_csv, select, extra, timeout, workdir, log, operators, java_props)
 
 
-def _run_engine_once(spec, cfg, out_csv, select, extra, timeout, workdir, log, operators):
+def _run_engine_once(spec, cfg, out_csv, select, extra, timeout, workdir, log, operators, java_props=()):
     spec_arg = spec[:-4] if spec.endswith(".tla") else spec
     md = tempfile.mkdtemp(prefix="mt-meta-", dir=workdir)
-    cmd = [java(), *JAVA_OPTS, "-cp", CLASSPATH, "tlc2.tool.TransformingTLC", *operators, "--run-campaign",
+    cmd = [java(), *JAVA_OPTS, *java_props, "-cp", CLASSPATH, "tlc2.tool.TransformingTLC", *operators, "--run-campaign",
            "--timeout", str(timeout), "--csv-out", out_csv, *extra]
     if select:
         cmd += ["--select-sites", select]
@@ -202,6 +202,35 @@ def _run_engine_isolated(spec, cfg, out_csv, select, extra, timeout, workdir, lo
         return rows
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_engine_budgeted(spec, cfg, out_csv, rows, budget_s, batch=4, seed=20261102, **kw):
+    """Run the engine on `rows` (site rows) in seeded random order, in small batches,
+    until `budget_s` seconds are spent; returns the rows obtained. Sites not reached
+    within the budget are simply absent (callers keep their previous verdict)."""
+    import time
+    order = list(rows)
+    random.Random(seed).shuffle(order)
+    t0, got = time.time(), []
+    workdir = kw.get("workdir")
+    for i in range(0, len(order), batch):
+        if budget_s and time.time() - t0 > budget_s:
+            print(f"  budget of {budget_s // 60} min reached after {len(got)} of {len(order)} site(s)")
+            break
+        sel = out_csv + f".batch{i}.select.csv"
+        part = out_csv + f".batch{i}.csv"
+        write_csv(sel, order[i:i + batch])
+        got += run_engine(spec, cfg, part, select=sel, **kw)
+        for f in (sel, part, part + ".meta.json"):
+            if os.path.exists(f):
+                os.remove(f)
+        if got:
+            write_csv(out_csv, got)
+    meta = {"requested": len(order), "completed": len(got), "budget_seconds": budget_s,
+            "elapsed_seconds": round(time.time() - t0), "batch": batch, "seed": seed}
+    with open(out_csv + ".budget.json", "w") as f:
+        json.dump(meta, f, indent=1)
+    return got
 
 
 def run_tlc(spec, cfg, timeout=600, workdir=None, extra=()):
@@ -345,11 +374,10 @@ def cmd_timeouts(a):
         out = os.path.join(d, "timeouts.csv")
         if os.path.exists(out) and not a.force:
             continue
-        sel = os.path.join(d, "timeouts.select.csv")
-        write_csv(sel, to)
-        print(f"[{name}] re-running {len(to)} timeout(s) with {a.timeout}s")
-        run_engine(spec["tla"], spec["cfg"], out, select=sel, extra=["--no-baseline"],
-                   timeout=a.timeout, workdir=d, log=os.path.join(d, "timeouts.log"))
+        print(f"[{name}] re-running {len(to)} timeout(s) with {a.timeout}s (budget {a.budget_minutes} min)")
+        run_engine_budgeted(spec["tla"], spec["cfg"], out, to, a.budget_minutes * 60,
+                            extra=["--no-baseline"], timeout=a.timeout, workdir=d,
+                            log=os.path.join(d, "timeouts.log"))
 
 
 # ---------------------------------------------------------------------------
@@ -436,9 +464,9 @@ def cmd_survivors(a):
                 print(f"[{name}] larger bound {spec['cfg_large']} for {len(cand)} survivor(s)")
                 if not cand:
                     continue
-                run_engine(spec["tla"], spec["cfg_large"], out, select=lsel,
-                           timeout=a.large_timeout or max(timeout, 300), workdir=d,
-                           log=os.path.join(d, "large.log"))
+                run_engine_budgeted(spec["tla"], spec["cfg_large"], out, cand, a.large_budget_minutes * 60,
+                                    timeout=a.large_timeout or max(timeout, 300), workdir=d,
+                                    log=os.path.join(d, "large.log"))
 
 
 # ---------------------------------------------------------------------------
@@ -464,12 +492,14 @@ def cmd_killvec(a):
         out = os.path.join(kd, "continue.csv")
         if os.path.exists(out) and not a.force:
             continue
-        sel = os.path.join(kd, "killed.select.csv")
-        write_csv(sel, killed)
-        print(f"[{name}] kill vectors (-continue) for {len(killed)} killed mutant(s)")
-        run_engine(spec["tla"], spec["cfg"], out, select=sel, extra=["--no-baseline", "-continue"],
-                   timeout=a.timeout or spec.get("timeout_seconds", 60), workdir=kd,
-                   log=os.path.join(kd, "continue.log"))
+        write_csv(os.path.join(kd, "killed.select.csv"), killed)
+        print(f"[{name}] kill vectors (-continue) for {len(killed)} killed mutant(s), "
+              f"budget {a.budget_minutes} min (seeded random order)")
+        run_engine_budgeted(spec["tla"], spec["cfg"], out, killed, a.budget_minutes * 60, batch=8,
+                            extra=["--no-baseline", "-continue"],
+                            timeout=a.timeout or spec.get("timeout_seconds", 60), workdir=kd,
+                            log=os.path.join(kd, "continue.log"),
+                            java_props=["-Dtlc2.tool.Worker.continueWithoutTraces=true"])
 
 
 def kill_matrix(spec_dir):
@@ -512,7 +542,7 @@ def subsumption(matrix):
     for k, v in sorted(killable.items()):
         if v in minimal and v not in reps:
             reps[v] = k
-    return {"killable": len(killable), "distinct_vectors": len(distinct),
+    return {"sampled": len(matrix), "killable": len(killable), "distinct_vectors": len(distinct),
             "subsuming": len(minimal), "subsuming_sites": sorted(reps.values()),
             "per_invariant_subsuming_score": {
                 inv: sum(1 for v in minimal if inv in v) / len(minimal) if minimal else float("nan")
@@ -726,16 +756,20 @@ def cmd_report(a):
              "classification (`sample`). `unclassified` = follow-up pass not run or timed out.\n")
 
     L.append("## 4. Deduplication and subsumption (per-invariant kill vectors)\n")
-    L.append("| spec | killable | distinct kill vectors | subsuming | per-invariant subsuming score |")
-    L.append("|---|---:|---:|---:|---|")
+    L.append("| spec | killed | kill vectors computed | killable | distinct kill vectors | subsuming | per-invariant subsuming score |")
+    L.append("|---|---:|---:|---:|---:|---:|---|")
     for s in specs:
         sub = s["subsumption"]
         if not sub:
-            L.append(f"| {s['spec']} | n/a | n/a | n/a | run `evaluate.py killvec` |")
+            L.append(f"| {s['spec']} | {s['killed']} | n/a | n/a | n/a | n/a | run `evaluate.py killvec` |")
             continue
         per = ", ".join(f"{k} {100*v:.0f}%" for k, v in sub["per_invariant_subsuming_score"].items())
-        L.append(f"| {s['spec']} | {sub['killable']} | {sub['distinct_vectors']} | {sub['subsuming']} | {per} |")
-    L.append("")
+        L.append(f"| {s['spec']} | {s['killed']} | {sub['sampled']} | {sub['killable']} | {sub['distinct_vectors']} | "
+                 f"{sub['subsuming']} | {per} |")
+    L.append("\nKill vectors come from one TLC `-continue` run per killed mutant (every violated "
+             "invariant is recorded); under a per-spec budget they are computed for a seeded random "
+             "sample of the killed mutants (`kill vectors computed`). `killable` excludes vectors that "
+             "stayed empty (e.g. the -continue run timed out before a violation).\n")
 
     L.append("## 5. Per-operator (all specs)\n")
     ops = defaultdict(Counter)
@@ -1118,17 +1152,23 @@ def main():
     p = sub.add_parser("survivors", help="state diff / witness / larger-bound re-runs of survivors")
     p.add_argument("run_dir"); p.add_argument("--only", nargs="*")
     p.add_argument("--timeout", type=int); p.add_argument("--large-timeout", type=int)
+    p.add_argument("--large-budget-minutes", type=int, default=45,
+                   help="per-spec wall-clock budget for the larger-bound recheck")
     p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_survivors)
 
     p = sub.add_parser("timeouts", help="re-run TIMEOUT mutants with a larger budget")
     p.add_argument("run_dir"); p.add_argument("--only", nargs="*")
     p.add_argument("--timeout", type=int, default=300); p.add_argument("--force", action="store_true")
+    p.add_argument("--budget-minutes", type=int, default=30,
+                   help="per-spec wall-clock budget; remaining timeouts stay TIMEOUT")
     p.set_defaults(fn=cmd_timeouts)
 
     p = sub.add_parser("killvec", help="per-invariant kill vectors of killed mutants")
     p.add_argument("run_dir"); p.add_argument("--only", nargs="*")
     p.add_argument("--timeout", type=int); p.add_argument("--force", action="store_true")
+    p.add_argument("--budget-minutes", type=int, default=30,
+                   help="per-spec budget; kill vectors are computed for a seeded random sample")
     p.set_defaults(fn=cmd_killvec)
 
     p = sub.add_parser("report", help="score ladder, taxonomy, subsumption, per-operator")

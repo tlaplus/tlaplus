@@ -545,6 +545,14 @@ public final class Worker extends IdThread implements IWorker, INextStateFunctor
 		return seen;
 	}
 
+	/**
+	 * With -continue, skip reconstructing and printing an error trace for every
+	 * violating state (only the violated invariant names are needed, e.g. for
+	 * mutation kill vectors). Enabled with -Dtlc2.tool.Worker.continueWithoutTraces=true.
+	 */
+	private static final boolean CONTINUE_WITHOUT_TRACES =
+			Boolean.getBoolean("tlc2.tool.Worker.continueWithoutTraces");
+
 	private final boolean doNextCheckInvariants(final TLCState curState, final TLCState succState) throws IOException, WorkerException, Exception {
         int k = 0;
 		try
@@ -559,7 +567,9 @@ public final class Worker extends IdThread implements IWorker, INextStateFunctor
                         {
 							MP.printError(EC.TLC_INVARIANT_VIOLATED_BEHAVIOR,
 									this.tool.getInvNames()[k]);
-							this.tlc.trace.printTrace(curState, succState);
+							if (!CONTINUE_WITHOUT_TRACES) {
+								this.tlc.trace.printTrace(curState, succState);
+							}
 							// Keep checking the remaining invariants of this state so that
 							// -continue reports every violated invariant (mutation kill vectors).
 							continue;
