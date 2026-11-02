@@ -1,0 +1,7762 @@
+{
+ "specs": [
+  {
+   "spec": "AbaAsynByz",
+   "mutants": 613,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 13633,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 421,
+    "survived": 144,
+    "safety": 27,
+    "assumption": 15,
+    "config": 6
+   },
+   "regions": {
+    "behaviour": 143,
+    "dead": 421,
+    "config": 30,
+    "oracle": 19
+   },
+   "killed": 27,
+   "survived": 144,
+   "assumption_kills": 15,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 22.580645161290324,
+    "strict (violations only)": 15.789473684210526,
+    "covered (excl. dead + config regions)": 32.926829268292686,
+    "lenient covered (runtime errors as kills)": 64.74358974358974,
+    "timeout lower bound (covered)": 32.926829268292686,
+    "timeout upper bound (covered)": 32.926829268292686,
+    "behaviour region": 19.11764705882353,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 52.0
+   },
+   "counts": {
+    "K": 27,
+    "S": 144,
+    "A": 15,
+    "Kc": 27,
+    "Sc": 55,
+    "Tc": 0,
+    "Rc": 74,
+    "Kb": 13,
+    "Sb": 55,
+    "blind": 43,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 79,
+    "expanding": 12,
+    "state_equivalent": 35,
+    "config": 10,
+    "restricting": 8
+   },
+   "progress_lost": 4,
+   "progress_lost_all": 4,
+   "lost_by_goal": {
+    "EchoQuorumReceived": 4
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 27,
+    "killable": 27,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|143|11"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeOK": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 37,
+     "runtime": 11,
+     "survived": 25,
+     "dead_region": 17,
+     "safety": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 4,
+     "safety": 3,
+     "survived": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 7,
+     "survived": 6,
+     "assumption": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 4,
+     "survived": 4
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 12,
+     "runtime": 1,
+     "survived": 2,
+     "dead_region": 2,
+     "assumption": 3,
+     "safety": 6
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 5
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 3
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 5,
+     "survived": 4,
+     "dead_region": 4,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 5,
+     "survived": 4,
+     "dead_region": 4,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 9,
+     "survived": 7,
+     "dead_region": 2,
+     "config": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 13,
+     "survived": 7,
+     "safety": 6,
+     "subsuming": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 2,
+     "survived": 1,
+     "assumption": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 276,
+     "runtime": 276,
+     "dead_region": 250
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 105,
+     "runtime": 105,
+     "dead_region": 92
+    },
+    "COI(P\u2192~P)": {
+     "generated": 103,
+     "runtime": 28,
+     "survived": 52,
+     "dead_region": 28,
+     "safety": 11,
+     "assumption": 10,
+     "config": 2
+    }
+   }
+  },
+  {
+   "spec": "AcpSb",
+   "mutants": 308,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 54944,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 64,
+    "survived": 230,
+    "safety": 8,
+    "config": 6
+   },
+   "regions": {
+    "behaviour": 149,
+    "dead": 154,
+    "oracle": 5
+   },
+   "killed": 8,
+   "survived": 230,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 3.361344537815126,
+    "strict (violations only)": 3.361344537815126,
+    "covered (excl. dead + config regions)": 9.523809523809524,
+    "lenient covered (runtime errors as kills)": 48.648648648648646,
+    "timeout lower bound (covered)": 9.523809523809524,
+    "timeout upper bound (covered)": 9.523809523809524,
+    "behaviour region": 5.063291139240507,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 10.0
+   },
+   "counts": {
+    "K": 8,
+    "S": 230,
+    "A": 0,
+    "Kc": 8,
+    "Sc": 76,
+    "Tc": 0,
+    "Rc": 64,
+    "Kb": 4,
+    "Sb": 75,
+    "blind": 39,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 35,
+    "expanding": 36,
+    "dead": 154,
+    "state_equivalent": 4,
+    "oracle_slack": 1
+   },
+   "progress_lost": 17,
+   "progress_lost_all": 1,
+   "lost_by_goal": {
+    "SomeParticipantCommitted": 17,
+    "SomeParticipantAborted": 1
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 8,
+    "killable": 8,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|181|88"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeInv": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 43,
+     "runtime": 12,
+     "survived": 31,
+     "dead_region": 19
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 5,
+     "safety": 2,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 7,
+     "safety": 2,
+     "survived": 3,
+     "dead_region": 2,
+     "runtime": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 17,
+     "survived": 17,
+     "dead_region": 12
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 14,
+     "survived": 14,
+     "dead_region": 11
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 17,
+     "survived": 16,
+     "dead_region": 16,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 17,
+     "survived": 16,
+     "dead_region": 16,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 9,
+     "survived": 9,
+     "dead_region": 9
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 9,
+     "survived": 9,
+     "dead_region": 9
+    },
+    "COR(\\equiv\u2192=>)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 4,
+     "survived": 1,
+     "config": 2,
+     "runtime": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 7,
+     "survived": 7,
+     "dead_region": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 6,
+     "survived": 6
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 6,
+     "survived": 6
+    },
+    "COI(P\u2192~P)": {
+     "generated": 141,
+     "runtime": 49,
+     "survived": 86,
+     "safety": 4,
+     "dead_region": 49,
+     "config": 2,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "AsyncTerminationDetection",
+   "mutants": 300,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 4097,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "deadlock": 5,
+    "runtime": 188,
+    "survived": 83,
+    "safety": 17,
+    "assumption": 1,
+    "timeout": 1,
+    "config": 5
+   },
+   "regions": {
+    "behaviour": 65,
+    "dead": 218,
+    "config": 7,
+    "oracle": 10
+   },
+   "killed": 22,
+   "survived": 83,
+   "assumption_kills": 1,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 21.69811320754717,
+    "strict (violations only)": 20.952380952380953,
+    "covered (excl. dead + config regions)": 70.96774193548387,
+    "lenient covered (runtime errors as kills)": 87.14285714285714,
+    "timeout lower bound (covered)": 70.96774193548387,
+    "timeout upper bound (covered)": 70.96774193548387,
+    "behaviour region": 57.142857142857146,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 92.3076923076923
+   },
+   "counts": {
+    "K": 22,
+    "S": 83,
+    "A": 1,
+    "Kc": 22,
+    "Sc": 9,
+    "Tc": 0,
+    "Rc": 39,
+    "Kb": 12,
+    "Sb": 9,
+    "blind": 8,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 72,
+    "config": 2,
+    "restricting": 4,
+    "expanding": 1,
+    "state_equivalent": 4
+   },
+   "progress_lost": 1,
+   "progress_lost_all": 1,
+   "lost_by_goal": {
+    "SomeMessagePending": 1
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 22,
+    "killable": 22,
+    "distinct_vectors": 5,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|27|0",
+     "COI(P\u2192~P)|23|17",
+     "COI(P\u2192~P)|47|6"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.3333333333333333,
+     "Safe": 0.3333333333333333,
+     "TypeOK": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 10,
+     "deadlock": 1,
+     "runtime": 7,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 7,
+     "safety": 3,
+     "runtime": 3,
+     "assumption": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 5,
+     "safety": 1,
+     "timeout": 1,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 6,
+     "safety": 1,
+     "survived": 5,
+     "dead_region": 5
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 6,
+     "safety": 1,
+     "survived": 5,
+     "dead_region": 5
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "deadlock": 1,
+     "survived": 1,
+     "dead_region": 1,
+     "subsuming": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 8,
+     "survived": 8,
+     "dead_region": 6
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 26,
+     "safety": 1,
+     "survived": 25,
+     "dead_region": 24
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 99,
+     "runtime": 99,
+     "dead_region": 90
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 60,
+     "runtime": 60,
+     "dead_region": 56
+    },
+    "COI(P\u2192~P)": {
+     "generated": 49,
+     "deadlock": 3,
+     "safety": 7,
+     "survived": 18,
+     "dead_region": 16,
+     "runtime": 19,
+     "config": 2,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "BcastByz",
+   "mutants": 235,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 45,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "safety": 27,
+    "survived": 152,
+    "runtime": 35,
+    "timeout": 4,
+    "assumption": 13,
+    "config": 4
+   },
+   "regions": {
+    "oracle": 35,
+    "dead": 82,
+    "behaviour": 92,
+    "config": 26
+   },
+   "killed": 27,
+   "survived": 152,
+   "assumption_kills": 13,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 20.833333333333332,
+    "strict (violations only)": 15.083798882681565,
+    "covered (excl. dead + config regions)": 31.03448275862069,
+    "lenient covered (runtime errors as kills)": 49.57983193277311,
+    "timeout lower bound (covered)": 29.67032967032967,
+    "timeout upper bound (covered)": 34.065934065934066,
+    "behaviour region": 3.4482758620689653,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 100.0
+   },
+   "counts": {
+    "K": 27,
+    "S": 152,
+    "A": 13,
+    "Kc": 27,
+    "Sc": 60,
+    "Tc": 4,
+    "Rc": 32,
+    "Kb": 2,
+    "Sb": 56,
+    "blind": 56,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 82,
+    "state_equivalent": 53,
+    "oracle_slack": 4,
+    "config": 10,
+    "restricting": 3
+   },
+   "progress_lost": null,
+   "progress_lost_all": null,
+   "lost_by_goal": {},
+   "followups": {
+    "state_diff": true,
+    "witness": false,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 27,
+    "killable": 27,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "AOR(-\u2192+)|197|0",
+     "COI(P\u2192~P)|179|19"
+    ],
+    "per_invariant_subsuming_score": {
+     "FCConstraints": 0.5,
+     "TypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 30,
+     "safety": 4,
+     "survived": 21,
+     "dead_region": 12,
+     "runtime": 4,
+     "timeout": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 3
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 7,
+     "survived": 7,
+     "dead_region": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 13,
+     "safety": 2,
+     "survived": 6,
+     "assumption": 3,
+     "runtime": 2,
+     "dead_region": 3
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 6,
+     "runtime": 6
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 8,
+     "survived": 8,
+     "dead_region": 8
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 4
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 4
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 9,
+     "survived": 7,
+     "runtime": 1,
+     "dead_region": 2,
+     "config": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 7,
+     "safety": 1,
+     "survived": 6,
+     "dead_region": 1,
+     "subsuming": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 8,
+     "safety": 1,
+     "survived": 7,
+     "dead_region": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 8,
+     "safety": 1,
+     "survived": 7,
+     "dead_region": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 4,
+     "runtime": 4
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 3,
+     "runtime": 3
+    },
+    "COI(P\u2192~P)": {
+     "generated": 93,
+     "safety": 17,
+     "survived": 47,
+     "dead_region": 29,
+     "timeout": 3,
+     "runtime": 15,
+     "assumption": 10,
+     "config": 1,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "BcastFolklore",
+   "mutants": 215,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 2632,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 1,
+   "symmetry": false,
+   "kinds": {
+    "survived": 116,
+    "runtime": 64,
+    "deadlock": 6,
+    "assumption": 12,
+    "safety": 11,
+    "config": 6
+   },
+   "regions": {
+    "dead": 86,
+    "behaviour": 91,
+    "config": 27,
+    "oracle": 11
+   },
+   "killed": 17,
+   "survived": 116,
+   "assumption_kills": 12,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 20.0,
+    "strict (violations only)": 12.781954887218046,
+    "covered (excl. dead + config regions)": 38.63636363636363,
+    "lenient covered (runtime errors as kills)": 71.875,
+    "timeout lower bound (covered)": 38.63636363636363,
+    "timeout upper bound (covered)": 38.63636363636363,
+    "behaviour region": 20.58823529411765,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 53.84615384615385
+   },
+   "counts": {
+    "K": 17,
+    "S": 116,
+    "A": 12,
+    "Kc": 17,
+    "Sc": 27,
+    "Tc": 0,
+    "Rc": 52,
+    "Kb": 7,
+    "Sb": 27,
+    "blind": 21,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 79,
+    "state_equivalent": 16,
+    "restricting": 5,
+    "config": 10,
+    "expanding": 5,
+    "unclassified": 1
+   },
+   "progress_lost": 2,
+   "progress_lost_all": 2,
+   "lost_by_goal": {
+    "AllCorrectAccepted": 2
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 17,
+    "killable": 17,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|90|0",
+     "COI(P\u2192~P)|60|2"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.5,
+     "TypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 30,
+     "survived": 13,
+     "dead_region": 10,
+     "runtime": 17
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 5,
+     "deadlock": 1,
+     "survived": 4,
+     "dead_region": 2
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 2,
+     "assumption": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 12,
+     "survived": 3,
+     "dead_region": 3,
+     "runtime": 1,
+     "safety": 5,
+     "assumption": 3
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 2,
+     "deadlock": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 7,
+     "survived": 7,
+     "dead_region": 7
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 8,
+     "survived": 7,
+     "dead_region": 5,
+     "deadlock": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 7,
+     "survived": 6,
+     "dead_region": 6,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 4
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 7,
+     "survived": 6,
+     "dead_region": 6,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 4
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 4
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 4
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 8,
+     "config": 2,
+     "survived": 6,
+     "dead_region": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 12,
+     "runtime": 12,
+     "dead_region": 4
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 8,
+     "runtime": 8,
+     "dead_region": 3
+    },
+    "COI(P\u2192~P)": {
+     "generated": 79,
+     "survived": 36,
+     "dead_region": 22,
+     "deadlock": 2,
+     "runtime": 26,
+     "config": 2,
+     "safety": 5,
+     "assumption": 8,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "Cf1sFolklore",
+   "mutants": 309,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 10016,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 107,
+    "survived": 152,
+    "safety": 29,
+    "assumption": 15,
+    "config": 6
+   },
+   "regions": {
+    "behaviour": 170,
+    "dead": 86,
+    "config": 30,
+    "oracle": 23
+   },
+   "killed": 29,
+   "survived": 152,
+   "assumption_kills": 15,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 22.448979591836736,
+    "strict (violations only)": 16.022099447513813,
+    "covered (excl. dead + config regions)": 29.292929292929294,
+    "lenient covered (runtime errors as kills)": 62.5668449197861,
+    "timeout lower bound (covered)": 29.292929292929294,
+    "timeout upper bound (covered)": 29.292929292929294,
+    "behaviour region": 15.662650602409638,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 81.25
+   },
+   "counts": {
+    "K": 29,
+    "S": 152,
+    "A": 15,
+    "Kc": 29,
+    "Sc": 70,
+    "Tc": 0,
+    "Rc": 88,
+    "Kb": 13,
+    "Sb": 70,
+    "blind": 67,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "state_equivalent": 59,
+    "dead": 72,
+    "restricting": 8,
+    "expanding": 3,
+    "config": 10
+   },
+   "progress_lost": null,
+   "progress_lost_all": null,
+   "lost_by_goal": {},
+   "followups": {
+    "state_diff": true,
+    "witness": false,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 29,
+    "killable": 29,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|52|7"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeOK": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 52,
+     "runtime": 21,
+     "survived": 29,
+     "dead_region": 19,
+     "safety": 2
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 7,
+     "survived": 7,
+     "dead_region": 6
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 8,
+     "survived": 7,
+     "safety": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 5,
+     "survived": 4,
+     "assumption": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 8,
+     "survived": 8
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 12,
+     "assumption": 3,
+     "runtime": 1,
+     "safety": 8
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 5
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 11,
+     "survived": 9,
+     "dead_region": 4,
+     "config": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 10,
+     "survived": 4,
+     "safety": 6,
+     "subsuming": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 7,
+     "survived": 7
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 39,
+     "runtime": 39,
+     "dead_region": 14
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 10,
+     "runtime": 10
+    },
+    "COI(P\u2192~P)": {
+     "generated": 118,
+     "runtime": 36,
+     "safety": 12,
+     "survived": 58,
+     "assumption": 10,
+     "dead_region": 28,
+     "config": 2
+    }
+   }
+  },
+  {
+   "spec": "CrdbParallelCommits",
+   "mutants": 571,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 645391,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 341,
+    "assert": 67,
+    "survived": 118,
+    "safety": 40,
+    "config": 5
+   },
+   "regions": {
+    "behaviour": 537,
+    "dead": 3,
+    "oracle": 25,
+    "config": 6
+   },
+   "killed": 107,
+   "survived": 118,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 47.55555555555556,
+    "strict (violations only)": 47.55555555555556,
+    "covered (excl. dead + config regions)": 48.858447488584474,
+    "lenient covered (runtime errors as kills)": 79.89228007181329,
+    "timeout lower bound (covered)": 48.858447488584474,
+    "timeout upper bound (covered)": 48.858447488584474,
+    "behaviour region": 45.7286432160804,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 78.44827586206897
+   },
+   "counts": {
+    "K": 107,
+    "S": 118,
+    "A": 0,
+    "Kc": 107,
+    "Sc": 112,
+    "Tc": 0,
+    "Rc": 338,
+    "Kb": 91,
+    "Sb": 108,
+    "blind": 83,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 25,
+    "state_equivalent": 42,
+    "restricting": 41,
+    "dead": 3,
+    "config": 3,
+    "oracle_slack": 4
+   },
+   "progress_lost": 10,
+   "progress_lost_all": 0,
+   "lost_by_goal": {
+    "ClientAcked": 7,
+    "TxnAborted": 3
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 107,
+    "killable": 107,
+    "distinct_vectors": 5,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|547|1",
+     "AOR(+\u2192-)|619|2",
+     "COI(P\u2192~P)|510|228"
+    ],
+    "per_invariant_subsuming_score": {
+     "<assert>": 0.3333333333333333,
+     "AckImpliesCommit": 0.3333333333333333,
+     "TypeInvariants": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 138,
+     "runtime": 90,
+     "assert": 26,
+     "survived": 16,
+     "safety": 6,
+     "dead_region": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 9,
+     "assert": 3,
+     "survived": 5,
+     "safety": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 3,
+     "assert": 2,
+     "safety": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 6,
+     "survived": 6
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 3,
+     "safety": 2,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 2,
+     "assert": 1,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 3,
+     "assert": 3
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 9,
+     "runtime": 2,
+     "assert": 3,
+     "safety": 4
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 5,
+     "survived": 5
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 7,
+     "survived": 7
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 5,
+     "survived": 4,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 4,
+     "assert": 1,
+     "survived": 3
+    },
+    "AOR(+\u2192-)": {
+     "generated": 6,
+     "safety": 4,
+     "assert": 2,
+     "subsuming": 2
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 2,
+     "runtime": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 2,
+     "runtime": 1,
+     "survived": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 15,
+     "survived": 14,
+     "assert": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 12,
+     "survived": 8,
+     "safety": 3,
+     "assert": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 24,
+     "runtime": 24
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 7,
+     "runtime": 7
+    },
+    "COI(P\u2192~P)": {
+     "generated": 303,
+     "runtime": 216,
+     "assert": 24,
+     "safety": 16,
+     "survived": 45,
+     "config": 2,
+     "dead_region": 2,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "CrdbStoreLiveness",
+   "mutants": 336,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 11134,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 1,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 177,
+    "timeout": 10,
+    "survived": 94,
+    "assert": 19,
+    "safety": 31,
+    "assumption": 1,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 293,
+    "oracle": 36,
+    "config": 7
+   },
+   "killed": 50,
+   "survived": 94,
+   "assumption_kills": 1,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 35.172413793103445,
+    "strict (violations only)": 34.72222222222222,
+    "covered (excl. dead + config regions)": 35.714285714285715,
+    "lenient covered (runtime errors as kills)": 71.42857142857143,
+    "timeout lower bound (covered)": 33.333333333333336,
+    "timeout upper bound (covered)": 40.0,
+    "behaviour region": 27.102803738317757,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 64.44444444444444
+   },
+   "counts": {
+    "K": 50,
+    "S": 94,
+    "A": 1,
+    "Kc": 50,
+    "Sc": 90,
+    "Tc": 10,
+    "Rc": 175,
+    "Kb": 29,
+    "Sb": 78,
+    "blind": 62,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 16,
+    "state_equivalent": 35,
+    "restricting": 27,
+    "oracle_slack": 12,
+    "config": 4
+   },
+   "progress_lost": 22,
+   "progress_lost_all": 10,
+   "lost_by_goal": {
+    "SupportEstablished": 18,
+    "SupportWithdrawn": 14
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 50,
+    "killable": 50,
+    "distinct_vectors": 8,
+    "subsuming": 5,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|331|7",
+     "AOR(+\u2192-)|388|0",
+     "AOR(+\u2192-)|435|1",
+     "COI(P\u2192~P)|301|134",
+     "ROR(<\u2192>)|482|10"
+    ],
+    "per_invariant_subsuming_score": {
+     "<assert>": 0.2,
+     "CurrentEpochLeadsSupportedEpochsInvariant": 0.2,
+     "DurableSupportInvariant": 0.2,
+     "SupportProvidedLeadsSupportAssumedInvariant": 0.2,
+     "WithdrawnSupportMinimumEpochInvariant": 0.2
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 63,
+     "runtime": 43,
+     "timeout": 3,
+     "survived": 10,
+     "assert": 4,
+     "safety": 3
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 2
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 14,
+     "survived": 14
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 4,
+     "survived": 1,
+     "runtime": 1,
+     "assert": 1,
+     "safety": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 2
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 14,
+     "safety": 3,
+     "survived": 4,
+     "assert": 5,
+     "timeout": 1,
+     "assumption": 1,
+     "subsuming": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 4,
+     "safety": 2,
+     "assert": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 10,
+     "survived": 9,
+     "assert": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 5,
+     "survived": 5
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 3,
+     "safety": 3
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 3,
+     "survived": 1,
+     "safety": 2
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 3,
+     "safety": 2,
+     "config": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 8,
+     "assert": 5,
+     "safety": 2,
+     "timeout": 1,
+     "subsuming": 3
+    },
+    "AOR(-\u2192+)": {
+     "generated": 2,
+     "survived": 1,
+     "assert": 1
+    },
+    "SEQ(Head\u2192Tail)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SEQ(Tail\u2192Head)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 8,
+     "survived": 8
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 24,
+     "runtime": 24
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 11,
+     "runtime": 11
+    },
+    "COI(P\u2192~P)": {
+     "generated": 143,
+     "runtime": 98,
+     "timeout": 5,
+     "safety": 10,
+     "survived": 29,
+     "config": 1,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "DijkstraMutex",
+   "mutants": 192,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 660,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "deadlock": 15,
+    "runtime": 111,
+    "survived": 47,
+    "safety": 13,
+    "config": 6
+   },
+   "regions": {
+    "behaviour": 157,
+    "dead": 24,
+    "oracle": 11
+   },
+   "killed": 28,
+   "survived": 47,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 37.333333333333336,
+    "strict (violations only)": 37.333333333333336,
+    "covered (excl. dead + config regions)": 54.90196078431372,
+    "lenient covered (runtime errors as kills)": 85.80246913580247,
+    "timeout lower bound (covered)": 54.90196078431372,
+    "timeout upper bound (covered)": 54.90196078431372,
+    "behaviour region": 45.0,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 50.0
+   },
+   "counts": {
+    "K": 28,
+    "S": 47,
+    "A": 0,
+    "Kc": 28,
+    "Sc": 23,
+    "Tc": 0,
+    "Rc": 111,
+    "Kb": 18,
+    "Sb": 22,
+    "blind": 4,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 17,
+    "dead": 24,
+    "oracle_slack": 1,
+    "state_equivalent": 2,
+    "small_scope": 1,
+    "restricting": 2
+   },
+   "progress_lost": 0,
+   "progress_lost_all": 0,
+   "lost_by_goal": {},
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 28,
+    "killable": 28,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|159|0",
+     "COI(P\u2192~P)|112|17"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.5,
+     "MutualExclusion": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 50,
+     "deadlock": 6,
+     "runtime": 32,
+     "survived": 10,
+     "dead_region": 5,
+     "safety": 2
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 4,
+     "survived": 2,
+     "safety": 2,
+     "dead_region": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 2,
+     "runtime": 2
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 4
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 4,
+     "deadlock": 1,
+     "survived": 3,
+     "dead_region": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 5,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 2
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "safety": 2,
+     "subsuming": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 7,
+     "survived": 6,
+     "deadlock": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 2,
+     "survived": 1,
+     "safety": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 103,
+     "deadlock": 7,
+     "runtime": 77,
+     "survived": 13,
+     "dead_region": 6,
+     "safety": 4,
+     "config": 2,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "EWD840",
+   "mutants": 167,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 1054,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "survived": 67,
+    "runtime": 57,
+    "safety": 36,
+    "assumption": 1,
+    "config": 6
+   },
+   "regions": {
+    "dead": 53,
+    "behaviour": 89,
+    "oracle": 23,
+    "config": 2
+   },
+   "killed": 36,
+   "survived": 67,
+   "assumption_kills": 1,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 35.57692307692308,
+    "strict (violations only)": 34.95145631067961,
+    "covered (excl. dead + config regions)": 65.45454545454545,
+    "lenient covered (runtime errors as kills)": 82.0754716981132,
+    "timeout lower bound (covered)": 65.45454545454545,
+    "timeout upper bound (covered)": 65.45454545454545,
+    "behaviour region": 45.45454545454545,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 100.0
+   },
+   "counts": {
+    "K": 36,
+    "S": 67,
+    "A": 1,
+    "Kc": 36,
+    "Sc": 19,
+    "Tc": 0,
+    "Rc": 51,
+    "Kb": 15,
+    "Sb": 18,
+    "blind": 18,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 48,
+    "restricting": 9,
+    "state_equivalent": 9,
+    "oracle_slack": 1
+   },
+   "progress_lost": 6,
+   "progress_lost_all": 6,
+   "lost_by_goal": {
+    "TerminationDetected": 6
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 36,
+    "killable": 36,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "AOR(-\u2192+)|12|0",
+     "AOR(-\u2192+)|37|1"
+    ],
+    "per_invariant_subsuming_score": {
+     "Inv": 0.5,
+     "TypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 24,
+     "survived": 7,
+     "dead_region": 4,
+     "runtime": 11,
+     "safety": 6
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 7,
+     "runtime": 2,
+     "safety": 4,
+     "assumption": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 5
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 6,
+     "survived": 5,
+     "safety": 1,
+     "dead_region": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "safety": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 3,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 4,
+     "survived": 2,
+     "dead_region": 2,
+     "config": 2
+    },
+    "COD(~\u2192drop)": {
+     "generated": 7,
+     "survived": 5,
+     "dead_region": 5,
+     "safety": 2
+    },
+    "AOR(-\u2192+)": {
+     "generated": 3,
+     "safety": 3,
+     "subsuming": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 16,
+     "runtime": 16,
+     "dead_region": 4
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 4,
+     "runtime": 4,
+     "dead_region": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 64,
+     "survived": 22,
+     "dead_region": 14,
+     "runtime": 24,
+     "safety": 16,
+     "config": 2
+    }
+   }
+  },
+  {
+   "spec": "Ewd998",
+   "mutants": 456,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 2278,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "safety": 70,
+    "runtime": 312,
+    "survived": 65,
+    "assumption": 1,
+    "timeout": 2,
+    "config": 6
+   },
+   "regions": {
+    "oracle": 83,
+    "behaviour": 111,
+    "dead": 242,
+    "config": 20
+   },
+   "killed": 70,
+   "survived": 65,
+   "assumption_kills": 1,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 52.205882352941174,
+    "strict (violations only)": 51.851851851851855,
+    "covered (excl. dead + config regions)": 73.6842105263158,
+    "lenient covered (runtime errors as kills)": 86.70212765957447,
+    "timeout lower bound (covered)": 73.6842105263158,
+    "timeout upper bound (covered)": 73.6842105263158,
+    "behaviour region": 45.45454545454545,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 93.75
+   },
+   "counts": {
+    "K": 70,
+    "S": 65,
+    "A": 1,
+    "Kc": 70,
+    "Sc": 25,
+    "Tc": 0,
+    "Rc": 93,
+    "Kb": 15,
+    "Sb": 18,
+    "blind": 17,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 30,
+    "restricting": 7,
+    "state_equivalent": 10,
+    "small_scope": 1,
+    "config": 10,
+    "oracle_slack": 7
+   },
+   "progress_lost": 8,
+   "progress_lost_all": 8,
+   "lost_by_goal": {
+    "TerminationDetected": 8
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 70,
+    "killable": 70,
+    "distinct_vectors": 6,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|133|0",
+     "AOR(+\u2192-)|173|3",
+     "AOR(-\u2192+)|57|6"
+    ],
+    "per_invariant_subsuming_score": {
+     "Inv": 0.3333333333333333,
+     "TerminationDetection": 0.3333333333333333,
+     "TypeOK": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 31,
+     "safety": 13,
+     "runtime": 13,
+     "survived": 5,
+     "dead_region": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 5,
+     "safety": 2,
+     "survived": 3
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 4,
+     "safety": 1,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 5,
+     "safety": 1,
+     "survived": 4
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 9,
+     "runtime": 3,
+     "safety": 5,
+     "assumption": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 1,
+     "timeout": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 4,
+     "survived": 4
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 4,
+     "safety": 1,
+     "config": 2,
+     "timeout": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 3,
+     "safety": 3
+    },
+    "AOR(+\u2192-)": {
+     "generated": 8,
+     "safety": 7,
+     "survived": 1,
+     "subsuming": 2
+    },
+    "AOR(-\u2192+)": {
+     "generated": 8,
+     "safety": 5,
+     "survived": 3,
+     "subsuming": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 20,
+     "survived": 19,
+     "dead_region": 18,
+     "safety": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 189,
+     "runtime": 189,
+     "dead_region": 150
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 77,
+     "runtime": 77,
+     "dead_region": 62
+    },
+    "COI(P\u2192~P)": {
+     "generated": 75,
+     "safety": 28,
+     "runtime": 30,
+     "survived": 15,
+     "dead_region": 4,
+     "config": 2
+    }
+   }
+  },
+  {
+   "spec": "Ewd998Chan",
+   "mutants": 193,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 7150,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "survived": 49,
+    "runtime": 99,
+    "safety": 35,
+    "assumption": 1,
+    "timeout": 3,
+    "config": 6
+   },
+   "regions": {
+    "dead": 18,
+    "config": 15,
+    "behaviour": 122,
+    "oracle": 38
+   },
+   "killed": 35,
+   "survived": 49,
+   "assumption_kills": 1,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 42.35294117647059,
+    "strict (violations only)": 41.666666666666664,
+    "covered (excl. dead + config regions)": 56.45161290322581,
+    "lenient covered (runtime errors as kills)": 82.23684210526316,
+    "timeout lower bound (covered)": 54.6875,
+    "timeout upper bound (covered)": 57.8125,
+    "behaviour region": 16.666666666666668,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 38.46153846153846
+   },
+   "counts": {
+    "K": 35,
+    "S": 49,
+    "A": 1,
+    "Kc": 35,
+    "Sc": 27,
+    "Tc": 2,
+    "Rc": 90,
+    "Kb": 5,
+    "Sb": 25,
+    "blind": 17,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 14,
+    "config": 8,
+    "expanding": 8,
+    "state_equivalent": 11,
+    "oracle_slack": 2,
+    "restricting": 6
+   },
+   "progress_lost": 2,
+   "progress_lost_all": 2,
+   "lost_by_goal": {
+    "TerminationDetected": 2
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 35,
+    "killable": 35,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(-\u2192+)|67|3"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeOK": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 28,
+     "survived": 8,
+     "dead_region": 3,
+     "runtime": 13,
+     "safety": 7
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 8,
+     "assumption": 1,
+     "runtime": 3,
+     "safety": 4
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 5,
+     "survived": 2,
+     "timeout": 1,
+     "safety": 2
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 10,
+     "survived": 5,
+     "dead_region": 2,
+     "runtime": 3,
+     "safety": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 4,
+     "config": 2,
+     "safety": 1,
+     "survived": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 3,
+     "survived": 2,
+     "timeout": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 4,
+     "timeout": 1,
+     "safety": 2,
+     "survived": 1,
+     "subsuming": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 31,
+     "runtime": 31,
+     "dead_region": 2
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 16,
+     "runtime": 16,
+     "dead_region": 2
+    },
+    "COI(P\u2192~P)": {
+     "generated": 62,
+     "runtime": 33,
+     "survived": 14,
+     "safety": 13,
+     "config": 2,
+     "dead_region": 2
+    }
+   }
+  },
+  {
+   "spec": "Ewd998ChanID",
+   "mutants": 3119,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 14,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 2788,
+    "survived": 311,
+    "safety": 9,
+    "assumption": 3,
+    "config": 6,
+    "timeout": 2
+   },
+   "regions": {
+    "behaviour": 175,
+    "oracle": 18,
+    "dead": 2922,
+    "config": 4
+   },
+   "killed": 9,
+   "survived": 311,
+   "assumption_kills": 3,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 3.7151702786377707,
+    "strict (violations only)": 2.8125,
+    "covered (excl. dead + config regions)": 12.67605633802817,
+    "lenient covered (runtime errors as kills)": 66.48648648648648,
+    "timeout lower bound (covered)": 12.32876712328767,
+    "timeout upper bound (covered)": 15.068493150684931,
+    "behaviour region": 9.090909090909092,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 40.0
+   },
+   "counts": {
+    "K": 9,
+    "S": 311,
+    "A": 3,
+    "Kc": 9,
+    "Sc": 62,
+    "Tc": 2,
+    "Rc": 114,
+    "Kb": 6,
+    "Sb": 60,
+    "blind": 51,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "oracle_slack": 2,
+    "restricting": 12,
+    "state_equivalent": 39,
+    "expanding": 9,
+    "dead": 248,
+    "config": 1
+   },
+   "progress_lost": 15,
+   "progress_lost_all": 15,
+   "lost_by_goal": {
+    "TerminationDetected": 15
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 9,
+    "killable": 9,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(*\u2192+)|208|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "Max3TokenRounds": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 45,
+     "runtime": 20,
+     "survived": 22,
+     "safety": 3,
+     "dead_region": 5
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 1,
+     "assumption": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 2,
+     "runtime": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 6,
+     "runtime": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 3,
+     "survived": 2,
+     "dead_region": 2,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 3,
+     "survived": 2,
+     "dead_region": 2,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 4,
+     "config": 2,
+     "survived": 2,
+     "dead_region": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 9,
+     "survived": 9,
+     "dead_region": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 6,
+     "runtime": 4,
+     "survived": 2
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 2,
+     "runtime": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 212,
+     "survived": 211,
+     "timeout": 1,
+     "dead_region": 210
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 1688,
+     "runtime": 1688,
+     "dead_region": 1654
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 1038,
+     "runtime": 1038,
+     "dead_region": 1020
+    },
+    "COI(P\u2192~P)": {
+     "generated": 75,
+     "runtime": 32,
+     "survived": 36,
+     "safety": 2,
+     "timeout": 1,
+     "dead_region": 14,
+     "config": 2,
+     "assumption": 2
+    }
+   }
+  },
+  {
+   "spec": "FPaxos",
+   "mutants": 178,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 39937,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 1,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 64,
+    "safety": 56,
+    "survived": 48,
+    "assumption": 6,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 96,
+    "oracle": 70,
+    "config": 12
+   },
+   "killed": 56,
+   "survived": 48,
+   "assumption_kills": 6,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 56.36363636363637,
+    "strict (violations only)": 53.84615384615385,
+    "covered (excl. dead + config regions)": 57.142857142857146,
+    "lenient covered (runtime errors as kills)": 74.07407407407408,
+    "timeout lower bound (covered)": 57.142857142857146,
+    "timeout upper bound (covered)": 57.142857142857146,
+    "behaviour region": 25.0,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 58.8235294117647
+   },
+   "counts": {
+    "K": 56,
+    "S": 48,
+    "A": 6,
+    "Kc": 56,
+    "Sc": 42,
+    "Tc": 0,
+    "Rc": 64,
+    "Kb": 10,
+    "Sb": 30,
+    "blind": 23,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "oracle_slack": 12,
+    "expanding": 7,
+    "state_equivalent": 3,
+    "restricting": 20,
+    "config": 6
+   },
+   "progress_lost": 16,
+   "progress_lost_all": 16,
+   "lost_by_goal": {
+    "SomeValueDecided": 16
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 56,
+    "killable": 56,
+    "distinct_vectors": 4,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|103|10",
+     "COI(P\u2192~P)|42|52",
+     "ROR(=\u2192/=)|71|16"
+    ],
+    "per_invariant_subsuming_score": {
+     "SafeValue": 0.3333333333333333,
+     "Safety": 0.3333333333333333,
+     "TypeOK": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 26,
+     "runtime": 15,
+     "safety": 6,
+     "survived": 5,
+     "subsuming": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 2
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 8,
+     "survived": 1,
+     "safety": 7
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 2,
+     "assumption": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 11,
+     "survived": 9,
+     "safety": 2
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 13,
+     "runtime": 2,
+     "survived": 9,
+     "safety": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 2,
+     "safety": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 9,
+     "survived": 4,
+     "safety": 5
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 9,
+     "survived": 4,
+     "safety": 5
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 10,
+     "runtime": 10
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 9,
+     "runtime": 9
+    },
+    "COI(P\u2192~P)": {
+     "generated": 62,
+     "runtime": 28,
+     "survived": 9,
+     "safety": 21,
+     "config": 1,
+     "assumption": 3,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "FastPaxos",
+   "mutants": 222,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 1597,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": true,
+   "kinds": {
+    "survived": 76,
+    "safety": 78,
+    "runtime": 51,
+    "assumption": 14,
+    "config": 3
+   },
+   "regions": {
+    "behaviour": 129,
+    "oracle": 62,
+    "config": 31
+   },
+   "killed": 78,
+   "survived": 76,
+   "assumption_kills": 14,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 54.76190476190476,
+    "strict (violations only)": 50.64935064935065,
+    "covered (excl. dead + config regions)": 55.319148936170215,
+    "lenient covered (runtime errors as kills)": 66.48936170212765,
+    "timeout lower bound (covered)": 55.319148936170215,
+    "timeout upper bound (covered)": 55.319148936170215,
+    "behaviour region": 33.333333333333336,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 77.14285714285714
+   },
+   "counts": {
+    "K": 78,
+    "S": 76,
+    "A": 14,
+    "Kc": 78,
+    "Sc": 63,
+    "Tc": 0,
+    "Rc": 47,
+    "Kb": 27,
+    "Sb": 54,
+    "blind": 46,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 37,
+    "oracle_slack": 9,
+    "small_scope": 2,
+    "expanding": 6,
+    "state_equivalent": 9,
+    "config": 13
+   },
+   "progress_lost": 13,
+   "progress_lost_all": 13,
+   "lost_by_goal": {
+    "SomeValueDecided": 13
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 78,
+    "killable": 78,
+    "distinct_vectors": 4,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "AOR(\\div\u2192*)|36|1",
+     "COI(P\u2192~P)|136|80",
+     "COI(P\u2192~P)|155|11"
+    ],
+    "per_invariant_subsuming_score": {
+     "FastConsistencyInv": 0.3333333333333333,
+     "FastNontriviality": 0.3333333333333333,
+     "FastTypeOK": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 36,
+     "survived": 10,
+     "safety": 19,
+     "runtime": 7
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 3,
+     "assumption": 2,
+     "survived": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 2,
+     "assumption": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 8,
+     "survived": 4,
+     "safety": 4
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 13,
+     "survived": 9,
+     "safety": 4
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 21,
+     "survived": 14,
+     "safety": 6,
+     "runtime": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 9,
+     "safety": 6,
+     "survived": 3
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 2,
+     "assumption": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 3,
+     "survived": 3
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 3,
+     "assumption": 3
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 6,
+     "runtime": 6
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 6,
+     "runtime": 6
+    },
+    "COI(P\u2192~P)": {
+     "generated": 90,
+     "assumption": 6,
+     "runtime": 31,
+     "safety": 32,
+     "survived": 20,
+     "config": 1,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "Huang",
+   "mutants": 116,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 308,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 57,
+    "safety": 9,
+    "survived": 44,
+    "assumption": 1,
+    "timeout": 2,
+    "config": 3
+   },
+   "regions": {
+    "behaviour": 68,
+    "dead": 29,
+    "oracle": 13,
+    "config": 6
+   },
+   "killed": 9,
+   "survived": 44,
+   "assumption_kills": 1,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 18.51851851851852,
+    "strict (violations only)": 16.9811320754717,
+    "covered (excl. dead + config regions)": 37.5,
+    "lenient covered (runtime errors as kills)": 80.51948051948052,
+    "timeout lower bound (covered)": 36.0,
+    "timeout upper bound (covered)": 40.0,
+    "behaviour region": 7.142857142857143,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 50.0
+   },
+   "counts": {
+    "K": 9,
+    "S": 44,
+    "A": 1,
+    "Kc": 9,
+    "Sc": 15,
+    "Tc": 1,
+    "Rc": 53,
+    "Kb": 1,
+    "Sb": 13,
+    "blind": 12,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 27,
+    "config": 2,
+    "state_equivalent": 6,
+    "oracle_slack": 2,
+    "restricting": 6,
+    "expanding": 1
+   },
+   "progress_lost": 8,
+   "progress_lost_all": 1,
+   "lost_by_goal": {
+    "SomeWorkerActive": 6,
+    "TerminationDetected": 3
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 9,
+    "killable": 9,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|25|40"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeOK": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 19,
+     "runtime": 14,
+     "safety": 3,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 3,
+     "runtime": 1,
+     "safety": 1,
+     "assumption": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 7,
+     "survived": 5,
+     "dead_region": 1,
+     "timeout": 1,
+     "safety": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 5,
+     "survived": 3,
+     "runtime": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 3,
+     "survived": 2,
+     "dead_region": 2,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 3,
+     "survived": 2,
+     "dead_region": 2,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 3,
+     "survived": 2,
+     "runtime": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 3,
+     "runtime": 2,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 5,
+     "runtime": 5,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 5,
+     "runtime": 5,
+     "dead_region": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 48,
+     "runtime": 27,
+     "survived": 15,
+     "dead_region": 10,
+     "timeout": 1,
+     "config": 1,
+     "safety": 4,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "KRaft",
+   "mutants": 669,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 49535,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 1,
+   "symmetry": true,
+   "kinds": {
+    "survived": 248,
+    "runtime": 312,
+    "safety": 100,
+    "timeout": 5,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 579,
+    "oracle": 77,
+    "dead": 11,
+    "config": 2
+   },
+   "killed": 100,
+   "survived": 248,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 28.735632183908045,
+    "strict (violations only)": 28.735632183908045,
+    "covered (excl. dead + config regions)": 29.673590504451038,
+    "lenient covered (runtime errors as kills)": 63.3693972179289,
+    "timeout lower bound (covered)": 29.239766081871345,
+    "timeout upper bound (covered)": 30.70175438596491,
+    "behaviour region": 20.37037037037037,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 39.85507246376812
+   },
+   "counts": {
+    "K": 100,
+    "S": 248,
+    "A": 0,
+    "Kc": 100,
+    "Sc": 237,
+    "Tc": 5,
+    "Rc": 310,
+    "Kb": 55,
+    "Sb": 215,
+    "blind": 132,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "state_equivalent": 76,
+    "expanding": 78,
+    "restricting": 56,
+    "oracle_slack": 22,
+    "dead": 9,
+    "unclassified": 2,
+    "config": 2,
+    "small_scope": 3
+   },
+   "progress_lost": 53,
+   "progress_lost_all": 49,
+   "lost_by_goal": {
+    "FollowerHighWatermark": 52,
+    "SomeValueAcked": 50
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 100,
+    "killable": 100,
+    "distinct_vectors": 11,
+    "subsuming": 5,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|914|4",
+     "COD(~\u2192drop)|854|9",
+     "COD(~\u2192drop)|879|5",
+     "COD(~\u2192drop)|893|10",
+     "LVR(TRUE\u2192FALSE)|868|3"
+    ],
+    "per_invariant_subsuming_score": {
+     "CommittedEntriesReachMajority": 0.2,
+     "LeaderHasAllAckedValues": 0.2,
+     "NeverTwoLeadersInSameEpoch": 0.2,
+     "NoIllegalState": 0.2,
+     "NoLogDivergence": 0.2
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 132,
+     "survived": 51,
+     "runtime": 57,
+     "safety": 24,
+     "dead_region": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 15,
+     "survived": 8,
+     "safety": 6,
+     "runtime": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 7,
+     "survived": 6,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 9,
+     "survived": 7,
+     "runtime": 2
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 19,
+     "survived": 13,
+     "safety": 3,
+     "runtime": 3
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 4,
+     "survived": 2,
+     "runtime": 1,
+     "safety": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 7,
+     "survived": 6,
+     "runtime": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 9,
+     "survived": 7,
+     "runtime": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 9,
+     "survived": 4,
+     "safety": 4,
+     "timeout": 1,
+     "dead_region": 1
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 4,
+     "survived": 4
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 7,
+     "survived": 7
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 26,
+     "survived": 14,
+     "runtime": 9,
+     "safety": 3
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 6,
+     "survived": 2,
+     "safety": 3,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 13,
+     "survived": 6,
+     "safety": 5,
+     "runtime": 2,
+     "subsuming": 3
+    },
+    "AOR(+\u2192-)": {
+     "generated": 10,
+     "runtime": 2,
+     "survived": 7,
+     "safety": 1,
+     "dead_region": 1,
+     "subsuming": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 3,
+     "timeout": 2,
+     "survived": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 10,
+     "survived": 5,
+     "safety": 5,
+     "subsuming": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 6,
+     "survived": 5,
+     "safety": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 63,
+     "runtime": 63,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 27,
+     "runtime": 27,
+     "dead_region": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 273,
+     "survived": 86,
+     "runtime": 142,
+     "safety": 42,
+     "timeout": 2,
+     "dead_region": 6,
+     "config": 1
+    }
+   }
+  },
+  {
+   "spec": "KVsnap",
+   "mutants": 106,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 2098,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 63,
+    "survived": 18,
+    "safety": 18,
+    "timeout": 2,
+    "config": 5
+   },
+   "regions": {
+    "behaviour": 98,
+    "oracle": 8
+   },
+   "killed": 18,
+   "survived": 18,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 50.0,
+    "strict (violations only)": 50.0,
+    "covered (excl. dead + config regions)": 50.0,
+    "lenient covered (runtime errors as kills)": 81.81818181818181,
+    "timeout lower bound (covered)": 47.36842105263158,
+    "timeout upper bound (covered)": 52.63157894736842,
+    "behaviour region": 35.714285714285715,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 71.42857142857143
+   },
+   "counts": {
+    "K": 18,
+    "S": 18,
+    "A": 0,
+    "Kc": 18,
+    "Sc": 18,
+    "Tc": 2,
+    "Rc": 63,
+    "Kb": 10,
+    "Sb": 18,
+    "blind": 14,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 4,
+    "restricting": 7,
+    "state_equivalent": 7
+   },
+   "progress_lost": 2,
+   "progress_lost_all": 0,
+   "lost_by_goal": {
+    "SomeTxnCommitted": 1,
+    "SomeTxnAbortedOnConflict": 1
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 18,
+    "killable": 18,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|122|12",
+     "COI(P\u2192~P)|153|48"
+    ],
+    "per_invariant_subsuming_score": {
+     "SnapshotIsolation": 0.5,
+     "TypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 28,
+     "runtime": 22,
+     "survived": 4,
+     "safety": 1,
+     "timeout": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 5,
+     "safety": 5
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 3,
+     "survived": 3
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 4,
+     "survived": 1,
+     "safety": 3
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 4,
+     "survived": 1,
+     "safety": 3
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 51,
+     "runtime": 39,
+     "survived": 5,
+     "safety": 4,
+     "timeout": 1,
+     "config": 2,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "KafkaReplication",
+   "mutants": 256,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 123311,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 1,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 100,
+    "safety": 48,
+    "survived": 89,
+    "assumption": 4,
+    "config": 14,
+    "timeout": 1
+   },
+   "regions": {
+    "behaviour": 205,
+    "oracle": 32,
+    "dead": 15,
+    "config": 4
+   },
+   "killed": 48,
+   "survived": 89,
+   "assumption_kills": 4,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 36.87943262411348,
+    "strict (violations only)": 35.03649635036496,
+    "covered (excl. dead + config regions)": 39.34426229508197,
+    "lenient covered (runtime errors as kills)": 66.66666666666667,
+    "timeout lower bound (covered)": 39.02439024390244,
+    "timeout upper bound (covered)": 39.83739837398374,
+    "behaviour region": 33.673469387755105,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 63.46153846153846
+   },
+   "counts": {
+    "K": 48,
+    "S": 89,
+    "A": 4,
+    "Kc": 48,
+    "Sc": 74,
+    "Tc": 1,
+    "Rc": 100,
+    "Kb": 33,
+    "Sb": 65,
+    "blind": 46,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 33,
+    "expanding": 18,
+    "oracle_slack": 9,
+    "state_equivalent": 13,
+    "dead": 15,
+    "unclassified": 1
+   },
+   "progress_lost": 14,
+   "progress_lost_all": 14,
+   "lost_by_goal": {
+    "HighWatermarkAdvanced": 14
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 48,
+    "killable": 48,
+    "distinct_vectors": 3,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "AOR(-\u2192+)|258|1",
+     "AOR(-\u2192+)|272|3"
+    ],
+    "per_invariant_subsuming_score": {
+     "StrongIsr": 0.5,
+     "WeakIsr": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 29,
+     "runtime": 12,
+     "safety": 6,
+     "survived": 11
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 6,
+     "runtime": 1,
+     "survived": 4,
+     "safety": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 4,
+     "survived": 3,
+     "dead_region": 2,
+     "assumption": 1
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 7,
+     "survived": 4,
+     "safety": 3
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 15,
+     "survived": 8,
+     "runtime": 5,
+     "safety": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 6,
+     "config": 6
+    },
+    "COD(~\u2192drop)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 3,
+     "survived": 1,
+     "safety": 1,
+     "timeout": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 4,
+     "survived": 2,
+     "safety": 2,
+     "subsuming": 2
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 3
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 3
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 16,
+     "runtime": 16
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 8,
+     "runtime": 8
+    },
+    "COI(P\u2192~P)": {
+     "generated": 133,
+     "runtime": 56,
+     "survived": 39,
+     "safety": 30,
+     "config": 6,
+     "dead_region": 6,
+     "assumption": 2
+    }
+   }
+  },
+  {
+   "spec": "MongoDynamicRaft",
+   "mutants": 162,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 66259,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 65,
+    "survived": 58,
+    "safety": 34,
+    "timeout": 1,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 121,
+    "dead": 22,
+    "oracle": 12,
+    "config": 7
+   },
+   "killed": 34,
+   "survived": 58,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 36.95652173913044,
+    "strict (violations only)": 36.95652173913044,
+    "covered (excl. dead + config regions)": 44.73684210526316,
+    "lenient covered (runtime errors as kills)": 67.44186046511628,
+    "timeout lower bound (covered)": 44.73684210526316,
+    "timeout upper bound (covered)": 44.73684210526316,
+    "behaviour region": 35.9375,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 62.16216216216216
+   },
+   "counts": {
+    "K": 34,
+    "S": 58,
+    "A": 0,
+    "Kc": 34,
+    "Sc": 42,
+    "Tc": 0,
+    "Rc": 53,
+    "Kb": 23,
+    "Sb": 41,
+    "blind": 27,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 14,
+    "restricting": 26,
+    "dead": 10,
+    "config": 6,
+    "state_equivalent": 1,
+    "oracle_slack": 1
+   },
+   "progress_lost": 25,
+   "progress_lost_all": 25,
+   "lost_by_goal": {
+    "ReconfigCommitted": 25,
+    "SecondReconfig": 25
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 34,
+    "killable": 34,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(*\u2192+)|28|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "OnePrimaryPerTerm": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 31,
+     "runtime": 16,
+     "survived": 9,
+     "safety": 6,
+     "dead_region": 2
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 6,
+     "survived": 4,
+     "safety": 2,
+     "dead_region": 2
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 5,
+     "survived": 3,
+     "safety": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 6,
+     "safety": 4,
+     "survived": 1,
+     "timeout": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 8,
+     "survived": 8
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 2,
+     "survived": 1,
+     "safety": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 12,
+     "runtime": 12,
+     "dead_region": 6
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 10,
+     "runtime": 10,
+     "dead_region": 6
+    },
+    "COI(P\u2192~P)": {
+     "generated": 65,
+     "safety": 13,
+     "runtime": 27,
+     "survived": 24,
+     "dead_region": 6,
+     "config": 1
+    }
+   }
+  },
+  {
+   "spec": "MongoStaticRaft",
+   "mutants": 226,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 31084,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "survived": 57,
+    "runtime": 98,
+    "safety": 66,
+    "timeout": 1,
+    "config": 4
+   },
+   "regions": {
+    "dead": 3,
+    "behaviour": 163,
+    "oracle": 53,
+    "config": 7
+   },
+   "killed": 66,
+   "survived": 57,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 53.65853658536585,
+    "strict (violations only)": 53.65853658536585,
+    "covered (excl. dead + config regions)": 56.89655172413793,
+    "lenient covered (runtime errors as kills)": 76.41509433962264,
+    "timeout lower bound (covered)": 56.89655172413793,
+    "timeout upper bound (covered)": 56.89655172413793,
+    "behaviour region": 40.25974025974026,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 81.57894736842105
+   },
+   "counts": {
+    "K": 66,
+    "S": 57,
+    "A": 0,
+    "Kc": 66,
+    "Sc": 50,
+    "Tc": 0,
+    "Rc": 96,
+    "Kb": 31,
+    "Sb": 46,
+    "blind": 39,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 1,
+    "restricting": 38,
+    "expanding": 7,
+    "oracle_slack": 4,
+    "state_equivalent": 1,
+    "config": 6
+   },
+   "progress_lost": 31,
+   "progress_lost_all": 31,
+   "lost_by_goal": {
+    "CommitInLaterTerm": 31,
+    "SomeEntryCommitted": 31
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 66,
+    "killable": 66,
+    "distinct_vectors": 9,
+    "subsuming": 4,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|102|47",
+     "COI(P\u2192~P)|187|29",
+     "COI(P\u2192~P)|200|74",
+     "COI(P\u2192~P)|205|68"
+    ],
+    "per_invariant_subsuming_score": {
+     "LeaderCompleteness": 0.25,
+     "LogMatching": 0.25,
+     "OnePrimaryPerTerm": 0.25,
+     "StateMachineSafety": 0.25
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 39,
+     "survived": 8,
+     "dead_region": 1,
+     "runtime": 16,
+     "safety": 15
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 3,
+     "safety": 2,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 3,
+     "survived": 3
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 5,
+     "safety": 2,
+     "runtime": 2,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(<\u2192>)": {
+     "generated": 3,
+     "survived": 1,
+     "safety": 2
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 3,
+     "runtime": 1,
+     "survived": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 3,
+     "survived": 1,
+     "safety": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 9,
+     "safety": 5,
+     "survived": 3,
+     "timeout": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 12,
+     "survived": 10,
+     "safety": 1,
+     "runtime": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 5,
+     "safety": 5
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 5,
+     "runtime": 1,
+     "safety": 4
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 4,
+     "survived": 1,
+     "safety": 1,
+     "runtime": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 2,
+     "survived": 1,
+     "runtime": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 23,
+     "runtime": 23,
+     "dead_region": 2
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 16,
+     "runtime": 16
+    },
+    "COI(P\u2192~P)": {
+     "generated": 78,
+     "runtime": 35,
+     "survived": 17,
+     "safety": 25,
+     "config": 1,
+     "subsuming": 4
+    }
+   }
+  },
+  {
+   "spec": "MultiPaxos",
+   "mutants": 451,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 6332,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 199,
+    "safety": 104,
+    "survived": 125,
+    "timeout": 1,
+    "assumption": 18,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 282,
+    "oracle": 130,
+    "dead": 4,
+    "config": 35
+   },
+   "killed": 104,
+   "survived": 125,
+   "assumption_kills": 18,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 49.392712550607285,
+    "strict (violations only)": 45.414847161572055,
+    "covered (excl. dead + config regions)": 47.92626728110599,
+    "lenient covered (runtime errors as kills)": 72.23587223587224,
+    "timeout lower bound (covered)": 47.706422018348626,
+    "timeout upper bound (covered)": 48.1651376146789,
+    "behaviour region": 19.23076923076923,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 34.24657534246575
+   },
+   "counts": {
+    "K": 104,
+    "S": 125,
+    "A": 18,
+    "Kc": 104,
+    "Sc": 113,
+    "Tc": 1,
+    "Rc": 190,
+    "Kb": 25,
+    "Sb": 105,
+    "blind": 57,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "state_equivalent": 15,
+    "restricting": 42,
+    "expanding": 40,
+    "small_scope": 8,
+    "dead": 4,
+    "oracle_slack": 8,
+    "config": 8
+   },
+   "progress_lost": 51,
+   "progress_lost_all": 44,
+   "lost_by_goal": {
+    "AllCommandsAcked": 51,
+    "SomeCommandAcked": 44
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 104,
+    "killable": 104,
+    "distinct_vectors": 3,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "AOR(*\u2192+)|614|0",
+     "COI(P\u2192~P)|626|129"
+    ],
+    "per_invariant_subsuming_score": {
+     "Linearizability": 0.5,
+     "TypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 73,
+     "runtime": 34,
+     "safety": 15,
+     "survived": 24,
+     "dead_region": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 5,
+     "survived": 3,
+     "safety": 1,
+     "runtime": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 4,
+     "survived": 4
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 3,
+     "runtime": 1,
+     "safety": 2
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 5,
+     "survived": 4,
+     "timeout": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 8,
+     "survived": 6,
+     "safety": 1,
+     "assumption": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 4,
+     "survived": 2,
+     "safety": 2
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 3,
+     "runtime": 1,
+     "safety": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 9,
+     "safety": 7,
+     "runtime": 1,
+     "assumption": 1
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 5,
+     "survived": 2,
+     "safety": 1,
+     "assumption": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 12,
+     "survived": 7,
+     "runtime": 2,
+     "dead_region": 1,
+     "safety": 3
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 9,
+     "survived": 5,
+     "runtime": 3,
+     "safety": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "runtime": 1,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 2,
+     "survived": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 6,
+     "safety": 1,
+     "runtime": 3,
+     "survived": 2
+    },
+    "AOR(-\u2192+)": {
+     "generated": 3,
+     "runtime": 2,
+     "survived": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SEQ(Head\u2192Tail)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 26,
+     "safety": 18,
+     "survived": 8
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 26,
+     "safety": 18,
+     "survived": 8
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 49,
+     "runtime": 49
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 31,
+     "runtime": 31
+    },
+    "COI(P\u2192~P)": {
+     "generated": 151,
+     "runtime": 70,
+     "safety": 25,
+     "assumption": 14,
+     "survived": 41,
+     "config": 1,
+     "subsuming": 1
+    }
+   }
+  },
+  {
+   "spec": "NbacgGuer01",
+   "mutants": 318,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 24922,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "safety": 32,
+    "survived": 176,
+    "runtime": 104,
+    "config": 6
+   },
+   "regions": {
+    "behaviour": 159,
+    "dead": 135,
+    "oracle": 24
+   },
+   "killed": 32,
+   "survived": 176,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 15.384615384615385,
+    "strict (violations only)": 15.384615384615385,
+    "covered (excl. dead + config regions)": 37.64705882352941,
+    "lenient covered (runtime errors as kills)": 70.05649717514125,
+    "timeout lower bound (covered)": 37.64705882352941,
+    "timeout upper bound (covered)": 37.64705882352941,
+    "behaviour region": 20.895522388059703,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 37.83783783783784
+   },
+   "counts": {
+    "K": 32,
+    "S": 176,
+    "A": 0,
+    "Kc": 32,
+    "Sc": 53,
+    "Tc": 0,
+    "Rc": 92,
+    "Kb": 14,
+    "Sb": 53,
+    "blind": 30,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 23,
+    "dead": 123,
+    "state_equivalent": 20,
+    "restricting": 10
+   },
+   "progress_lost": 4,
+   "progress_lost_all": 0,
+   "lost_by_goal": {
+    "SomeCommitted": 4
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 32,
+    "killable": 32,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|104|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeOK": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 59,
+     "safety": 2,
+     "survived": 37,
+     "runtime": 20,
+     "dead_region": 22
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 3
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 14,
+     "survived": 4,
+     "dead_region": 4,
+     "runtime": 2,
+     "safety": 8
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 4
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 7,
+     "survived": 6,
+     "dead_region": 6,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 7,
+     "survived": 6,
+     "dead_region": 6,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 3
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 9,
+     "survived": 7,
+     "dead_region": 7,
+     "config": 2
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 12,
+     "safety": 8,
+     "survived": 4,
+     "subsuming": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 2
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 33,
+     "runtime": 33,
+     "dead_region": 12
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 7,
+     "runtime": 7
+    },
+    "COI(P\u2192~P)": {
+     "generated": 132,
+     "safety": 12,
+     "survived": 76,
+     "runtime": 42,
+     "dead_region": 52,
+     "config": 2
+    }
+   }
+  },
+  {
+   "spec": "Paxos",
+   "mutants": 210,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 1207,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 59,
+    "survived": 50,
+    "safety": 80,
+    "assumption": 18,
+    "config": 3
+   },
+   "regions": {
+    "behaviour": 99,
+    "oracle": 73,
+    "dead": 4,
+    "config": 34
+   },
+   "killed": 80,
+   "survived": 50,
+   "assumption_kills": 18,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 66.21621621621621,
+    "strict (violations only)": 61.53846153846154,
+    "covered (excl. dead + config regions)": 70.79646017699115,
+    "lenient covered (runtime errors as kills)": 80.4733727810651,
+    "timeout lower bound (covered)": 70.79646017699115,
+    "timeout upper bound (covered)": 70.79646017699115,
+    "behaviour region": 36.36363636363637,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 84.21052631578948
+   },
+   "counts": {
+    "K": 80,
+    "S": 50,
+    "A": 18,
+    "Kc": 80,
+    "Sc": 33,
+    "Tc": 0,
+    "Rc": 56,
+    "Kb": 16,
+    "Sb": 28,
+    "blind": 25,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 23,
+    "dead": 4,
+    "expanding": 3,
+    "oracle_slack": 5,
+    "config": 13,
+    "state_equivalent": 2
+   },
+   "progress_lost": 21,
+   "progress_lost_all": 21,
+   "lost_by_goal": {
+    "SomeValueDecided": 21
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 80,
+    "killable": 80,
+    "distinct_vectors": 4,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|121|0",
+     "COI(P\u2192~P)|122|39",
+     "COI(P\u2192~P)|171|9"
+    ],
+    "per_invariant_subsuming_score": {
+     "PaxosConsistencyInv": 0.3333333333333333,
+     "PaxosNontriviality": 0.3333333333333333,
+     "PaxosTypeOK": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 32,
+     "runtime": 14,
+     "survived": 5,
+     "safety": 13,
+     "dead_region": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 3,
+     "survived": 3
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 2,
+     "runtime": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 3,
+     "assumption": 1,
+     "survived": 1,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 2,
+     "survived": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 10,
+     "assumption": 1,
+     "safety": 6,
+     "survived": 3
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 2,
+     "assumption": 2
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 3,
+     "assumption": 2,
+     "runtime": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 11,
+     "survived": 6,
+     "safety": 5
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 12,
+     "runtime": 3,
+     "safety": 3,
+     "survived": 6
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 5,
+     "survived": 1,
+     "safety": 4
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 11,
+     "safety": 7,
+     "survived": 4
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 11,
+     "safety": 6,
+     "survived": 5
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 8,
+     "runtime": 8
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 81,
+     "assumption": 9,
+     "safety": 31,
+     "runtime": 31,
+     "survived": 9,
+     "config": 1,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "Percolator",
+   "mutants": 295,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 60818,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": true,
+   "kinds": {
+    "survived": 47,
+    "runtime": 138,
+    "safety": 103,
+    "assumption": 3,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 180,
+    "oracle": 112,
+    "config": 3
+   },
+   "killed": 103,
+   "survived": 47,
+   "assumption_kills": 3,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 69.28104575163398,
+    "strict (violations only)": 68.66666666666667,
+    "covered (excl. dead + config regions)": 68.66666666666667,
+    "lenient covered (runtime errors as kills)": 83.68055555555556,
+    "timeout lower bound (covered)": 68.66666666666667,
+    "timeout upper bound (covered)": 68.66666666666667,
+    "behaviour region": 45.6140350877193,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 89.65517241379311
+   },
+   "counts": {
+    "K": 103,
+    "S": 47,
+    "A": 3,
+    "Kc": 103,
+    "Sc": 47,
+    "Tc": 0,
+    "Rc": 138,
+    "Kb": 26,
+    "Sb": 31,
+    "blind": 28,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 18,
+    "state_equivalent": 10,
+    "expanding": 3,
+    "oracle_slack": 16
+   },
+   "progress_lost": 12,
+   "progress_lost_all": 8,
+   "lost_by_goal": {
+    "SecondaryKeyCommitted": 12,
+    "SomeTxnCommitted": 8
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 103,
+    "killable": 103,
+    "distinct_vectors": 14,
+    "subsuming": 6,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|168|0",
+     "COD(~\u2192drop)|382|1",
+     "COI(P\u2192~P)|223|67",
+     "COI(P\u2192~P)|336|94",
+     "COI(P\u2192~P)|351|133",
+     "COI(P\u2192~P)|360|123"
+    ],
+    "per_invariant_subsuming_score": {
+     "AbortedConsistency": 0.16666666666666666,
+     "CommittedConsistency": 0.16666666666666666,
+     "LockConsistency": 0.16666666666666666,
+     "SnapshotIsolation": 0.16666666666666666,
+     "TypeInvariant": 0.16666666666666666,
+     "WriteConsistency": 0.16666666666666666
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 54,
+     "survived": 4,
+     "runtime": 33,
+     "safety": 17
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 4,
+     "survived": 2,
+     "safety": 1,
+     "assumption": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 4,
+     "survived": 4
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(<\u2192>)": {
+     "generated": 4,
+     "survived": 1,
+     "safety": 3
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 3,
+     "safety": 3
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 14,
+     "safety": 12,
+     "assumption": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 11,
+     "survived": 9,
+     "safety": 2
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 9,
+     "survived": 7,
+     "safety": 2
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 4,
+     "safety": 4
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 4,
+     "safety": 3,
+     "runtime": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 4,
+     "safety": 4,
+     "subsuming": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 3,
+     "safety": 2,
+     "runtime": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 2,
+     "survived": 1,
+     "runtime": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 14,
+     "runtime": 14
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 8,
+     "runtime": 8
+    },
+    "COI(P\u2192~P)": {
+     "generated": 135,
+     "survived": 10,
+     "runtime": 79,
+     "safety": 45,
+     "config": 1,
+     "subsuming": 4
+    }
+   }
+  },
+  {
+   "spec": "Peterson",
+   "mutants": 141,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 42,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "deadlock": 9,
+    "runtime": 67,
+    "survived": 15,
+    "safety": 46,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 90,
+    "dead": 16,
+    "oracle": 35
+   },
+   "killed": 55,
+   "survived": 15,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 78.57142857142857,
+    "strict (violations only)": 78.57142857142857,
+    "covered (excl. dead + config regions)": 90.1639344262295,
+    "lenient covered (runtime errors as kills)": 95.04132231404958,
+    "timeout lower bound (covered)": 90.1639344262295,
+    "timeout upper bound (covered)": 90.1639344262295,
+    "behaviour region": 92.3076923076923,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 92.3076923076923
+   },
+   "counts": {
+    "K": 55,
+    "S": 15,
+    "A": 0,
+    "Kc": 55,
+    "Sc": 6,
+    "Tc": 0,
+    "Rc": 60,
+    "Kb": 24,
+    "Sb": 2,
+    "blind": 0,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 9,
+    "expanding": 2,
+    "oracle_slack": 4
+   },
+   "progress_lost": 0,
+   "progress_lost_all": 0,
+   "lost_by_goal": {},
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 55,
+    "killable": 55,
+    "distinct_vectors": 4,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|62|1",
+     "COI(P\u2192~P)|46|0",
+     "COI(P\u2192~P)|86|54"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.3333333333333333,
+     "Inv": 0.3333333333333333,
+     "TypeOK": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 27,
+     "deadlock": 2,
+     "runtime": 15,
+     "survived": 4,
+     "dead_region": 3,
+     "safety": 6
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 11,
+     "survived": 4,
+     "dead_region": 4,
+     "safety": 7
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "deadlock": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "COR(\\equiv\u2192=>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 2,
+     "safety": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "safety": 2,
+     "subsuming": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 3,
+     "deadlock": 2,
+     "safety": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 12,
+     "runtime": 12,
+     "dead_region": 4
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 11,
+     "runtime": 11,
+     "dead_region": 3
+    },
+    "COI(P\u2192~P)": {
+     "generated": 57,
+     "deadlock": 4,
+     "runtime": 29,
+     "safety": 22,
+     "config": 1,
+     "survived": 1,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "Raft",
+   "mutants": 122,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 2041,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "survived": 49,
+    "runtime": 59,
+    "safety": 9,
+    "timeout": 1,
+    "config": 4
+   },
+   "regions": {
+    "oracle": 13,
+    "behaviour": 93,
+    "config": 11,
+    "dead": 5
+   },
+   "killed": 9,
+   "survived": 49,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 15.517241379310345,
+    "strict (violations only)": 15.517241379310345,
+    "covered (excl. dead + config regions)": 19.148936170212767,
+    "lenient covered (runtime errors as kills)": 62.745098039215684,
+    "timeout lower bound (covered)": 19.148936170212767,
+    "timeout upper bound (covered)": 19.148936170212767,
+    "behaviour region": 11.428571428571429,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 40.0
+   },
+   "counts": {
+    "K": 9,
+    "S": 49,
+    "A": 0,
+    "Kc": 9,
+    "Sc": 38,
+    "Tc": 0,
+    "Rc": 55,
+    "Kb": 4,
+    "Sb": 31,
+    "blind": 25,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "oracle_slack": 7,
+    "restricting": 12,
+    "expanding": 6,
+    "state_equivalent": 13,
+    "config": 6,
+    "dead": 5
+   },
+   "progress_lost": 12,
+   "progress_lost_all": 12,
+   "lost_by_goal": {
+    "SomeEntryCommitted": 12
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 9,
+    "killable": 9,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|134|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "NeverRollbackCommitted": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 16,
+     "survived": 5,
+     "runtime": 10,
+     "safety": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 2,
+     "safety": 1,
+     "runtime": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 4,
+     "survived": 4
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 2,
+     "safety": 1,
+     "runtime": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 4,
+     "runtime": 1,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 4,
+     "survived": 3,
+     "timeout": 1,
+     "dead_region": 2
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 5,
+     "survived": 5
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 2,
+     "safety": 1,
+     "runtime": 1,
+     "subsuming": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 13,
+     "runtime": 13
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 8,
+     "runtime": 8
+    },
+    "COI(P\u2192~P)": {
+     "generated": 45,
+     "runtime": 23,
+     "survived": 17,
+     "safety": 4,
+     "config": 1
+    }
+   }
+  },
+  {
+   "spec": "RaftMongo",
+   "mutants": 183,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 38107,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 70,
+    "safety": 37,
+    "survived": 71,
+    "timeout": 1,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 127,
+    "dead": 25,
+    "oracle": 20,
+    "config": 11
+   },
+   "killed": 37,
+   "survived": 71,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 34.25925925925926,
+    "strict (violations only)": 34.25925925925926,
+    "covered (excl. dead + config regions)": 46.835443037974684,
+    "lenient covered (runtime errors as kills)": 70.62937062937063,
+    "timeout lower bound (covered)": 46.835443037974684,
+    "timeout upper bound (covered)": 46.835443037974684,
+    "behaviour region": 40.67796610169491,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 75.0
+   },
+   "counts": {
+    "K": 37,
+    "S": 71,
+    "A": 0,
+    "Kc": 37,
+    "Sc": 42,
+    "Tc": 0,
+    "Rc": 64,
+    "Kb": 24,
+    "Sb": 35,
+    "blind": 27,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "state_equivalent": 7,
+    "expanding": 8,
+    "restricting": 20,
+    "dead": 23,
+    "oracle_slack": 7,
+    "config": 6
+   },
+   "progress_lost": 11,
+   "progress_lost_all": 11,
+   "lost_by_goal": {
+    "CommitPointAdvanced": 11,
+    "CommitPointLearned": 11
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 37,
+    "killable": 37,
+    "distinct_vectors": 3,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|130|1",
+     "COD(~\u2192drop)|207|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "NeverRollbackBeforeCommitPoint": 0.5,
+     "NeverRollbackCommitted": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 26,
+     "runtime": 12,
+     "safety": 5,
+     "survived": 9,
+     "dead_region": 4
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 7,
+     "survived": 4,
+     "runtime": 1,
+     "safety": 2,
+     "dead_region": 2
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 4,
+     "survived": 3,
+     "safety": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 7,
+     "survived": 4,
+     "runtime": 1,
+     "safety": 2,
+     "dead_region": 2
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 5,
+     "survived": 3,
+     "dead_region": 1,
+     "runtime": 1,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 5,
+     "survived": 4,
+     "dead_region": 2,
+     "timeout": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 8,
+     "survived": 8
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "safety": 2,
+     "subsuming": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 3,
+     "runtime": 1,
+     "safety": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 14,
+     "runtime": 14,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 8,
+     "runtime": 8,
+     "dead_region": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 77,
+     "runtime": 31,
+     "safety": 21,
+     "survived": 24,
+     "dead_region": 9,
+     "config": 1
+    }
+   }
+  },
+  {
+   "spec": "SchedulingAllocator",
+   "mutants": 255,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 1690,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 111,
+    "safety": 48,
+    "survived": 75,
+    "deadlock": 15,
+    "config": 6
+   },
+   "regions": {
+    "behaviour": 104,
+    "dead": 105,
+    "oracle": 46
+   },
+   "killed": 63,
+   "survived": 75,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 45.65217391304348,
+    "strict (violations only)": 45.65217391304348,
+    "covered (excl. dead + config regions)": 70.78651685393258,
+    "lenient covered (runtime errors as kills)": 81.94444444444444,
+    "timeout lower bound (covered)": 70.78651685393258,
+    "timeout upper bound (covered)": 70.78651685393258,
+    "behaviour region": 52.83018867924528,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 100.0
+   },
+   "counts": {
+    "K": 63,
+    "S": 75,
+    "A": 0,
+    "Kc": 63,
+    "Sc": 26,
+    "Tc": 0,
+    "Rc": 55,
+    "Kb": 28,
+    "Sb": 25,
+    "blind": 25,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 49,
+    "restricting": 8,
+    "state_equivalent": 17,
+    "oracle_slack": 1
+   },
+   "progress_lost": 7,
+   "progress_lost_all": 7,
+   "lost_by_goal": {
+    "SomeClientHoldsResource": 7
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 63,
+    "killable": 63,
+    "distinct_vectors": 6,
+    "subsuming": 4,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|129|31",
+     "COI(P\u2192~P)|142|17",
+     "COI(P\u2192~P)|31|46",
+     "COI(P\u2192~P)|57|16"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.25,
+     "AllocatorInvariant": 0.25,
+     "ResourceMutex": 0.25,
+     "TypeInvariant": 0.25
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 22,
+     "runtime": 9,
+     "safety": 5,
+     "survived": 6,
+     "dead_region": 4,
+     "deadlock": 2
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 9,
+     "survived": 4,
+     "dead_region": 1,
+     "deadlock": 1,
+     "safety": 4
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 5,
+     "survived": 2,
+     "dead_region": 2,
+     "safety": 3
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 1,
+     "deadlock": 1
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 3,
+     "deadlock": 2,
+     "safety": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 13,
+     "deadlock": 1,
+     "survived": 7,
+     "dead_region": 4,
+     "safety": 5
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 4,
+     "runtime": 1,
+     "deadlock": 2,
+     "survived": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 6,
+     "survived": 5,
+     "dead_region": 5,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 6,
+     "survived": 5,
+     "dead_region": 5,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 7,
+     "safety": 1,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 7,
+     "safety": 1,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 8,
+     "survived": 3,
+     "safety": 2,
+     "runtime": 1,
+     "config": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 4,
+     "runtime": 4
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 4,
+     "safety": 3,
+     "survived": 1
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 4,
+     "safety": 3,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 4,
+     "safety": 3,
+     "survived": 1
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 4,
+     "deadlock": 1,
+     "safety": 3
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 37,
+     "runtime": 37,
+     "dead_region": 28
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 37,
+     "runtime": 37,
+     "dead_region": 28
+    },
+    "COI(P\u2192~P)": {
+     "generated": 65,
+     "runtime": 21,
+     "safety": 14,
+     "survived": 23,
+     "deadlock": 5,
+     "config": 2,
+     "dead_region": 12,
+     "subsuming": 4
+    }
+   }
+  },
+  {
+   "spec": "SimpleAllocator",
+   "mutants": 273,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 400,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 161,
+    "survived": 83,
+    "deadlock": 9,
+    "safety": 15,
+    "config": 5
+   },
+   "regions": {
+    "behaviour": 56,
+    "dead": 204,
+    "oracle": 13
+   },
+   "killed": 24,
+   "survived": 83,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 22.429906542056074,
+    "strict (violations only)": 22.429906542056074,
+    "covered (excl. dead + config regions)": 55.81395348837209,
+    "lenient covered (runtime errors as kills)": 70.3125,
+    "timeout lower bound (covered)": 55.81395348837209,
+    "timeout upper bound (covered)": 55.81395348837209,
+    "behaviour region": 40.0,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 92.3076923076923
+   },
+   "counts": {
+    "K": 24,
+    "S": 83,
+    "A": 0,
+    "Kc": 24,
+    "Sc": 19,
+    "Tc": 0,
+    "Rc": 21,
+    "Kb": 12,
+    "Sb": 18,
+    "blind": 17,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 64,
+    "state_equivalent": 11,
+    "restricting": 6,
+    "oracle_slack": 1,
+    "expanding": 1
+   },
+   "progress_lost": 6,
+   "progress_lost_all": 6,
+   "lost_by_goal": {
+    "SomeClientHoldsResource": 6
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 24,
+    "killable": 24,
+    "distinct_vectors": 4,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|26|37",
+     "COI(P\u2192~P)|43|16",
+     "COI(P\u2192~P)|50|23"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.3333333333333333,
+     "ResourceMutex": 0.3333333333333333,
+     "TypeInvariant": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 15,
+     "runtime": 6,
+     "survived": 6,
+     "dead_region": 6,
+     "deadlock": 2,
+     "safety": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 4,
+     "survived": 3,
+     "safety": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 4,
+     "survived": 2,
+     "dead_region": 2,
+     "safety": 2
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 2,
+     "deadlock": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 9,
+     "survived": 9,
+     "dead_region": 6
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 3,
+     "deadlock": 1,
+     "survived": 2,
+     "dead_region": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 6,
+     "survived": 5,
+     "dead_region": 5,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 6,
+     "survived": 5,
+     "dead_region": 5,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 7,
+     "safety": 1,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 7,
+     "safety": 1,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 7,
+     "survived": 5,
+     "dead_region": 2,
+     "runtime": 1,
+     "config": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 1
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 1
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 2,
+     "deadlock": 1,
+     "safety": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 70,
+     "runtime": 70,
+     "dead_region": 70
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 70,
+     "runtime": 70,
+     "dead_region": 70
+    },
+    "COI(P\u2192~P)": {
+     "generated": 51,
+     "survived": 26,
+     "runtime": 14,
+     "dead_region": 19,
+     "deadlock": 3,
+     "safety": 6,
+     "config": 2,
+     "subsuming": 3
+    }
+   }
+  },
+  {
+   "spec": "SpanTree",
+   "mutants": 100,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 1236,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 27,
+    "survived": 51,
+    "assumption": 10,
+    "safety": 5,
+    "config": 6,
+    "timeout": 1
+   },
+   "regions": {
+    "behaviour": 35,
+    "dead": 46,
+    "config": 15,
+    "oracle": 4
+   },
+   "killed": 5,
+   "survived": 51,
+   "assumption_kills": 10,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 22.727272727272727,
+    "strict (violations only)": 8.928571428571429,
+    "covered (excl. dead + config regions)": 35.714285714285715,
+    "lenient covered (runtime errors as kills)": 71.875,
+    "timeout lower bound (covered)": 33.333333333333336,
+    "timeout upper bound (covered)": 40.0,
+    "behaviour region": 10.0,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 33.333333333333336
+   },
+   "counts": {
+    "K": 5,
+    "S": 51,
+    "A": 10,
+    "Kc": 5,
+    "Sc": 9,
+    "Tc": 1,
+    "Rc": 18,
+    "Kb": 1,
+    "Sb": 9,
+    "blind": 7,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "dead": 39,
+    "expanding": 2,
+    "state_equivalent": 2,
+    "config": 3,
+    "restricting": 5
+   },
+   "progress_lost": 6,
+   "progress_lost_all": 6,
+   "lost_by_goal": {
+    "TreeComplete": 6
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 5,
+    "killable": 5,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|72|1"
+    ],
+    "per_invariant_subsuming_score": {
+     "TypeOK": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 14,
+     "runtime": 4,
+     "survived": 9,
+     "dead_region": 8,
+     "assumption": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 7,
+     "survived": 3,
+     "dead_region": 2,
+     "safety": 2,
+     "assumption": 2
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 4,
+     "survived": 4,
+     "dead_region": 3
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 3,
+     "survived": 2,
+     "runtime": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 1,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 3,
+     "config": 2,
+     "survived": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 3,
+     "survived": 2,
+     "safety": 1,
+     "dead_region": 1,
+     "subsuming": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 2,
+     "timeout": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 9,
+     "runtime": 9,
+     "dead_region": 4
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 7,
+     "runtime": 7,
+     "dead_region": 3
+    },
+    "COI(P\u2192~P)": {
+     "generated": 32,
+     "survived": 16,
+     "runtime": 6,
+     "dead_region": 14,
+     "config": 2,
+     "safety": 2,
+     "assumption": 6
+    }
+   }
+  },
+  {
+   "spec": "StandardRaft",
+   "mutants": 522,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 86637,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 5,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 270,
+    "survived": 168,
+    "safety": 77,
+    "timeout": 3,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 445,
+    "oracle": 64,
+    "dead": 11,
+    "config": 2
+   },
+   "killed": 77,
+   "survived": 168,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 31.428571428571427,
+    "strict (violations only)": 31.428571428571427,
+    "covered (excl. dead + config regions)": 32.9059829059829,
+    "lenient covered (runtime errors as kills)": 68.72509960159363,
+    "timeout lower bound (covered)": 32.48945147679325,
+    "timeout upper bound (covered)": 33.755274261603375,
+    "behaviour region": 20.441988950276244,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 39.784946236559136
+   },
+   "counts": {
+    "K": 77,
+    "S": 168,
+    "A": 0,
+    "Kc": 77,
+    "Sc": 157,
+    "Tc": 3,
+    "Rc": 268,
+    "Kb": 37,
+    "Sb": 144,
+    "blind": 88,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 52,
+    "expanding": 50,
+    "state_equivalent": 36,
+    "oracle_slack": 13,
+    "dead": 9,
+    "unclassified": 5,
+    "config": 2,
+    "small_scope": 1
+   },
+   "progress_lost": 40,
+   "progress_lost_all": 39,
+   "lost_by_goal": {
+    "FollowerLearnsCommit": 39,
+    "SomeValueAcked": 40
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 77,
+    "killable": 77,
+    "distinct_vectors": 6,
+    "subsuming": 3,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|595|4",
+     "COD(~\u2192drop)|574|4",
+     "LVR(TRUE\u2192FALSE)|559|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "CommittedEntriesReachMajority": 0.3333333333333333,
+     "LeaderHasAllAckedValues": 0.3333333333333333,
+     "NoLogDivergence": 0.3333333333333333
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 87,
+     "runtime": 47,
+     "survived": 29,
+     "safety": 10,
+     "dead_region": 1,
+     "timeout": 1
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 6,
+     "runtime": 3,
+     "survived": 1,
+     "safety": 2
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 5,
+     "safety": 1,
+     "survived": 4
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 5,
+     "runtime": 1,
+     "survived": 4
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 13,
+     "survived": 8,
+     "runtime": 3,
+     "safety": 2
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 5,
+     "runtime": 1,
+     "safety": 2,
+     "survived": 2
+    },
+    "ROR(<\u2192>)": {
+     "generated": 5,
+     "survived": 4,
+     "runtime": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 5,
+     "runtime": 2,
+     "survived": 3
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 11,
+     "survived": 6,
+     "safety": 5,
+     "dead_region": 1
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 3,
+     "survived": 3
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 7,
+     "survived": 7
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 18,
+     "runtime": 6,
+     "survived": 8,
+     "safety": 4
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 1,
+     "config": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 6,
+     "safety": 1,
+     "runtime": 3,
+     "survived": 1,
+     "config": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 7,
+     "safety": 6,
+     "survived": 1,
+     "subsuming": 1
+    },
+    "AOR(+\u2192-)": {
+     "generated": 13,
+     "runtime": 4,
+     "survived": 8,
+     "safety": 1,
+     "dead_region": 1,
+     "subsuming": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 5,
+     "survived": 1,
+     "safety": 3,
+     "runtime": 1
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 7,
+     "safety": 6,
+     "survived": 1,
+     "subsuming": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 8,
+     "survived": 7,
+     "safety": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 53,
+     "runtime": 53,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 32,
+     "runtime": 32,
+     "dead_region": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 211,
+     "runtime": 113,
+     "survived": 63,
+     "safety": 32,
+     "dead_region": 6,
+     "timeout": 2,
+     "config": 1
+    }
+   }
+  },
+  {
+   "spec": "SwarmKit",
+   "mutants": 318,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 5190,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 1,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 131,
+    "survived": 147,
+    "timeout": 5,
+    "safety": 30,
+    "assumption": 2,
+    "config": 3
+   },
+   "regions": {
+    "behaviour": 223,
+    "dead": 62,
+    "oracle": 28,
+    "config": 5
+   },
+   "killed": 30,
+   "survived": 147,
+   "assumption_kills": 2,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 17.877094972067038,
+    "strict (violations only)": 16.949152542372882,
+    "covered (excl. dead + config regions)": 26.31578947368421,
+    "lenient covered (runtime errors as kills)": 65.4320987654321,
+    "timeout lower bound (covered)": 25.210084033613445,
+    "timeout upper bound (covered)": 29.41176470588235,
+    "behaviour region": 5.813953488372093,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 16.666666666666668
+   },
+   "counts": {
+    "K": 30,
+    "S": 147,
+    "A": 2,
+    "Kc": 30,
+    "Sc": 84,
+    "Tc": 5,
+    "Rc": 129,
+    "Kb": 5,
+    "Sb": 81,
+    "blind": 56,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 20,
+    "expanding": 24,
+    "dead": 62,
+    "state_equivalent": 36,
+    "oracle_slack": 3,
+    "unclassified": 1,
+    "config": 1
+   },
+   "progress_lost": 9,
+   "progress_lost_all": 9,
+   "lost_by_goal": {
+    "SomeTaskRunning": 9
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 30,
+    "killable": 30,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|100|158",
+     "COI(P\u2192~P)|384|81"
+    ],
+    "per_invariant_subsuming_score": {
+     "Inv": 0.5,
+     "TypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 39,
+     "runtime": 11,
+     "survived": 20,
+     "timeout": 2,
+     "safety": 6,
+     "dead_region": 8
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 2,
+     "survived": 1,
+     "safety": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 1,
+     "assumption": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 7,
+     "runtime": 1,
+     "survived": 2,
+     "dead_region": 1,
+     "safety": 3,
+     "assumption": 1
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 7,
+     "survived": 6,
+     "dead_region": 3,
+     "safety": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 23,
+     "survived": 6,
+     "runtime": 17
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 8,
+     "survived": 7,
+     "dead_region": 7,
+     "config": 1
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 8,
+     "survived": 7,
+     "dead_region": 7,
+     "config": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 6
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 3,
+     "survived": 1,
+     "safety": 2
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 3,
+     "runtime": 1,
+     "safety": 2
+    },
+    "COR(\\equiv\u2192=>)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 11,
+     "runtime": 8,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 2
+    },
+    "AOR(+\u2192-)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 5,
+     "survived": 5,
+     "dead_region": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 3,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 3,
+     "survived": 3
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 1,
+     "runtime": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 161,
+     "runtime": 91,
+     "survived": 52,
+     "dead_region": 14,
+     "timeout": 3,
+     "safety": 14,
+     "config": 1,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "TCommit",
+   "mutants": 45,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 34,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "survived": 19,
+    "runtime": 12,
+    "safety": 10,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 29,
+    "oracle": 7,
+    "dead": 9
+   },
+   "killed": 10,
+   "survived": 19,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 34.48275862068966,
+    "strict (violations only)": 34.48275862068966,
+    "covered (excl. dead + config regions)": 50.0,
+    "lenient covered (runtime errors as kills)": 68.75,
+    "timeout lower bound (covered)": 50.0,
+    "timeout upper bound (covered)": 50.0,
+    "behaviour region": 30.76923076923077,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 100.0
+   },
+   "counts": {
+    "K": 10,
+    "S": 19,
+    "A": 0,
+    "Kc": 10,
+    "Sc": 10,
+    "Tc": 0,
+    "Rc": 12,
+    "Kb": 4,
+    "Sb": 9,
+    "blind": 9,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 7,
+    "state_equivalent": 2,
+    "oracle_slack": 1,
+    "dead": 9
+   },
+   "progress_lost": 5,
+   "progress_lost_all": 0,
+   "lost_by_goal": {
+    "SomeRMAborted": 3,
+    "SomeRMCommitted": 2
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 10,
+    "killable": 10,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "COD(~\u2192drop)|59|0",
+     "ROR(\\in\u2192\\notin)|9|0"
+    ],
+    "per_invariant_subsuming_score": {
+     "TCConsistent": 0.5,
+     "TCTypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 8,
+     "survived": 2,
+     "runtime": 4,
+     "safety": 2
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 3,
+     "safety": 1,
+     "survived": 2,
+     "subsuming": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 3,
+     "safety": 2,
+     "survived": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COD(~\u2192drop)": {
+     "generated": 1,
+     "safety": 1,
+     "subsuming": 1
+    },
+    "COI(P\u2192~P)": {
+     "generated": 20,
+     "runtime": 8,
+     "survived": 7,
+     "safety": 4,
+     "config": 1,
+     "dead_region": 4
+    }
+   }
+  },
+  {
+   "spec": "TwoPhase",
+   "mutants": 99,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 288,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 0,
+   "symmetry": false,
+   "kinds": {
+    "runtime": 49,
+    "survived": 25,
+    "deadlock": 12,
+    "safety": 9,
+    "config": 4
+   },
+   "regions": {
+    "behaviour": 79,
+    "oracle": 10,
+    "dead": 10
+   },
+   "killed": 21,
+   "survived": 25,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 45.65217391304348,
+    "strict (violations only)": 45.65217391304348,
+    "covered (excl. dead + config regions)": 58.333333333333336,
+    "lenient covered (runtime errors as kills)": 82.3529411764706,
+    "timeout lower bound (covered)": 58.333333333333336,
+    "timeout upper bound (covered)": 58.333333333333336,
+    "behaviour region": 44.44444444444444,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 57.142857142857146
+   },
+   "counts": {
+    "K": 21,
+    "S": 25,
+    "A": 0,
+    "Kc": 21,
+    "Sc": 15,
+    "Tc": 0,
+    "Rc": 49,
+    "Kb": 12,
+    "Sb": 15,
+    "blind": 6,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "expanding": 9,
+    "state_equivalent": 2,
+    "restricting": 4,
+    "dead": 10
+   },
+   "progress_lost": 4,
+   "progress_lost_all": 0,
+   "lost_by_goal": {
+    "SomeRMCommitted": 4
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": true,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 21,
+    "killable": 21,
+    "distinct_vectors": 2,
+    "subsuming": 2,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|126|41",
+     "COI(P\u2192~P)|57|44"
+    ],
+    "per_invariant_subsuming_score": {
+     "<deadlock>": 0.5,
+     "TPTypeOK": 0.5
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 20,
+     "runtime": 14,
+     "survived": 5,
+     "deadlock": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 5,
+     "deadlock": 2,
+     "survived": 1,
+     "safety": 2
+    },
+    "ROR(\\subseteq\u2192\\in)": {
+     "generated": 2,
+     "safety": 1,
+     "runtime": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 1,
+     "deadlock": 1
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "config": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 2,
+     "survived": 2,
+     "dead_region": 2
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 1,
+     "config": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 5,
+     "safety": 1,
+     "deadlock": 3,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 5,
+     "safety": 1,
+     "survived": 2,
+     "deadlock": 2
+    },
+    "COI(P\u2192~P)": {
+     "generated": 52,
+     "deadlock": 3,
+     "runtime": 34,
+     "survived": 10,
+     "config": 1,
+     "safety": 4,
+     "dead_region": 4,
+     "subsuming": 2
+    }
+   }
+  },
+  {
+   "spec": "VSR",
+   "mutants": 669,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 79879,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 46,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 351,
+    "safety": 23,
+    "survived": 221,
+    "timeout": 74
+   },
+   "regions": {
+    "behaviour": 601,
+    "dead": 50,
+    "oracle": 14,
+    "config": 4
+   },
+   "killed": 23,
+   "survived": 221,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 9.426229508196721,
+    "strict (violations only)": 9.426229508196721,
+    "covered (excl. dead + config regions)": 10.74766355140187,
+    "lenient covered (runtime errors as kills)": 65.70915619389586,
+    "timeout lower bound (covered)": 8.455882352941176,
+    "timeout upper bound (covered)": 29.779411764705884,
+    "behaviour region": 5.472636815920398,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 14.102564102564102
+   },
+   "counts": {
+    "K": 23,
+    "S": 221,
+    "A": 0,
+    "Kc": 23,
+    "Sc": 191,
+    "Tc": 58,
+    "Rc": 343,
+    "Kb": 11,
+    "Sb": 190,
+    "blind": 123,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "restricting": 61,
+    "expanding": 49,
+    "state_equivalent": 62,
+    "dead": 28,
+    "unclassified": 18,
+    "config": 2,
+    "oracle_slack": 1
+   },
+   "progress_lost": 44,
+   "progress_lost_all": 3,
+   "lost_by_goal": {
+    "ViewChangeCompleted": 26,
+    "WriteAcknowledged": 21
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 23,
+    "killable": 23,
+    "distinct_vectors": 1,
+    "subsuming": 1,
+    "subsuming_sites": [
+     "AOR(+\u2192-)|471|10"
+    ],
+    "per_invariant_subsuming_score": {
+     "AcknowledgedWriteNotLost": 1.0
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 145,
+     "runtime": 80,
+     "safety": 5,
+     "survived": 43,
+     "timeout": 17,
+     "dead_region": 5
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 5,
+     "survived": 3,
+     "timeout": 2,
+     "dead_region": 1
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 4,
+     "timeout": 1,
+     "survived": 2,
+     "safety": 1
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 5,
+     "survived": 3,
+     "timeout": 2
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 14,
+     "timeout": 5,
+     "survived": 5,
+     "runtime": 3,
+     "safety": 1
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 6,
+     "survived": 6,
+     "dead_region": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 4,
+     "survived": 2,
+     "timeout": 2
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 5,
+     "timeout": 2,
+     "survived": 2,
+     "runtime": 1
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 6,
+     "survived": 3,
+     "timeout": 3,
+     "dead_region": 2
+    },
+    "ROR(\\notin\u2192\\in)": {
+     "generated": 4,
+     "timeout": 1,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 4,
+     "survived": 1,
+     "dead_region": 3,
+     "timeout": 2,
+     "safety": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 27,
+     "survived": 9,
+     "runtime": 12,
+     "dead_region": 1,
+     "timeout": 3,
+     "safety": 3
+    },
+    "TOR([]\u2192<>)": {
+     "generated": 2,
+     "timeout": 2,
+     "dead_region": 2
+    },
+    "TOR(<>\u2192[])": {
+     "generated": 1,
+     "survived": 1,
+     "dead_region": 1
+    },
+    "TOD([]\u2192drop)": {
+     "generated": 2,
+     "survived": 1,
+     "dead_region": 2,
+     "timeout": 1
+    },
+    "TOD(<>\u2192drop)": {
+     "generated": 1,
+     "timeout": 1,
+     "dead_region": 1
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 3,
+     "runtime": 1,
+     "timeout": 2,
+     "dead_region": 2
+    },
+    "COD(~\u2192drop)": {
+     "generated": 7,
+     "survived": 2,
+     "dead_region": 1,
+     "runtime": 2,
+     "timeout": 3
+    },
+    "AOR(+\u2192-)": {
+     "generated": 18,
+     "survived": 7,
+     "timeout": 7,
+     "runtime": 3,
+     "safety": 1,
+     "dead_region": 1,
+     "subsuming": 1
+    },
+    "AOR(-\u2192+)": {
+     "generated": 3,
+     "timeout": 3
+    },
+    "AOR(\\div\u2192*)": {
+     "generated": 5,
+     "survived": 4,
+     "timeout": 1,
+     "dead_region": 1
+    },
+    "AOR(\\div\u2192%)": {
+     "generated": 5,
+     "timeout": 2,
+     "survived": 3,
+     "dead_region": 1
+    },
+    "AOR(%\u2192\\div)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 4,
+     "timeout": 2,
+     "survived": 2
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 4,
+     "survived": 2,
+     "timeout": 2
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 9,
+     "survived": 6,
+     "timeout": 2,
+     "dead_region": 2,
+     "safety": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 12,
+     "survived": 10,
+     "safety": 2,
+     "dead_region": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 56,
+     "runtime": 56,
+     "dead_region": 3
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 37,
+     "runtime": 37,
+     "dead_region": 3
+    },
+    "COI(P\u2192~P)": {
+     "generated": 270,
+     "runtime": 156,
+     "survived": 100,
+     "timeout": 6,
+     "dead_region": 15,
+     "safety": 8
+    }
+   }
+  },
+  {
+   "spec": "ZenWithTerms",
+   "mutants": 471,
+   "baseline": {
+    "outcome": "CLEAN",
+    "violated": "",
+    "exit_code": 0,
+    "distinct_states": 128831,
+    "fingerprints": -1
+   },
+   "resolved_timeouts": 45,
+   "symmetry": true,
+   "kinds": {
+    "runtime": 200,
+    "survived": 119,
+    "safety": 139,
+    "assert": 13
+   },
+   "regions": {
+    "behaviour": 275,
+    "oracle": 164,
+    "config": 21,
+    "dead": 11
+   },
+   "killed": 152,
+   "survived": 119,
+   "assumption_kills": 0,
+   "ladder": {
+    "raw (engine; assumption kills counted)": 56.08856088560886,
+    "strict (violations only)": 56.08856088560886,
+    "covered (excl. dead + config regions)": 58.91472868217054,
+    "lenient covered (runtime errors as kills)": 75.85421412300683,
+    "timeout lower bound (covered)": 58.91472868217054,
+    "timeout upper bound (covered)": 58.91472868217054,
+    "behaviour region": 38.63636363636363,
+    "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 56.043956043956044
+   },
+   "counts": {
+    "K": 152,
+    "S": 119,
+    "A": 0,
+    "Kc": 152,
+    "Sc": 106,
+    "Tc": 0,
+    "Rc": 181,
+    "Kb": 51,
+    "Sb": 81,
+    "blind": 41,
+    "diffed": 1
+   },
+   "survivor_classes": {
+    "unclassified": 31,
+    "restricting": 41,
+    "oracle_slack": 25,
+    "expanding": 9,
+    "config": 13
+   },
+   "progress_lost": 24,
+   "progress_lost_all": 19,
+   "lost_by_goal": {
+    "ReconfigCommitted": 24,
+    "ValueCommitted": 19
+   },
+   "followups": {
+    "state_diff": true,
+    "witness": true,
+    "large": false,
+    "killvec": true
+   },
+   "subsumption": {
+    "sampled": 72,
+    "killable": 72,
+    "distinct_vectors": 21,
+    "subsuming": 11,
+    "subsuming_sites": [
+     "COI(P\u2192~P)|144|145",
+     "COI(P\u2192~P)|220|41",
+     "COI(P\u2192~P)|291|30",
+     "COI(P\u2192~P)|298|95",
+     "COI(P\u2192~P)|316|108",
+     "COI(P\u2192~P)|323|101",
+     "COI(P\u2192~P)|332|173",
+     "COI(P\u2192~P)|341|161",
+     "COI(P\u2192~P)|362|179",
+     "LVR(FALSE\u2192TRUE)|97|4",
+     "QOR(\\A\u2192\\E, bounded)|310|11"
+    ],
+    "per_invariant_subsuming_score": {
+     "<assert>": 0.09090909090909091,
+     "CommitHasQuorumVsPreviousCommittedConfiguration": 0.09090909090909091,
+     "CommittedValuesDescendantsFromCommittedValues": 0.09090909090909091,
+     "CommittedValuesDescendantsFromInitialValue": 0.09090909090909091,
+     "DescendantRelationIsStrictlyOrdered": 0.09090909090909091,
+     "DescendantRelationIsTransitive": 0.09090909090909091,
+     "LogMatching": 0.09090909090909091,
+     "NewerOpsBasedOnOlderCommittedOps": 0.09090909090909091,
+     "OneMasterPerTerm": 0.09090909090909091,
+     "P2bInvariant": 0.09090909090909091,
+     "SingleNodeInvariant": 0.09090909090909091
+    }
+   },
+   "per_operator": {
+    "ROR(=\u2192/=)": {
+     "generated": 104,
+     "runtime": 60,
+     "survived": 16,
+     "safety": 20,
+     "assert": 8
+    },
+    "ROR(/=\u2192=)": {
+     "generated": 7,
+     "assert": 3,
+     "survived": 1,
+     "safety": 3
+    },
+    "ROR(<\u2192\\leq)": {
+     "generated": 2,
+     "survived": 2
+    },
+    "ROR(\\leq\u2192<)": {
+     "generated": 8,
+     "safety": 3,
+     "survived": 5
+    },
+    "ROR(>\u2192\\geq)": {
+     "generated": 7,
+     "safety": 5,
+     "survived": 2
+    },
+    "ROR(\\geq\u2192>)": {
+     "generated": 2,
+     "safety": 1,
+     "survived": 1
+    },
+    "ROR(<\u2192>)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "ROR(\\leq\u2192\\geq)": {
+     "generated": 8,
+     "safety": 2,
+     "survived": 6
+    },
+    "ROR(\\in\u2192\\notin)": {
+     "generated": 9,
+     "runtime": 4,
+     "safety": 3,
+     "survived": 2
+    },
+    "QOR(\\A\u2192\\E, bounded)": {
+     "generated": 14,
+     "safety": 9,
+     "survived": 5,
+     "subsuming": 1
+    },
+    "QOR(\\E\u2192\\A, bounded)": {
+     "generated": 17,
+     "survived": 12,
+     "runtime": 4,
+     "safety": 1
+    },
+    "COR(=>\u2192\\land)": {
+     "generated": 16,
+     "survived": 3,
+     "safety": 13
+    },
+    "COR(=>\u2192\\lor)": {
+     "generated": 16,
+     "survived": 3,
+     "safety": 5,
+     "runtime": 8
+    },
+    "COR(\\land\u2192=>)": {
+     "generated": 2,
+     "safety": 2
+    },
+    "AOR(*\u2192+)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "AOR(*\u2192\\div)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\union\u2192\\intersect)": {
+     "generated": 9,
+     "survived": 7,
+     "safety": 2
+    },
+    "SOR(\\intersect\u2192\\union)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "SOR(\\union\u2192\\)": {
+     "generated": 9,
+     "survived": 7,
+     "safety": 2
+    },
+    "SOR(\\intersect\u2192\\)": {
+     "generated": 1,
+     "safety": 1
+    },
+    "LVR(TRUE\u2192FALSE)": {
+     "generated": 1,
+     "survived": 1
+    },
+    "LVR(FALSE\u2192TRUE)": {
+     "generated": 7,
+     "survived": 1,
+     "safety": 5,
+     "assert": 1,
+     "subsuming": 1
+    },
+    "LVR(n\u2192n+1)": {
+     "generated": 22,
+     "runtime": 22,
+     "dead_region": 7
+    },
+    "LVR(n\u2192n-1)": {
+     "generated": 9,
+     "runtime": 9,
+     "dead_region": 4
+    },
+    "COI(P\u2192~P)": {
+     "generated": 196,
+     "runtime": 93,
+     "survived": 45,
+     "safety": 57,
+     "assert": 1,
+     "subsuming": 9
+    }
+   }
+  }
+ ],
+ "pooled": {
+  "raw (engine; assumption kills counted)": 33.14697926059513,
+  "strict (violations only)": 31.42804291527932,
+  "covered (excl. dead + config regions)": 44.19875130072841,
+  "lenient covered (runtime errors as kills)": 72.07758396250976,
+  "timeout lower bound (covered)": 43.13277481594313,
+  "timeout upper bound (covered)": 45.54455445544554,
+  "behaviour region": 26.701570680628272,
+  "behaviour, invariant-reachable (excl. state-equivalent + restricting)": 55.56420233463035
+ }
+}

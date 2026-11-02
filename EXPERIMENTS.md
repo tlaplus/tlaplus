@@ -836,6 +836,30 @@ those constants reconstructed — deferred.
 table (E6) and per-operator table (E3) across all 30 specs; refresh
 `docs/module-coverage-statistics.md`.
 
+## E10 — Real-system corpus evaluation under the new methodology (2026-11-02)
+
+**Goal.** First full evaluation of the 37-spec real-system corpus following `EVALUATION.md`: mutation
+statistics with the score ladder and survivor taxonomy, detection of the 20 seeded historical bugs, and
+discovery of specification weaknesses from survivors.
+
+**Run.** `results/2026-11-02_eval/` (campaign at `f4c6fcd83`, 13,421 mutants, `-workers 1`, 60 s/mutant,
+5 specs in parallel) + follow-up passes (timeouts, state diff, witnesses, larger bounds, kill vectors) +
+`evaluate.py faults --campaigns`. Write-up: **`RESULTS.md`**; versioned tables: `evaluation/2026-11-02/`.
+
+**Headline numbers.** Pooled strict score 31.4%, covered (excl. dead/config) 44.2% (median 47.9%);
+56.5% runtime errors, 61% of them from numeric LVR. Of 3,707 survivors only 13% are oracle-gap
+candidates (`expanding`); 38% are in dead code and 38% are state-equivalent or behaviour-restricting
+(invariant-blind by construction); 505 survivors lose a protocol goal. 1,619 killed mutants → 147
+distinct kill vectors, 95 subsuming. Covered score correlates with the number of invariants
+(Spearman ρ = 0.42, p = 0.012). 7/17 seeded model faults are caught by the corpus oracle (all coupled
+to mutants), 4 more under their discovery config; the 2 genuinely weaker oracle faults (FPaxos `Decided`,
+Huang vacuous `Safe`) lower the score by 9–11 points.
+
+**Findings.** The unmodified tlaplus/Examples MultiPaxos-SMR spec violates replica agreement on
+committed slots with its own 3-replica model (stale ex-leader commits on a ballot-less `CommitNotice`);
+oracle gaps with missing properties identified for TwoPhase, AcpSb, NbacgGuer01, MultiPaxos,
+CrdbParallelCommits, SwarmKit and the Raft family (`RESULTS.md` §6).
+
 ## Last Updated
 
 2026-09-28 — **E9 corpus growth (batch 3)**: +5 community-module specs (Ewd998,

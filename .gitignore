@@ -53,3 +53,6 @@ results/
 
 # Local drafts (supervisor updates, notes) — not tracked for now
 docs/
+
+# Curated evaluation summaries (raw data stays in results/)
+!evaluation/**/*.csv

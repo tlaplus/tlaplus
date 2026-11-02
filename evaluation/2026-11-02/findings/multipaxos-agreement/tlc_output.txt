@@ -1,0 +1,905 @@
+TLC2 Version 2026.11.02.033000 (rev: ${git.shortRevision})
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 101 and seed -7646058968090639171 with 2 workers on 10 cores with 3072MB heap and 64MB offheap memory [pid: 782] (Mac OS X 26.6.1 aarch64, Amazon.com Inc. 11.0.22 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/berkay/.copilot/session-state/7ba73a5f-aff6-46fb-9ffa-f76fd40f68b5/files/verify_mp/upstream/MultiPaxos_MC.tla
+Parsing file /Users/berkay/.copilot/session-state/7ba73a5f-aff6-46fb-9ffa-f76fd40f68b5/files/verify_mp/upstream/MultiPaxos.tla
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-14589957811818041973/FiniteSets.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-14589957811818041973/Sequences.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-14589957811818041973/Integers.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-14589957811818041973/TLC.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-14589957811818041973/Naturals.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Integers
+Semantic processing of module TLC
+Semantic processing of module MultiPaxos
+Semantic processing of module MultiPaxos_MC
+Linting of module MultiPaxos
+Linting of module MultiPaxos_MC
+Starting... (2026-11-02 11:24:59)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-02 11:25:00.
+Error: Invariant CommittedAgreement is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> "none",
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 0 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> "none",
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 0 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> "none",
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 0 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = {}
+
+State 2: <rloop(s1) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> "none",
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 0 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> "none",
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 0 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ] }
+
+State 3: <rloop(s2) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> "none",
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 0 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ] }
+
+State 4: <rloop(s3) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 1 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ] }
+
+State 5: <rloop(s3) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ] }
+
+State 6: <rloop(s1) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ] }
+
+State 7: <rloop(s2) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ] }
+
+State 8: <rloop(s2) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<[type |-> "Req", cmd |-> w1]>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1] }
+
+State 9: <rloop(s2) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<[type |-> "Req", cmd |-> w1], [type |-> "Req", cmd |-> r1]>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 2],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 2, src |-> s2, slot |-> 2] }
+
+State 10: <rloop(s3) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<w1, r1>>
+/\ observed = <<[type |-> "Req", cmd |-> w1], [type |-> "Req", cmd |-> r1]>>
+/\ msgs = { [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s3, slot |-> 1],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 2, src |-> s2, slot |-> 2] }
+
+State 11: <rloop(s2) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Committed",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> w1,
+        commitUpTo |-> 1,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<r1>>
+/\ observed = << [type |-> "Req", cmd |-> w1],
+   [type |-> "Req", cmd |-> r1],
+   [type |-> "Ack", cmd |-> w1, val |-> "nil"] >>
+/\ msgs = { [type |-> "CommitNotice", upto |-> 1],
+  [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s3, slot |-> 1],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 2, src |-> s2, slot |-> 2] }
+
+State 12: <rloop(s1) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 1] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s1,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 1 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Committed",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> w1,
+        commitUpTo |-> 1,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<r1>>
+/\ observed = << [type |-> "Req", cmd |-> w1],
+   [type |-> "Req", cmd |-> r1],
+   [type |-> "Ack", cmd |-> w1, val |-> "nil"] >>
+/\ msgs = { [type |-> "CommitNotice", upto |-> 1],
+  [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 1, src |-> s1, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s3, slot |-> 1],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 1, src |-> s1, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 2, src |-> s2, slot |-> 2] }
+
+State 13: <rloop(s1) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 1] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 1,
+        balMaxKnown |-> 2 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Committed",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> w1,
+        commitUpTo |-> 1,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<r1>>
+/\ observed = << [type |-> "Req", cmd |-> w1],
+   [type |-> "Req", cmd |-> r1],
+   [type |-> "Ack", cmd |-> w1, val |-> "nil"] >>
+/\ msgs = { [type |-> "CommitNotice", upto |-> 1],
+  [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 1, src |-> s1, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s1, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s3, slot |-> 1],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 1, src |-> s1, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 2, src |-> s2, slot |-> 2] }
+
+State 14: <rloop(s1) line 459, col 16 to line 568, col 74 of module MultiPaxos>
+/\ node = ( s1 :>
+      [ insts |->
+            << [ cmd |-> r1,
+                 status |-> "Committed",
+                 voted |-> [cmd |-> r1, bal |-> 1] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 1,
+        balPrepared |-> 1,
+        balMaxKnown |-> 2 ] @@
+  s2 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Committed",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> r1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> r1, bal |-> 2] ] >>,
+        leader |-> s2,
+        kvalue |-> w1,
+        commitUpTo |-> 1,
+        balPrepared |-> 2,
+        balMaxKnown |-> 2 ] @@
+  s3 :>
+      [ insts |->
+            << [ cmd |-> w1,
+                 status |-> "Accepting",
+                 voted |-> [cmd |-> w1, bal |-> 2] ],
+               [ cmd |-> "nil",
+                 status |-> "Empty",
+                 voted |-> [cmd |-> "nil", bal |-> 0] ] >>,
+        leader |-> s2,
+        kvalue |-> "nil",
+        commitUpTo |-> 0,
+        balPrepared |-> 0,
+        balMaxKnown |-> 2 ] )
+/\ pc = (s1 :> "rloop" @@ s2 :> "rloop" @@ s3 :> "rloop")
+/\ pending = <<r1>>
+/\ observed = << [type |-> "Req", cmd |-> w1],
+   [type |-> "Req", cmd |-> r1],
+   [type |-> "Ack", cmd |-> w1, val |-> "nil"] >>
+/\ msgs = { [type |-> "CommitNotice", upto |-> 1],
+  [type |-> "Prepare", bal |-> 1, src |-> s1],
+  [type |-> "Prepare", bal |-> 2, src |-> s2],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s1,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 1,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s2,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [ type |-> "PrepareReply",
+    bal |-> 2,
+    src |-> s3,
+    votes |-> <<[cmd |-> "nil", bal |-> 0], [cmd |-> "nil", bal |-> 0]>> ],
+  [type |-> "AcceptReply", bal |-> 1, src |-> s1, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s1, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s2, slot |-> 2],
+  [type |-> "AcceptReply", bal |-> 2, src |-> s3, slot |-> 1],
+  [type |-> "Accept", cmd |-> w1, bal |-> 2, src |-> s2, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 1, src |-> s1, slot |-> 1],
+  [type |-> "Accept", cmd |-> r1, bal |-> 2, src |-> s2, slot |-> 2] }
+
+19933 states generated, 10339 distinct states found, 5210 states left on queue.
+The depth of the complete state graph search is 14.
+Finished in 01s at (2026-11-02 11:25:01)
