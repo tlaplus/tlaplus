@@ -2,13 +2,133 @@
 
 ## Current Goal
 
-Research into mutation testing of TLA+ specifications. Infrastructure is now complete
-for per-site mutation campaigns: enumerate all operator-swap sites in a spec, run TLC
-independently on each mutant, and report kill/survive rates.
+Research into mutation testing of TLA+ specifications, as a way to assess whether a spec's
+invariants/properties are strong enough (invariant adequacy). The infrastructure is complete; the focus
+is now the **research paper** (see "Open items / next steps" under Session 8). Central message:
+*model checking tells us whether a spec satisfies the properties we wrote; mutation testing — with an
+analysis of why mutants survive — tells us whether those properties are strong enough, and where not.*
+
 
 ## Current State
 
-Branch `transformer-develop`.
+Branch `transformer-develop` (this work on worktree branch `agents/repo-status-check-doc-review`,
+based on `transformer-develop`, **27 commits ahead of `origin/transformer-develop`, UNPUSHED**).
+
+### Session 8 (2026-11-02) — real-system corpus, evaluation methodology, full E10 run (committed, UNPUSHED)
+
+Large session. Commits `ed5dbdef8`..`5394c20cf` (10 commits) on worktree branch
+`agents/repo-status-check-doc-review`. Nothing pushed. The main checkout at
+`/Users/berkay/Documents/Research/tlaplus-spec-transformer` is a *separate worktree* still on
+`d017fbe48` without these changes — this work lives only in the
+`...worktrees/repo-status-check-doc-review` checkout.
+
+**What changed (read these docs first):**
+- **`RESULTS.md`** — the full E10 evaluation write-up (answers "what did we find"). Sections: scores,
+  survivor taxonomy, seeded-fault detection, discovered specification weaknesses, §6.5 upstream status.
+- **`EVALUATION.md`** — the methodology the scripts implement (score ladder, survivor classes, witnesses,
+  kill vectors, real-fault coupling), with citations.
+- **`EXPERIMENTS.md` E10** — ledger entry pointing at `RESULTS.md`.
+- **`evaluation/2026-11-02/`** — versioned summary tables + `findings/` (MultiPaxos bug evidence,
+  CRDB upstream-oracle verification) + `case-studies/`. Raw per-mutant data is in the **git-ignored**
+  `results/2026-11-02_eval/`.
+
+**Corpus (`configs/corpus.json`): n=31 → 37.** Dropped 11 toy/puzzle/demo specs (files kept on disk for
+E1/E2); added 17 real-system specs: StandardRaft, MongoStaticRaft, MongoDynamicRaft, KRaft, RaftMongo
+(Raft family), FPaxos/Paxos/FastPaxos/MultiPaxos, Percolator, KVsnap, CrdbStoreLiveness,
+CrdbParallelCommits, ZenWithTerms, SwarmKit, VSR, KafkaReplication. Each in `input/external/<Name>/` with
+a `SOURCE.md` (upstream URL @ commit, license, every modification). 35 specs have `witnesses` (reachable
+protocol goals), 28 have `cfg_large` (larger-bound config). FPaxos's upstream `Decided` (`\A`, nearly
+vacuous `Safety`) was corrected to `\E`.
+
+**Seeded real-fault ground truth: `configs/seeded_faults.json` (20 bugs).** Historical spec bugs
+re-introduced as `<Module>_seeded*.tla` next to the fixed specs (17 model, 3 oracle). Verified by
+`scripts/evaluate.py faults`.
+
+**Engine changes (`tlatools/.../src/tlc2/tool/`):**
+- `MutationEngine.java` — baseline check before every campaign (`--allow-failing-baseline` to override);
+  CSV gains `kind` (fine outcome), `region` (behaviour/oracle/config/dead, via new `SiteRegions.java`),
+  `violated`/`violated_all`, `distinct_states`, `states_new`/`states_missing`; `--state-diff` (reachable
+  fingerprint diff via new `StateFingerprintCollector.java`, installed through TLC `-dump class,...`,
+  `-fp 0` pinned); `--select-sites`; `--no-baseline`; `<csv>.meta.json` provenance; warns on
+  temporal-property configs.
+- `TransformingTLC.java` — the new flags.
+- `Worker.java` — under `-continue`, keep checking remaining invariants of a state (so kill vectors see
+  every violated invariant), and skip trace reconstruction when
+  `-Dtlc2.tool.Worker.continueWithoutTraces=true` (used for kill vectors).
+- `classify()` and KILLED/SURVIVED/ERROR/TIMEOUT are UNCHANGED — old CSVs/scripts still valid.
+
+**Scripts:**
+- **`scripts/build_engine.sh`** — compiles into private `target/mt-class` and snapshots
+  `dist/mutation-tools.jar`. **Always build with this and run with
+  `mutation-tools.jar:tla2tools.jar` on the classpath (engine jar FIRST).** Reason: the VS Code Java
+  extension recompiles `class/` mid-run and `tla2tools.jar` carries stale engine classes.
+- **`scripts/evaluate.py`** — subcommands: `timeouts`, `survivors` (state diff + witnesses + larger
+  bound), `killvec`, `report`, `sample`, `agreement`, `determinism`, `faults`, `inspect`, `stats`.
+  Budgeted (`--budget-minutes`) so follow-up passes don't run for hours.
+- **`scripts/mstats.py`** — dependency-free stats (Wilson CI, Cohen's κ, Vargha-Delaney Â12, Wilcoxon,
+  Mann-Whitney, Spearman, Holm), validated against SciPy/sklearn/statsmodels.
+- **`scripts/run_campaign_corpus.sh`** — `--jobs N` (parallel specs), `--follow-up` (runs the whole
+  pipeline), `--workers`, `-Xmx` cap. One-command full run:
+  `scripts/build_engine.sh && scripts/run_campaign_corpus.sh configs/corpus.json --jobs 5 --follow-up`.
+
+**E10 results (full 37-spec run, `results/2026-11-02_eval/`, commit `f4c6fcd83`, 13,421 mutants):**
+- Pooled strict score 31.4%, covered (excl. dead/config) 44.2% (median 47.9%). Covered score correlates
+  with #invariants (Spearman ρ=0.42, p=0.012).
+- 56.5% ERROR, 61% of it from numeric `LVR(n±1)` → **recommend dropping numeric LVR from the default set.**
+- 3,707 survivors: 38% dead-code, 38% state-equivalent/behaviour-restricting (invariant-blind by
+  construction), only **13% `expanding` = genuine oracle-gap candidates**.
+- 1,619 killed mutants → 147 distinct kill vectors, 95 subsuming (raw kill count over-reports ~11-18×).
+- **Seeded bugs:** of 17 model faults, corpus invariants catch 7 (8 with a larger bound — see below), 4
+  more only under their discovery config, 6 uncaught (1 is "no observable effect", 1 untested-expensive).
+  Of 3 oracle faults, **mutation testing exposes 2** (FPaxos `Decided`, Huang vacuous `Safe`: score drops
+  9-11 pts + distinguishing mutants). So "detected *because of* mutation testing" = **2**; the 11 behaviour
+  bugs TLC catches via existing invariants (mutation testing's role there is *coupling* evidence).
+- **Findings (survivor → candidate property → TLC-confirmed):** 1 new upstream spec bug — **MultiPaxos-SMR
+  (tlaplus/Examples HEAD) violates replica agreement** on its own 3-replica model (stale ex-leader commits
+  on a ballot-less CommitNotice; `Linearizability` misses it; evidence in
+  `evaluation/2026-11-02/findings/multipaxos-agreement/`, UNREPORTED upstream). Plus oracle gaps: **10
+  upstream specs** genuinely miss a property (MultiPaxos, TwoPhase, AcpSb, VSR are high-importance; see
+  `RESULTS.md` §6.5 table), and 3 more (NbacgGuer01, SwarmKit, CrdbParallelCommits) are only gaps in our
+  invariant-only corpus configs (upstream checks them via temporal properties we dropped).
+
+**Verified after the run (in §6.5):** all imported specs are still at upstream HEAD; the MultiPaxos bug
+and the 10 oracle gaps are present upstream now.
+
+### Open items / next steps for the paper and tool
+
+1. **Paper framing** (discussed with the intro-drafting agent): primary = mutation-based assessment of
+   invariant adequacy (approach A); methodological novelty = reachable-state comparison to classify
+   survivors (C); practical = 1 new bug + missing properties in real specs. Second key message: a raw
+   mutation score is misleading for specs (76% of survivors are un-killable by construction). Keep the
+   ERROR rate as an engineering note, not a result. **Do not claim "first TLA+ mutation tool"** without a
+   proper Scholar/DBLP search (our lit search was partial — Scholar/DBLP were blocked).
+2. **Human task:** 2-rater equivalence labelling of `evaluation/2026-11-02/equivalence_sample.csv` (200
+   stratified survivors), then `evaluate.py agreement` for κ + equivalent-adjusted score.
+3. **Report the MultiPaxos bug upstream** (tlaplus/Examples), with the evidence dir.
+4. **Add a liveness+deadlock oracle level** for specs that already define liveness properties (Huang,
+   SimpleAllocator, NbacgGuer01, DijkstraMutex, SwarmKit, AbaAsynByz, BcastByz) and a message-limit
+   `cfg_large` for ZenWithTerms, then re-run the affected seeded faults (would move SimpleAllocator /
+   Huang-idleldr / ZenWithTerms #34 from "discovery-only" to "caught"). NOTE: liveness configs need one
+   JVM per mutant (TLC keeps liveness state across in-process runs → false kills); `evaluate.py` already
+   does this for configs with `PROPERTY`s.
+5. **The "L1 oracle" experiment:** add the discovered missing properties (`RESULTS.md` §6.2/§6.4) as a
+   strengthened oracle level and re-run — a direct test of "stronger oracle → higher score" on real
+   systems.
+6. **Machine load caveat:** the E10 run shared a loaded machine (load 9-19 on 10 cores), inflating
+   timeouts; re-run on an idle machine for publication numbers.
+
+### Known gotchas (this session)
+
+- **Build/classpath:** always `scripts/build_engine.sh`; engine jar before `tla2tools.jar`. Using
+  `class/` directly breaks long runs (IDE recompiles it; `NoSuchMethodError` on synthetic accessors).
+- **Liveness in-process state:** configs with temporal `PROPERTY`s must run one mutant per JVM.
+- **`-continue` + kill vectors:** needs the `Worker.java` change (patched this session) to report *all*
+  violated invariants, not just the first.
+- **Numeric LVR** dominates ERROR and dead-code mutants.
+- **Agents deleting shared scratch:** two sub-agents' cleanup `find`s deleted peers' metadirs under the
+  session `files/casework/`; no repo files were touched and no results were lost, but scope agent cleanup
+  to their own dirs.
+
 
 ### Session 7 (2026-09-28) — research Tasks 2–5 (committed, UNPUSHED)
 
@@ -368,6 +488,17 @@ TransformingTLC.main()
 3. **Write unit tests** — blocked by pre-existing `test/tlc2/debug/` compile failures;
    assess a standalone test target for `GenericOpSwapOperator.enumerate()`.
 4. **Subsuming-operator / redundancy analysis** — needs multi-config data.
+
+## Last Updated
+
+2026-11-02 (session 8) — real-system corpus (n=37), evaluation methodology
+(`EVALUATION.md` + `scripts/evaluate.py`/`mstats.py`/`build_engine.sh`), 20 seeded
+real-fault ground truth (`configs/seeded_faults.json`), and the full E10 run
+(`RESULTS.md`, `evaluation/2026-11-02/`): 13,421 mutants; 1 new upstream bug
+(MultiPaxos-SMR replica divergence) + oracle gaps in 10 upstream specs; mutation
+testing exposes 2 of 3 seeded oracle faults; corpus invariants catch 7/17 seeded
+model faults (coupled to mutants). 10 commits on `agents/repo-status-check-doc-review`,
+27 ahead of origin, UNPUSHED. Next: see "Open items" above.
 
 ## Last Updated
 

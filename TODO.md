@@ -1,5 +1,22 @@
 # TODO
 
+## Session 8 follow-ups (2026-11-02; see HANDOFF.md "Open items" + RESULTS.md)
+
+- [ ] **Paper:** write intro/method/eval per the framing in HANDOFF.md (primary = invariant-adequacy
+  assessment; novelty = reachable-state survivor classification; practical = 1 new bug + missing
+  properties). Verify "first TLA+ mutation tool" on Scholar/DBLP before claiming it.
+- [ ] **Human:** 2-rater equivalence labelling of `evaluation/2026-11-02/equivalence_sample.csv`, then
+  `scripts/evaluate.py agreement` for κ + equivalent-adjusted score.
+- [ ] **Report MultiPaxos-SMR agreement bug upstream** (tlaplus/Examples) — evidence in
+  `evaluation/2026-11-02/findings/multipaxos-agreement/`.
+- [ ] **L1-oracle experiment:** add the discovered missing properties (RESULTS.md §6.2/§6.4) as a
+  strengthened oracle level and re-run — direct test of "stronger oracle → higher score".
+- [ ] **Liveness+deadlock oracle level** for specs defining liveness properties (Huang, SimpleAllocator,
+  NbacgGuer01, DijkstraMutex, SwarmKit, AbaAsynByz, BcastByz) + message-limit `cfg_large` for
+  ZenWithTerms; re-run affected seeded faults (one JVM per mutant for temporal configs).
+- [ ] **Drop numeric `LVR(n±1)` from the default operator set** (61% of ERROR, mostly dead-code).
+- [ ] Re-run E10 on an idle machine for publication-quality timeout numbers.
+
 ## High Priority
 
 - [ ] Add more mutation operators — e.g. `=`→`#` (equality flip), `P`→`~P` (predicate negation), `>`→`>=` (comparison weakening) — `tlc2/tool/impl/`
