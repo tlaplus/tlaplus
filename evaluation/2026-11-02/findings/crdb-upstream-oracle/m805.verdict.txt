@@ -1,0 +1,2 @@
+Error: Temporal property TemporalTxnRecordProperties was violated.
+903335 states generated, 325460 distinct states found, 58525 states left on queue.

@@ -104,6 +104,11 @@ code), `QOR(\E→\A)` 15.1%. COI is the most productive operator (669 kills, 48 
 
 ## 5. Seeded real faults (20)
 
+"Corpus oracle" = the invariants in the spec's corpus config (`configs/corpus.json` → `.cfg`), i.e. what
+every mutation campaign checks. It is invariant-only and often smaller than upstream's checked set
+(temporal/liveness properties were dropped on import). "Discovery config" = the per-fault config that
+reproduces how the bug was originally found (may add deadlock checking, temporal properties, wider bounds).
+
 | result | faults |
 |---|---|
 | detected by the corpus oracle (7/17 model faults) | CrdbParallelCommits #37866 (assert), Raft SERVER-22136, RaftMongo SERVER-39367, KafkaReplication KIP-320 first try / truncate-to-HW / KIP-101 / KIP-279 |
@@ -201,7 +206,38 @@ Side findings: the original VSR spec violates upstream's (commented-out) `Acknow
 Kafka spec can reach an empty ISR when there is no leader, so an unguarded "ISR never empty" invariant
 does not hold there.
 
-### 6.5 Side observation
+### 6.5 Status against the current upstream versions (checked 2026-11-02)
+
+All imported specs were pinned to the then-current upstream HEAD, which is still HEAD (tlaplus/Examples
+`0e32a03`, cockroach `d30c905`, swarmkit `074508b`, logless-reconfig `05178a7`, raft-tlaplus `69ad9d6`,
+kafka-specification `d68782b`, vsr-tlaplus `7566e8a`). Exceptions: RaftMongo is pinned at `f40449bb`
+(SERVER-39367 fix) while mongo-repl-tla HEAD is `7ea53f7` (2019) — the `AppendOplog` logic and the two
+checked rollback properties are unchanged there; the four retained specs (TwoPhase, AcpSb, NbacgGuer01,
+DijkstraMutex) match current tlaplus/Examples up to comments, line endings and our alias definitions.
+
+| finding | in current upstream? | upstream already checks a property that catches it? | importance |
+|---|---|---|---|
+| MultiPaxos agreement violation (§6.1) | **yes** (HEAD = `0e32a03`; no issue filed — only #121 addition, #224 lease PR) | no (only `Linearizability`) | **high** — replicas' state machines diverge |
+| MultiPaxos `AckedChosen` gap | yes | no | high |
+| TwoPhase `TCConsistent` | yes | **no** — stated as `THEOREM TPSpec => TC!TCSpec`, but `TwoPhase.cfg` checks only `TPTypeOK` | high (2PC consistency) |
+| AcpSb `AC1`/`AC2`/`AC3_1` | yes | **no** — defined as properties, but `ACP_SB_TLC.cfg` lists **none** (only the NB variant checks them) | high (atomic-commit agreement/validity) |
+| VSR `ViewOpUnique` (+ `OpNumberMatchesLog`) | yes | no (only `AcknowledgedWriteNotLost`; spec marked work-in-progress) | high / low |
+| RaftMongo `LogMatching` (+ `CommitPointMonotonic`) | yes (HEAD unchanged logic) | no (only the rollback properties) | medium / low |
+| Raft (simplified) `ElectionSafety`, `LogMatching`, `CommittedNeverRemoved` | yes for upstream RaftMongo's abstraction | no (only `NeverRollbackCommitted`) | medium — the model is deliberately abstract (`BecomePrimaryByMagic`) |
+| KRaft epoch-based log matching | yes | no (same invariants as ours) | medium (needs ≥ 3 elections) |
+| KafkaReplication `LeaderInIsr` (guarded) | yes | defined upstream but not usable as written (false initially), no upstream config | medium |
+| MongoStaticRaft `TermsOfEntriesGrowMonotonically` | yes | no | low–medium |
+| MongoDynamicRaft `ConfigsNonempty` | yes | no | low |
+| CrdbParallelCommits intent resolution | yes | **yes** — upstream's `TemporalTxnRecordProperties` catches both mutants (verified: original passes, L570 and L805 mutants violate; `evaluation/2026-11-02/findings/crdb-upstream-oracle/`) | gap only in our corpus oracle |
+| NbacgGuer01 agreement / validity | yes | **yes** — `AgrrLtl`, `AbortValidityLtl`, `CommitValidityLtl` in `nbacg_guer01.cfg` | gap only in our corpus oracle |
+| SwarmKit slot exclusivity / transitions | yes | **yes** — `TransitionsOK` and `EventuallyAsDesired` | gap only in our corpus oracle |
+| DijkstraMutex liveness | yes | **yes** — `DeadlockFreedom` (LSpec model) | gap only in our corpus oracle |
+
+So the genuine upstream oracle gaps are the first eleven rows; the last four are artefacts of our
+invariant-only corpus configs (EVALUATION.md: invariant-only oracle), and are themselves a measurable
+cost of that choice.
+
+### 6.6 Side observation
 
 The original SwarmKit allows two `running` tasks in one slot after `RemoveService` marks both for
 removal, so a slot-exclusivity invariant must exempt tasks being removed.
