@@ -27,12 +27,37 @@ changes not yet committed).
 > `results/2026-09-27_coi/` (COI); a single `--all-operators` run on the
 > COI-enabled jar reproduces the same totals.
 
+> **Raft added (2026-10-16).** The corpus grew to **31 specs** with a simplified
+> Raft/MongoDB-replication consensus spec (`input/external/Raft/`, safety oracle
+> `NeverRollbackCommitted`). Data: `results/2026-10-16_raft/campaign.csv`, merged
+> into `results/2026-09-27_merged/Raft/`. The E6 and E3 tables below are the
+> 31-spec refresh.
+
+> **Real-system corpus + new methodology (2026-11-02).** The corpus is now
+> **37 specs**: 11 toy/puzzle/demo specs removed (Counter, CoffeeCan, Prisoners,
+> Queens, CigaretteSmokers, Chameneos, DiningPhilosophers, ReadersWriters,
+> SingleLaneBridge, Lock, ABCorrectness — files kept for E1/E2) and 17 real-system
+> specs added (StandardRaft, MongoStaticRaft, MongoDynamicRaft, KRaft, FPaxos,
+> Paxos, FastPaxos, MultiPaxos, Percolator, KVsnap, CrdbStoreLiveness,
+> CrdbParallelCommits, ZenWithTerms, SwarmKit, VSR, KafkaReplication, RaftMongo;
+> provenance and every modification in each `input/external/<Name>/SOURCE.md`).
+> FPaxos's upstream `Decided` (`\A b`, which makes `Safety` nearly vacuous) was
+> corrected to `\E b`. **20 historical specification bugs** are re-introduced as
+> `<Module>_seeded*.tla` copies and listed in `configs/seeded_faults.json`
+> (17 model / 3 oracle faults; evidence A 9, B 8, C 3). From now on results are
+> produced and scored as in **`EVALUATION.md`** (baseline check, outcome kinds,
+> site regions, score ladder, survivor taxonomy via state diffing, witnesses,
+> kill vectors / subsumption, real-fault coupling). The tables below predate
+> this and use the old corpus and raw scores; they must be regenerated with
+> `scripts/run_campaign_corpus.sh --follow-up` before being cited.
+
 ---
 
-## Corpus baseline (all operators) — 30 specs
+## Corpus baseline (all operators) — 31 specs
 
 Data: `results/2026-09-27_b63624258/<spec>/campaign.csv` (`--all-operators`)
-merged with `results/2026-09-27_coi/` (COI). Regenerate with
+merged with `results/2026-09-27_coi/` (COI) and `results/2026-10-16_raft/`
+(Raft). Regenerate with
 `scripts/gen_corpus_tables.py results/2026-09-27_merged --exclude-op-specs Ewd998ChanID`.
 `ERR·TO` = evaluation/config errors + timeouts (excluded from the score
 denominator).
@@ -69,24 +94,26 @@ denominator).
 | Ewd998ChanID | 1 | termination-detection | 3119 | 12 | 311 | 2796 | 3.7% |
 | BcastByz | 1 | byzantine-broadcast | 235 | 40 | 152 | 43 | 20.8% |
 | Huang | 1 | termination-detection | 116 | 10 | 44 | 62 | 18.5% |
-| **Corpus** | | | 8668 | 921 | 2186 | 5561 | 29.6% |
+| Raft | 1 | consensus-replication | 122 | 9 | 49 | 64 | 15.5% |
+| **Corpus** | | | 8790 | 930 | 2235 | 5625 | 29.4% |
 
-The corpus mutation score across all 30 specs is **29.6%** (921 killed /
-(921 + 2186 survived); 5561 `ERR·TO` excluded). Scores span **3.4%–91.7%**:
+The corpus mutation score across all 31 specs is **29.4%** (930 killed /
+(930 + 2235 survived); 5625 `ERR·TO` excluded). Scores span **3.4%–91.7%**:
 demo/mutex specs (Counter 91.7%, Lock 90.0%, Peterson 78.6%) sit at the top,
 while type-only oracles on large protocols (AcpSb 3.4%, Ewd998ChanID 3.7%,
-NbacgGuer01 15.4%) sit at the bottom — their invariants observe too little of the
-state to detect most mutations. The large `ERR·TO` column is dominated by
-numeric-literal mutations (`LVR(n→n±1)`, ~1500 mutants that overflow with
-`TLC_INTEGER_TOO_BIG`) and by COI/ROR mutations that leave the next-state
+NbacgGuer01 15.4%, Raft 15.5%) sit at the bottom — their invariants observe too
+little of the state to detect most mutations. The large `ERR·TO` column is
+dominated by numeric-literal mutations (`LVR(n→n±1)`, ~1518 mutants that overflow
+with `TLC_INTEGER_TOO_BIG`) and by COI/ROR mutations that leave the next-state
 relation unspecified — all correctly `ERROR`, not kills (see E3). Outcomes are
 deterministic across runs. **Ewd998ChanID** (3119 sites, deep INSTANCE stack,
 ~90% eval-errors) is included here but excluded from the per-operator error rates
 in E3.
 
-> Adding the **COI** operator raised the corpus score from **25.8%** (ROR…LVR
-> only: 6865 sites, 537/1546) to **29.6%**, contributing 380 kills at a 38.6%
-> kill rate — above the corpus average (see E3).
+> Adding the **COI** operator raised the 30-spec corpus score from **25.8%**
+> (ROR…LVR only: 6865 sites, 537/1546) to **29.6%**. Across the current 31-spec
+> corpus COI contributes **384 kills at a 38.2% kill rate** — above the corpus
+> average (see E3).
 
 ### Corpus growth (2026-09-27)
 
@@ -210,7 +237,7 @@ Command:
 scripts/analyze_campaign.py --by-operator results/tier1/EWD840.csv
 ```
 
-### Corpus-wide per-operator table (30 specs, 8668 mutants)
+### Corpus-wide per-operator table (31 specs, 8790 mutants)
 
 ```bash
 scripts/gen_corpus_tables.py results/2026-09-27_merged --exclude-op-specs Ewd998ChanID
@@ -225,49 +252,49 @@ a ~90%-error profile that skews per-operator error rates).
 |----------|--------|------|--------|-------|
 | ROR(\subseteq→\in) | 10 | 0 | 11 | 100.0% |
 | SOR(\intersect→\) | 7 | 1 | 0 | 87.5% |
-| ROR(\in→\notin) | 129 | 39 | 32 | 76.8% |
+| ROR(\in→\notin) | 129 | 41 | 32 | 75.9% |
 | SOR(\intersect→\union) | 6 | 2 | 0 | 75.0% |
-| AOR(+→-) | 44 | 21 | 6 | 67.7% |
+| AOR(+→-) | 45 | 21 | 7 | 68.2% |
 | SOR(\union→\intersect) | 15 | 16 | 2 | 48.4% |
-| ROR(\leq→<) | 7 | 8 | 0 | 46.7% |
-| COD(~→drop) | 19 | 23 | 0 | 45.2% |
-| AOR(*→+) | 4 | 5 | 0 | 44.4% |
+| COD(~→drop) | 20 | 23 | 0 | 46.5% |
 | SOR(\union→\) | 13 | 18 | 2 | 41.9% |
-| ROR(\leq→\geq) | 6 | 9 | 0 | 40.0% |
-| AOR(-→+) | 19 | 30 | 7 | 38.8% |
-| **COI(P→~P)** | **380** | **604** | **744** | **38.6%** |
-| ROR(<→\leq) | 10 | 19 | 0 | 34.5% |
-| ROR(/=→=) | 22 | 43 | 3 | 33.8% |
-| ROR(\geq→>) | 10 | 22 | 0 | 31.2% |
-| ROR(=→/=) | 99 | 247 | 321 | 28.6% |
-| AOR(*→\div) | 2 | 7 | 0 | 22.2% |
-| ROR(<→>) | 6 | 23 | 0 | 20.7% |
-| COR(\land→=>) | 17 | 66 | 50 | 20.5% |
+| AOR(*→+) | 4 | 6 | 0 | 40.0% |
+| AOR(-→+) | 19 | 30 | 8 | 38.8% |
+| **COI(P→~P)** | **384** | **621** | **768** | **38.2%** |
+| ROR(\leq→<) | 7 | 12 | 0 | 36.8% |
+| ROR(<→\leq) | 11 | 19 | 1 | 36.7% |
+| ROR(/=→=) | 22 | 44 | 3 | 33.3% |
+| ROR(\leq→\geq) | 6 | 12 | 1 | 33.3% |
+| ROR(\geq→>) | 10 | 25 | 0 | 28.6% |
+| ROR(=→/=) | 100 | 252 | 331 | 28.4% |
+| ROR(<→>) | 7 | 23 | 1 | 23.3% |
+| COR(\land→=>) | 17 | 66 | 51 | 20.5% |
+| AOR(*→\div) | 2 | 8 | 0 | 20.0% |
 | COR(=>→\land) | 15 | 62 | 1 | 19.5% |
 | COR(=>→\lor) | 15 | 62 | 1 | 19.5% |
 | LVR(TRUE→FALSE) | 8 | 34 | 4 | 19.0% |
-| QOR(\E→\A, bounded) | 15 | 73 | 8 | 17.0% |
 | ROR(\notin→\in) | 2 | 10 | 0 | 16.7% |
-| QOR(\A→\E, bounded) | 20 | 122 | 4 | 14.1% |
-| ROR(>→\geq) | 2 | 16 | 0 | 11.1% |
+| QOR(\E→\A, bounded) | 15 | 78 | 8 | 16.1% |
+| QOR(\A→\E, bounded) | 20 | 125 | 5 | 13.8% |
 | LVR(FALSE→TRUE) | 7 | 66 | 2 | 9.6% |
-| TOR([]→<>) | 0 | 72 | 29 | 0.0% |
-| TOD([]→drop) | 0 | 72 | 29 | 0.0% |
+| ROR(>→\geq) | 2 | 20 | 0 | 9.1% |
+| TOR([]→<>) | 0 | 72 | 30 | 0.0% |
+| TOD([]→drop) | 0 | 72 | 30 | 0.0% |
 | TOR(<>→[]) | 0 | 37 | 0 | 0.0% |
 | TOD(<>→drop) | 0 | 37 | 0 | 0.0% |
 | COR(\equiv→=>) | 0 | 4 | 0 | 0.0% |
 | AOR(%→\div) | 0 | 3 | 0 | 0.0% |
 | AOR(\div→*) | 0 | 1 | 0 | 0.0% |
 | AOR(\div→%) | 0 | 1 | 0 | 0.0% |
-| LVR(n→n+1) | 0 | 0 | 972 | nan% |
-| LVR(n→n-1) | 0 | 0 | 525 | nan% |
+| LVR(n→n+1) | 0 | 0 | 985 | nan% |
+| LVR(n→n-1) | 0 | 0 | 533 | nan% |
 | SEQ(Head→Tail) | 0 | 0 | 8 | nan% |
 | SEQ(Tail→Head) | 0 | 0 | 4 | nan% |
 
-Corpus-wide patterns (30 specs):
+Corpus-wide patterns (31 specs):
 
-- **COI (negation insertion) is a strong, high-volume operator:** 380 killed /
-  604 survived / 744 `ERR·TO`, **38.6% kill%** — above the corpus average (29.6%)
+- **COI (negation insertion) is a strong, high-volume operator:** 384 killed /
+  621 survived / 768 `ERR·TO`, **38.2% kill%** — above the corpus average (29.4%)
   and the third-largest kill *count* after `ROR(=→/=)` and `ROR(\in→\notin)`.
   Wrapping a boolean-connective operand in `~` produces genuinely killable
   mutants where relational flips don't reach; its errors come from negating
@@ -275,18 +302,18 @@ Corpus-wide patterns (30 specs):
   relation unspecified (`TLC_STATE_NOT_COMPLETELY_SPECIFIED_NEXT`) — correctly
   `ERROR`, not kills.
 - **The genuinely strong killers are relational/set tightenings:**
-  `ROR(\subseteq→\in)` (100%), `ROR(\in→\notin)` (76.8%),
-  `SOR(\intersect→\)/(\intersect→\union)` (75–88%), `AOR(+→-)` (67.7%). These flip
+  `ROR(\subseteq→\in)` (100%), `ROR(\in→\notin)` (75.9%),
+  `SOR(\intersect→\)/(\intersect→\union)` (75–88%), `AOR(+→-)` (68.2%). These flip
   a membership/boundary guard that a safety invariant observes.
-- **Numeric-literal offsets are pure noise:** `LVR(n→n+1)`/`LVR(n→n-1)` (1497
+- **Numeric-literal offsets are pure noise:** `LVR(n→n+1)`/`LVR(n→n-1)` (1518
   mutants) produce **0 kills / 0 survivors — all errors** (`TLC_INTEGER_TOO_BIG`
   overflow); `SEQ(Head↔Tail)` is likewise all-error (type mismatch). Prime
   candidates for **selective-mutation exclusion**.
-- **`ROR(=→/=)` is the largest bucket** (667 outcomes): 99 killed, 247 survived,
-  **321 errors** — 28.6% kill. Many `=→/=` flips make the guard unsatisfiable or
+- **`ROR(=→/=)` is the largest bucket** (683 outcomes): 100 killed, 252 survived,
+  **331 errors** — 28.4% kill. Many `=→/=` flips make the guard unsatisfiable or
   overflow rather than expose a bug.
 - **Consistently weak (≤17%):** temporal-*weakening* `TOR`/`TOD` (0% — 218
-  survivors, zero kills), quantifier-*weakening* `QOR(\A→\E)` (14.1%), boolean
+  survivors, zero kills), quantifier-*weakening* `QOR(\A→\E)` (13.8%), boolean
   `LVR` (9.6–19%). These weaken an obligation a safety oracle structurally cannot
   observe — motivation for the invariant-strengthening operators (E1/E7).
 - **Direction still matters:** `ROR(/=→=)` (33.8%) > `ROR(=→/=)` (28.6%);
