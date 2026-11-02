@@ -560,7 +560,9 @@ public final class Worker extends IdThread implements IWorker, INextStateFunctor
 							MP.printError(EC.TLC_INVARIANT_VIOLATED_BEHAVIOR,
 									this.tool.getInvNames()[k]);
 							this.tlc.trace.printTrace(curState, succState);
-							return false;
+							// Keep checking the remaining invariants of this state so that
+							// -continue reports every violated invariant (mutation kill vectors).
+							continue;
                         }
                 	} else {
 						return this.doNextSetErr(curState, succState, false,

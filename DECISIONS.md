@@ -1,5 +1,57 @@
 # Decisions
 
+## 2026-11-02: Evaluation methodology follows mutation-testing best practice (EVALUATION.md)
+
+**Decision:**
+Results for the final evaluation are produced and scored as specified in
+`EVALUATION.md`, implemented by `scripts/run_campaign_corpus.sh --follow-up`,
+`scripts/evaluate.py` and `scripts/mstats.py`. Engine changes supporting it:
+- every campaign first model-checks the unmutated spec and aborts if it is not
+  clean (`--allow-failing-baseline` to override);
+- the CSV gains `kind` (fine outcome: safety/liveness/deadlock/assert/assumption,
+  stillborn/config/runtime/crash, survived/timeout), `region`
+  (behaviour/oracle/config/dead, `SiteRegions`), `exit_code`, `violated`,
+  `distinct_states`, `trace_length`, `states_new`, `states_missing` (first seven
+  columns unchanged), plus `<csv>.meta.json` provenance;
+- `--state-diff` compares reachable-state fingerprints with the baseline
+  (`StateFingerprintCollector`, installed through TLC's `-dump class,...` hook,
+  polynomial pinned with `-fp 0`);
+- `--select-sites FILE` re-runs selected sites (survivors, killed mutants) so
+  follow-up passes align with the campaign by `operator|line|index`.
+
+**Why.** Raw scores mix incomparable things: mutated `ASSUME`s that fail at start-up
+were counted as kills (Paxos: 18 of 98 "kills"); dead-code and config mutants
+were scored; survivors that no invariant can kill by construction (reachable
+states a subset of the original's) were indistinguishable from weak-oracle
+survivors; redundant kills were counted individually. The literature requires
+these to be separated (Papadakis et al. ISSTA 2016; Ammann et al. ICST 2014;
+Hoskote et al. DAC 1999; Kupferman CONCUR 2006).
+
+**Compatibility.** `classify()` and the KILLED/SURVIVED/ERROR/TIMEOUT outcomes
+are unchanged, so older CSVs and scripts remain valid; the evaluation layer
+applies the stricter conventions using `kind` (derived for legacy CSVs).
+
+**Build.** `scripts/build_engine.sh` compiles into the private `target/mt-class`
+and snapshots it as `dist/mutation-tools.jar`, which the scripts put first on
+the classpath. Using `class/` directly broke long runs: the IDE's Java builder
+recompiles `class/` with a different compiler mid-run (`NoSuchMethodError` on
+synthetic accessors), and an older `tla2tools.jar` contains stale engine classes.
+
+**Liveness configs.** TLC keeps liveness-checker state across in-process runs,
+producing spurious temporal "kills"; configs with `PROPERTY`s are run one mutant
+per JVM by `evaluate.py` and the engine prints a warning. Invariant-only
+campaigns verified deterministic (60/60).
+
+## 2026-11-02: Real-fault ground truth as seeded copies of corpus specs
+
+**Decision:** Historical specification bugs are re-introduced into copies of the
+current corpus specs (`<Module>_seeded[_tag].tla`, same directory, one fault per
+file, otherwise identical) with a discovery config each, and listed in
+`configs/seeded_faults.json`. The fixed corpus spec stays the evaluation
+subject; `evaluate.py faults` measures detection by the corpus oracle and
+coupling to mutants. FPaxos's upstream `Decided` (`\A b`) was corrected to
+`\E b` in the corpus; the upstream form is kept as an oracle fault.
+
 ## 2026-09-28: Report subsuming mutation score, not raw kill count
 
 **Decision:**

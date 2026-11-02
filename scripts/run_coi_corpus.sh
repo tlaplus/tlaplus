@@ -9,7 +9,7 @@ if [[ -z "${JAVA_HOME:-}" ]] && command -v /usr/libexec/java_home >/dev/null 2>&
   JAVA_HOME="$(/usr/libexec/java_home -v 11 2>/dev/null)"; export JAVA_HOME
 fi
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
-CP="tlatools/org.lamport.tlatools/dist/tla2tools.jar:tlatools/org.lamport.tlatools/class"
+CP="tlatools/org.lamport.tlatools/dist/mutation-tools.jar:tlatools/org.lamport.tlatools/dist/tla2tools.jar"  # build with scripts/build_engine.sh
 OUT="results/$(date +%Y-%m-%d)_coi"
 mkdir -p "$OUT"
 

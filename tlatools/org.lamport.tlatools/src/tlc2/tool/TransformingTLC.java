@@ -42,6 +42,15 @@ import util.UniqueString;
  *       (campaign mode only)</li>
  *   <li>{@code --timeout seconds} — per-mutant wall-clock budget; a mutant that
  *       exceeds it is recorded as {@code TIMEOUT} (campaign mode only; 0 = off)</li>
+ *   <li>{@code --select-sites FILE} — run only the sites listed in FILE (a campaign
+ *       CSV or one {@code operator|line|index} key per line), e.g. to re-check the
+ *       survivors of an earlier campaign under another config (campaign mode only)</li>
+ *   <li>{@code --state-diff} — collect reachable-state fingerprints and record, per
+ *       mutant, how many states it reaches that the unmutated spec does not
+ *       ({@code states_new}) and vice versa ({@code states_missing})</li>
+ *   <li>{@code --no-baseline} — skip the initial run of the unmutated spec</li>
+ *   <li>{@code --allow-failing-baseline} — continue even if the unmutated spec does
+ *       not pass (by default the campaign aborts)</li>
  *   <li>{@code --verbose} — when used with {@code --run-campaign}, print TLC
  *       output for each mutation run</li>
  *   <li>{@code --dump-transformed output.tla} — write the transformed spec to
@@ -73,6 +82,10 @@ public class TransformingTLC {
         boolean targetOracle = false;
         String csvOut = null;
         long timeoutSeconds = 0L;
+        String selectSites = null;
+        boolean stateDiff = false;
+        boolean noBaseline = false;
+        boolean allowFailingBaseline = false;
 
         // Parse our custom arguments, collecting everything else for TLC.
         List<String> tlcArgs = new ArrayList<>();
@@ -146,6 +159,18 @@ public class TransformingTLC {
             } else if ("--timeout".equals(args[i]) && i + 1 < args.length) {
                 timeoutSeconds = Long.parseLong(args[i + 1]);
                 i += 2;
+            } else if ("--select-sites".equals(args[i]) && i + 1 < args.length) {
+                selectSites = args[i + 1];
+                i += 2;
+            } else if ("--state-diff".equals(args[i])) {
+                stateDiff = true;
+                i++;
+            } else if ("--no-baseline".equals(args[i])) {
+                noBaseline = true;
+                i++;
+            } else if ("--allow-failing-baseline".equals(args[i])) {
+                allowFailingBaseline = true;
+                i++;
             } else if ("--verbose".equals(args[i])) {
                 verbose = true;
                 i++;
@@ -175,6 +200,12 @@ public class TransformingTLC {
                     timeoutSeconds);
             engine.setFilterEquivalent(filterEquivalent);
             engine.setTargetOracle(targetOracle);
+            engine.setStateDiff(stateDiff);
+            engine.setRunBaseline(!noBaseline);
+            engine.setAllowFailingBaseline(allowFailingBaseline);
+            if (selectSites != null) {
+                engine.setSelectedSites(readSiteKeys(selectSites));
+            }
             engine.run();
             return;
         }
@@ -211,6 +242,53 @@ public class TransformingTLC {
 
             System.exit(tlc.process());
         }
+    }
+
+    /**
+     * Read site keys ({@code operator|line|index}) from a file. Accepts either a
+     * campaign CSV (header with {@code operator}, {@code line}, {@code index}
+     * columns; quoted fields allowed) or one {@code operator|line|index} key per line.
+     */
+    static java.util.Set<String> readSiteKeys(String path) throws java.io.IOException {
+        java.util.List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(path));
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        if (lines.isEmpty()) return keys;
+        java.util.List<String> header = splitCsv(lines.get(0));
+        int op = header.indexOf("operator"), ln = header.indexOf("line"), ix = header.indexOf("index");
+        if (op >= 0 && ln >= 0 && ix >= 0) {
+            for (int k = 1; k < lines.size(); k++) {
+                if (lines.get(k).trim().isEmpty()) continue;
+                java.util.List<String> f = splitCsv(lines.get(k));
+                keys.add(MutationEngine.siteKey(f.get(op), Integer.parseInt(f.get(ln).trim()),
+                        Integer.parseInt(f.get(ix).trim())));
+            }
+        } else {
+            for (String l : lines) if (!l.trim().isEmpty()) keys.add(l.trim());
+        }
+        return keys;
+    }
+
+    /** Minimal RFC-4180 field splitter (quotes and doubled quotes). */
+    private static java.util.List<String> splitCsv(String line) {
+        java.util.List<String> out = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        boolean q = false;
+        for (int k = 0; k < line.length(); k++) {
+            char c = line.charAt(k);
+            if (q) {
+                if (c == '"' && k + 1 < line.length() && line.charAt(k + 1) == '"') { cur.append('"'); k++; }
+                else if (c == '"') q = false;
+                else cur.append(c);
+            } else if (c == '"') {
+                q = true;
+            } else if (c == ',') {
+                out.add(cur.toString()); cur.setLength(0);
+            } else {
+                cur.append(c);
+            }
+        }
+        out.add(cur.toString());
+        return out;
     }
 
     /**

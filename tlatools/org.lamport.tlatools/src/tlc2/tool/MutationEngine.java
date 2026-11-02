@@ -7,8 +7,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -16,6 +22,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import tla2sany.drivers.SANY;
 import tla2sany.modanalyzer.SpecObj;
@@ -33,7 +41,9 @@ import tlc2.tool.impl.MutationOperator;
 import tlc2.tool.impl.MutationResult;
 import tlc2.tool.impl.MutationResult.Outcome;
 import tlc2.tool.impl.OracleScope;
+import tlc2.tool.impl.SiteRegions;
 import tlc2.tool.impl.SpecTransformer;
+import tlc2.tool.impl.StateFingerprintCollector;
 import util.FileUtil;
 import util.SimpleFilenameToStream;
 import util.ToolIO;
@@ -84,9 +94,47 @@ public class MutationEngine {
      */
     private boolean targetOracle = false;
 
+    /** When non-null, only sites whose {@code operator|line|index} key is in this set are run. */
+    private Set<String> selectedSites = null;
+    /** Record per-mutant reachable-state fingerprint diffs against the baseline. */
+    private boolean stateDiff = false;
+    /** Run the unmutated spec first and record its verdict (default on). */
+    private boolean runBaseline = true;
+    /** Continue even if the unmutated spec does not pass cleanly. */
+    private boolean allowFailingBaseline = false;
+
     /** Enable/disable the static equivalent-mutant pre-filter (default off). */
     public void setFilterEquivalent(boolean filterEquivalent) {
         this.filterEquivalent = filterEquivalent;
+    }
+
+    /**
+     * Restrict the campaign to the given site keys ({@code operator|line|index}),
+     * e.g. to re-run only the survivors of an earlier campaign under another
+     * config. {@code null} runs every enumerated site.
+     */
+    public void setSelectedSites(Set<String> keys) {
+        this.selectedSites = keys;
+    }
+
+    /** Enable reachable-state fingerprint diffing against the baseline (default off). */
+    public void setStateDiff(boolean stateDiff) {
+        this.stateDiff = stateDiff;
+    }
+
+    /** Enable/disable the baseline run of the unmutated spec (default on). */
+    public void setRunBaseline(boolean runBaseline) {
+        this.runBaseline = runBaseline;
+    }
+
+    /** Allow the campaign to proceed when the baseline is not clean (default off). */
+    public void setAllowFailingBaseline(boolean allow) {
+        this.allowFailingBaseline = allow;
+    }
+
+    /** Key identifying a mutation site across campaigns over the same root module. */
+    public static String siteKey(String operator, int line, int index) {
+        return operator + "|" + line + "|" + index;
     }
 
     /** Enable/disable restricting mutation sites to the checked oracle (default off). */
@@ -148,11 +196,35 @@ public class MutationEngine {
     private static final class Site {
         final String operator;
         final Mutation mutation;
+        String region = "";
         Site(String operator, Mutation mutation) {
             this.operator = operator;
             this.mutation = mutation;
         }
+        String key() {
+            return siteKey(operator, mutation.line(), mutation.siteIndex());
+        }
     }
+
+    /**
+     * Facts observed while TLC ran one (mutated or unmutated) spec. Filled from
+     * TLC's output stream and, with {@link #stateDiff}, from the fingerprint
+     * collector. Fields stay at their sentinel values when not observed.
+     */
+    static final class Observation {
+        volatile int exitCode = Integer.MIN_VALUE;
+        volatile long distinctStates = -1;
+        volatile String violated = "";
+        /** Every distinct violated invariant/property, in order (several with TLC -continue). */
+        final java.util.Set<String> violatedAll = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
+        volatile int traceLength = -1;
+        volatile long statesNew = -1;
+        volatile long statesMissing = -1;
+    }
+
+    /** Baseline facts for the unmutated spec (null when the baseline run is disabled). */
+    private Observation baseline = null;
+    private Set<Long> baselineFingerprints = null;
 
     /**
      * Run the full campaign: enumerate all mutation sites, run TLC per site,
@@ -162,17 +234,36 @@ public class MutationEngine {
      * @throws Exception if the initial spec parse or enumeration fails
      */
     public List<MutationResult> run() throws Exception {
+        final long campaignStart = System.nanoTime();
         // --- Enumerate mutation sites ---
         System.out.println("Parsing spec for enumeration: " + specFile);
         ModuleNode rootModule = parseSpec();
 
         List<Site> sites = new ArrayList<>();
+        Map<String, Integer> enumerated = new LinkedHashMap<>();
         for (MutationOperator op : operators) {
             List<Mutation> opSites = op.enumerate(rootModule);
             System.out.printf("  %s: %d site(s)%n", op.name(), opSites.size());
+            enumerated.put(op.name(), opSites.size());
             for (Mutation m : opSites) {
                 sites.add(new Site(op.name(), m));
             }
+        }
+
+        // Tag every site with the region a mutation there affects (behaviour /
+        // oracle / config / dead), so dead-code and config mutants can be reported
+        // separately instead of silently inflating or deflating the score.
+        boolean symmetry = false;
+        try {
+            ModelConfig cfg = loadConfig();
+            if (cfg != null) {
+                SiteRegions regions = new SiteRegions(rootModule, cfg);
+                for (Site s : sites) s.region = regions.regionOf(s.mutation.line()).name().toLowerCase(Locale.ROOT);
+                symmetry = cfg.getSymmetry() != null && !cfg.getSymmetry().trim().isEmpty();
+                temporalProperties = cfg.getProperties() != null && cfg.getProperties().size() > 0;
+            }
+        } catch (RuntimeException e) {
+            System.out.println("Site-region analysis failed (" + e.getMessage() + "); regions left blank.");
         }
 
         if (filterEquivalent) {
@@ -183,25 +274,77 @@ public class MutationEngine {
             sites = applyOracleScope(rootModule, sites);
         }
 
+        if (selectedSites != null) {
+            List<Site> kept = new ArrayList<>();
+            for (Site s : sites) if (selectedSites.contains(s.key())) kept.add(s);
+            System.out.printf("Site selection: kept %d of %d site(s) (%d key(s) requested).%n",
+                    kept.size(), sites.size(), selectedSites.size());
+            sites = kept;
+        }
+
         if (sites.isEmpty()) {
             System.out.println("No mutation sites found. Aborting campaign.");
             return new ArrayList<>();
         }
         System.out.printf("Total: %d mutation site(s) across %d operator(s).%n%n",
                 sites.size(), operators.size());
+        if (temporalProperties && sites.size() > 1) {
+            System.out.println("WARNING: the config checks temporal PROPERTYs. TLC's liveness checker keeps"
+                    + " static state across in-process runs, which can produce spurious temporal"
+                    + " 'kills'. Run one mutant per JVM (scripts/evaluate.py does this automatically).");
+            System.out.println();
+        }
+
+        // --- Baseline: the unmutated spec must pass cleanly under the same args ---
+        if (stateDiff && !runBaseline) {
+            System.out.println("Note: --state-diff needs the baseline's reachable states; running the baseline anyway.");
+        }
+        if (runBaseline || stateDiff) {
+            System.out.println("[baseline] unmutated spec");
+            baseline = new Observation();
+            long t0 = System.nanoTime();
+            MutationResult b = runTLC(null, baseline);
+            long ms = (System.nanoTime() - t0) / 1_000_000L;
+            if (stateDiff) baselineFingerprints = StateFingerprintCollector.collected();
+            System.out.printf("       -> %s  (%s)  distinct=%d  [%d ms]%n",
+                    b.outcome == Outcome.SURVIVED ? "CLEAN" : b.outcome, b.details, baseline.distinctStates, ms);
+            if (b.outcome != Outcome.SURVIVED) {
+                String msg = "Baseline is not clean (" + b.outcome + ", " + b.details
+                        + (baseline.violated.isEmpty() ? "" : ", " + baseline.violated) + ").";
+                if (!allowFailingBaseline) {
+                    System.out.println(msg + " A mutation score is meaningless against a failing baseline;"
+                            + " aborting (use --allow-failing-baseline to override).");
+                    writeMeta(enumerated, sites, new ArrayList<>(), b, symmetry, campaignStart);
+                    return new ArrayList<>();
+                }
+                System.out.println(msg + " Continuing because --allow-failing-baseline is set.");
+            }
+            baselineResult = b;
+            System.out.println();
+        }
 
         // --- Run TLC per mutation ---
         List<MutationResult> results = new ArrayList<>();
         List<Long> timings = new ArrayList<>();
+        List<Observation> observations = new ArrayList<>();
         for (int i = 0; i < sites.size(); i++) {
             Site site = sites.get(i);
             Mutation mutation = site.mutation;
             System.out.printf("[%d/%d] %s%n", i + 1, sites.size(), mutation.describe());
+            Observation obs = new Observation();
             long startNanos = System.nanoTime();
-            MutationResult result = runTLC(mutation);
+            MutationResult result = runTLC(mutation, obs);
             long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
+            if (stateDiff && baselineFingerprints != null && result.outcome != Outcome.TIMEOUT) {
+                Set<Long> fps = StateFingerprintCollector.collected();
+                long added = 0;
+                for (Long fp : fps) if (!baselineFingerprints.contains(fp)) added++;
+                obs.statesNew = added;
+                obs.statesMissing = baselineFingerprints.size() - (fps.size() - added);
+            }
             results.add(result);
             timings.add(elapsedMs);
+            observations.add(obs);
             System.out.printf("       -> %s  (%s)  [%d ms]%n", result.outcome, result.details, elapsedMs);
         }
 
@@ -225,6 +368,22 @@ public class MutationEngine {
             System.out.printf(Locale.ROOT, "  Score:    %.1f%%  (killed / (killed + survived))%n",
                     100.0 * killed / scored);
         }
+        Map<String, Integer> kinds = new LinkedHashMap<>();
+        for (int i = 0; i < results.size(); i++) {
+            kinds.merge(kindOf(results.get(i), observations.get(i)), 1, Integer::sum);
+        }
+        System.out.println("  Outcome kinds: " + kinds);
+        if (sites.stream().anyMatch(s -> !s.region.isEmpty())) {
+            Map<String, int[]> byRegion = new LinkedHashMap<>();
+            for (int i = 0; i < results.size(); i++) {
+                int[] c = byRegion.computeIfAbsent(sites.get(i).region, k -> new int[2]);
+                if (results.get(i).outcome == Outcome.KILLED) c[0]++;
+                if (results.get(i).outcome == Outcome.SURVIVED) c[1]++;
+            }
+            StringBuilder sb = new StringBuilder("  Killed/survived by region:");
+            byRegion.forEach((k, v) -> sb.append(' ').append(k).append('=').append(v[0]).append('/').append(v[1]));
+            System.out.println(sb);
+        }
 
         if (survived > 0) {
             System.out.println();
@@ -237,7 +396,8 @@ public class MutationEngine {
         }
 
         if (csvOut != null) {
-            writeCsv(sites, results, timings);
+            writeCsv(sites, results, timings, observations);
+            writeMeta(enumerated, sites, results, baselineResult, symmetry, campaignStart);
             System.out.println();
             System.out.println("Wrote per-mutant CSV: " + csvOut);
         }
@@ -245,30 +405,175 @@ public class MutationEngine {
         return results;
     }
 
+    private MutationResult baselineResult = null;
+    private boolean temporalProperties = false;
+
+    /**
+     * Fine-grained outcome kind, following the mutation-testing reporting
+     * conventions used by the evaluation scripts:
+     * <ul>
+     *   <li>KILLED: {@code safety}, {@code liveness}, {@code deadlock},
+     *       {@code assert}, or {@code assumption} (an {@code ASSUME} became false —
+     *       a start-up failure the evaluation reports separately).</li>
+     *   <li>ERROR: {@code stillborn} (spec/level parse failure — the mutant is not
+     *       a valid spec), {@code config} (config binding/startup failure),
+     *       {@code runtime} (evaluation error while exploring states),
+     *       {@code crash} (exception in the engine/TLC).</li>
+     *   <li>{@code survived}, {@code timeout}.</li>
+     * </ul>
+     */
+    static String kindOf(MutationResult r, Observation obs) {
+        // Plain ifs, not a switch on the enum: an enum switch compiles to a
+        // synthetic class that the ant build does not always emit.
+        if (r.outcome == Outcome.SURVIVED) return "survived";
+        if (r.outcome == Outcome.TIMEOUT) return "timeout";
+        int code = obs != null ? obs.exitCode : Integer.MIN_VALUE;
+        if (code == Integer.MIN_VALUE) {
+            return r.outcome == Outcome.KILLED ? "killed" : "crash";
+        }
+        int status = EC.ExitStatus.errorConstantToExitStatus(code);
+        switch (status) {
+            case EC.ExitStatus.VIOLATION_SAFETY:     return "safety";
+            case EC.ExitStatus.VIOLATION_LIVENESS:   return "liveness";
+            case EC.ExitStatus.VIOLATION_DEADLOCK:   return "deadlock";
+            case EC.ExitStatus.VIOLATION_ASSERT:     return "assert";
+            case EC.ExitStatus.VIOLATION_ASSUMPTION: return "assumption";
+            case EC.ExitStatus.ERROR_SPEC_PARSE:     return "stillborn";
+            case EC.ExitStatus.ERROR_CONFIG_PARSE:   return "config";
+            case EC.ExitStatus.FAILURE_SPEC_EVAL:
+            case EC.ExitStatus.FAILURE_SAFETY_EVAL:
+            case EC.ExitStatus.FAILURE_LIVENESS_EVAL:
+            case EC.ExitStatus.ERROR_STATESPACE_TOO_LARGE:
+                return "runtime";
+            case EC.ExitStatus.ERROR_SYSTEM:         return "crash";
+            default:
+                // Unmapped error codes (e.g. TLC_INTEGER_TOO_BIG, TLC_MODULE_ARGUMENT_*)
+                // are raised while evaluating states, i.e. at run time.
+                return "runtime";
+        }
+    }
+
     /**
      * Write one CSV row per mutant with structured fields for downstream
-     * analysis (per-operator, per-line, cost, kill/survive).
+     * analysis (per-operator, per-line, cost, kill/survive). The first seven
+     * columns are stable; later columns were appended for the evaluation
+     * methodology (outcome kind, site region, reachable-state facts).
      */
-    private void writeCsv(List<Site> sites, List<MutationResult> results, List<Long> timings)
-            throws java.io.IOException {
+    private void writeCsv(List<Site> sites, List<MutationResult> results, List<Long> timings,
+                          List<Observation> observations) throws java.io.IOException {
         String spec = specModuleName();
         StringBuilder sb = new StringBuilder();
-        sb.append("spec,operator,line,index,outcome,details,time_ms\n");
+        sb.append("spec,operator,line,index,outcome,details,time_ms,"
+                + "kind,region,exit_code,violated,distinct_states,trace_length,states_new,states_missing,violated_all\n");
         for (int i = 0; i < results.size(); i++) {
             Site site = sites.get(i);
             MutationResult r = results.get(i);
+            Observation o = observations.get(i);
             sb.append(csv(spec)).append(',')
               .append(csv(site.operator)).append(',')
               .append(site.mutation.line()).append(',')
               .append(site.mutation.siteIndex()).append(',')
               .append(r.outcome).append(',')
               .append(csv(r.details)).append(',')
-              .append(timings.get(i)).append('\n');
+              .append(timings.get(i)).append(',')
+              .append(kindOf(r, o)).append(',')
+              .append(csv(site.region)).append(',')
+              .append(o.exitCode == Integer.MIN_VALUE ? "" : String.valueOf(o.exitCode)).append(',')
+              .append(csv(o.violated)).append(',')
+              .append(o.distinctStates).append(',')
+              .append(o.traceLength).append(',')
+              .append(o.statesNew).append(',')
+              .append(o.statesMissing).append(',')
+              .append(csv(String.join(";", new ArrayList<>(o.violatedAll)))).append('\n');
         }
         if (csvOut.getParent() != null && !Files.isDirectory(csvOut.getParent())) {
             Files.createDirectories(csvOut.getParent());
         }
         Files.write(csvOut, sb.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Write {@code <csv>.meta.json}: provenance and campaign-level facts needed
+     * to interpret the CSV (baseline verdict and state count, per-operator site
+     * counts, region counts, TLC arguments, time budget, environment).
+     */
+    private void writeMeta(Map<String, Integer> enumerated, List<Site> sites, List<MutationResult> results,
+                           MutationResult base, boolean symmetry, long campaignStart) throws java.io.IOException {
+        if (csvOut == null) return;
+        Map<String, Integer> regions = new LinkedHashMap<>();
+        for (Site s : sites) regions.merge(s.region.isEmpty() ? "unknown" : s.region, 1, Integer::sum);
+        StringBuilder sb = new StringBuilder("{\n");
+        kv(sb, "spec", specModuleName()); sb.append(",\n");
+        kv(sb, "spec_file", specFile); sb.append(",\n");
+        sb.append("  \"tlc_args\": ").append(jsonArray(Arrays.asList(tlcArgs))).append(",\n");
+        sb.append("  \"timeout_seconds\": ").append(timeoutSeconds).append(",\n");
+        sb.append("  \"filter_equivalent\": ").append(filterEquivalent).append(",\n");
+        sb.append("  \"target_oracle\": ").append(targetOracle).append(",\n");
+        sb.append("  \"selected_sites\": ").append(selectedSites == null ? "null" : selectedSites.size()).append(",\n");
+        sb.append("  \"state_diff\": ").append(stateDiff).append(",\n");
+        sb.append("  \"symmetry\": ").append(symmetry).append(",\n");
+        sb.append("  \"temporal_properties\": ").append(temporalProperties).append(",\n");
+        sb.append("  \"enumerated\": ").append(jsonMap(enumerated)).append(",\n");
+        sb.append("  \"regions\": ").append(jsonMap(regions)).append(",\n");
+        sb.append("  \"mutants_run\": ").append(results.size()).append(",\n");
+        if (baseline != null) {
+            sb.append("  \"baseline\": {");
+            kv(sb, "outcome", base == null ? "" : (base.outcome == Outcome.SURVIVED ? "CLEAN" : base.outcome.name()));
+            sb.append(", ");
+            kv(sb, "violated", baseline.violated);
+            sb.append(", \"exit_code\": ").append(baseline.exitCode == Integer.MIN_VALUE ? "null" : baseline.exitCode);
+            sb.append(", \"distinct_states\": ").append(baseline.distinctStates);
+            sb.append(", \"fingerprints\": ").append(baselineFingerprints == null ? -1 : baselineFingerprints.size());
+            sb.append("},\n");
+        } else {
+            sb.append("  \"baseline\": null,\n");
+        }
+        sb.append("  \"wall_seconds\": ").append((System.nanoTime() - campaignStart) / 1_000_000_000L).append(",\n");
+        kv(sb, "java", System.getProperty("java.version")); sb.append(",\n");
+        kv(sb, "os", System.getProperty("os.name") + " " + System.getProperty("os.arch")); sb.append(",\n");
+        sb.append("  \"cpus\": ").append(Runtime.getRuntime().availableProcessors()).append(",\n");
+        sb.append("  \"max_heap_mb\": ").append(Runtime.getRuntime().maxMemory() / (1024 * 1024)).append(",\n");
+        kv(sb, "finished_at", java.time.Instant.now().toString()); sb.append("\n}\n");
+        Path meta = Paths.get(csvOut.toString() + ".meta.json");
+        if (meta.getParent() != null && !Files.isDirectory(meta.getParent())) Files.createDirectories(meta.getParent());
+        Files.write(meta, sb.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void kv(StringBuilder sb, String k, String v) {
+        sb.append("  \"").append(k).append("\": ").append(jsonString(v));
+    }
+
+    private static String jsonString(String s) {
+        if (s == null) return "null";
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            switch (c) {
+                case '"': b.append("\\\""); break;
+                case '\\': b.append("\\\\"); break;
+                case '\n': b.append("\\n"); break;
+                case '\r': b.append("\\r"); break;
+                case '\t': b.append("\\t"); break;
+                default:
+                    if (c < 0x20) b.append(String.format("\\u%04x", (int) c)); else b.append(c);
+            }
+        }
+        return b.append('"').toString();
+    }
+
+    private static String jsonArray(List<String> xs) {
+        StringBuilder b = new StringBuilder("[");
+        for (int i = 0; i < xs.size(); i++) { if (i > 0) b.append(", "); b.append(jsonString(xs.get(i))); }
+        return b.append(']').toString();
+    }
+
+    private static String jsonMap(Map<String, Integer> m) {
+        StringBuilder b = new StringBuilder("{");
+        int i = 0;
+        for (Map.Entry<String, Integer> e : m.entrySet()) {
+            if (i++ > 0) b.append(", ");
+            b.append(jsonString(e.getKey())).append(": ").append(e.getValue());
+        }
+        return b.append('}').toString();
     }
 
     /** Minimal RFC-4180 CSV field quoting. */
@@ -422,26 +727,31 @@ public class MutationEngine {
     }
 
     /**
-     * Run TLC against a single mutant, optionally under a per-mutant wall-clock
-     * budget. Output redirection is applied here (on the caller thread) so it is
-     * cleanly restored even when a timed-out worker is abandoned.
+     * Run TLC against a single mutant (or, when {@code mutation} is null, the
+     * unmutated spec), optionally under a per-mutant wall-clock budget. Output
+     * redirection is applied here (on the caller thread) so it is cleanly
+     * restored even when a timed-out worker is abandoned. TLC's output is scanned
+     * line by line into {@code obs} (distinct states, violated property, trace
+     * length) rather than stored.
      *
-     * @return {@code SURVIVED} (exit 0), {@code KILLED} (non-zero exit),
-     *         {@code TIMEOUT} (budget exceeded), or {@code ERROR} (exception).
+     * @return {@code SURVIVED} (exit 0), {@code KILLED} (violation),
+     *         {@code TIMEOUT} (budget exceeded), or {@code ERROR}.
      */
-    private MutationResult runTLC(Mutation mutation) {
+    private MutationResult runTLC(Mutation mutation, Observation obs) {
         PrintStream origOut = System.out;
         PrintStream origErr = System.err;
-        if (!verbose) {
-            PrintStream sink = new PrintStream(OutputStream.nullOutputStream());
-            System.setOut(sink);
-            System.setErr(sink);
-            ToolIO.out = sink;
-            ToolIO.err = sink;
-        }
+        PrintStream origToolOut = ToolIO.out;
+        PrintStream origToolErr = ToolIO.err;
+        OutputScanner scanner = new OutputScanner(obs, verbose ? origOut : null);
+        PrintStream capture = new PrintStream(scanner, true);
+        System.setOut(capture);
+        System.setErr(verbose ? origErr : capture);
+        ToolIO.out = capture;
+        ToolIO.err = verbose ? origErr : capture;
+        if (stateDiff) StateFingerprintCollector.reset();
         try {
             if (timeoutSeconds <= 0) {
-                return runTLCOnce(mutation);
+                return runTLCOnce(mutation, obs);
             }
             ExecutorService exec = Executors.newSingleThreadExecutor(r -> {
                 Thread t = new Thread(r, "tlc-mutant");
@@ -451,7 +761,7 @@ public class MutationEngine {
             Future<MutationResult> future = exec.submit(new Callable<MutationResult>() {
                 @Override
                 public MutationResult call() {
-                    return runTLCOnce(mutation);
+                    return runTLCOnce(mutation, obs);
                 }
             });
             try {
@@ -477,38 +787,41 @@ public class MutationEngine {
                 exec.shutdownNow();
             }
         } finally {
-            if (!verbose) {
-                System.setOut(origOut);
-                System.setErr(origErr);
-                ToolIO.out = origOut;
-                ToolIO.err = origErr;
-            }
+            capture.flush();
+            scanner.flushLine();
+            System.setOut(origOut);
+            System.setErr(origErr);
+            ToolIO.out = origToolOut;
+            ToolIO.err = origToolErr;
         }
     }
 
     /**
      * Run a single TLC instance with this mutation applied as a
-     * {@link SpecTransformer}, without any timeout or output redirection.
+     * {@link SpecTransformer} (no transformer when {@code mutation} is null),
+     * without any timeout or output redirection.
      */
-    private MutationResult runTLCOnce(Mutation mutation) {
+    private MutationResult runTLCOnce(Mutation mutation, Observation obs) {
         try {
             TLC tlc = new TLC();
 
-            // Wrap the Mutation as a SpecTransformer for the TLC pipeline.
-            tlc.setSpecTransformers(java.util.Collections.singletonList(
-                    new SpecTransformer() {
-                        @Override
-                        public void transform(SpecObj specObj, ModuleNode rootModule) {
-                            mutation.apply(rootModule);
-                        }
-                        @Override
-                        public List<SpecTransformer.TextEdit> collectEdits(
-                                ModuleNode rootModule, List<String> lines) {
-                            return mutation.collectEdits(rootModule, lines);
-                        }
-                    }));
+            if (mutation != null) {
+                // Wrap the Mutation as a SpecTransformer for the TLC pipeline.
+                tlc.setSpecTransformers(java.util.Collections.singletonList(
+                        new SpecTransformer() {
+                            @Override
+                            public void transform(SpecObj specObj, ModuleNode rootModule) {
+                                mutation.apply(rootModule);
+                            }
+                            @Override
+                            public List<SpecTransformer.TextEdit> collectEdits(
+                                    ModuleNode rootModule, List<String> lines) {
+                                return mutation.collectEdits(rootModule, lines);
+                            }
+                        }));
+            }
 
-            if (!tlc.handleParameters(tlcArgs)) {
+            if (!tlc.handleParameters(effectiveTlcArgs())) {
                 return new MutationResult(mutation, Outcome.ERROR, "parameter error");
             }
             if (!tlc.checkEnvironment()) {
@@ -521,12 +834,105 @@ public class MutationEngine {
                     : new SimpleFilenameToStream());
 
             int exitCode = tlc.process();
+            obs.exitCode = exitCode;
             return new MutationResult(mutation, classify(exitCode),
                     "exit=" + exitCode);
 
         } catch (Exception e) {
             return new MutationResult(mutation, Outcome.ERROR,
                     e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * TLC arguments for one run. With state diffing, adds the fingerprint
+     * collector and pins the fingerprint polynomial ({@code -fp 0} unless the
+     * caller chose one) — TLC otherwise picks a random polynomial per run, which
+     * would make fingerprints incomparable across runs.
+     */
+    private String[] effectiveTlcArgs() {
+        if (!stateDiff) return tlcArgs;
+        boolean hasFp = Arrays.asList(tlcArgs).contains("-fp");
+        List<String> a = new ArrayList<>();
+        int specIdx = tlcArgs.length - 1; // the spec name is the last non-option argument
+        for (int i = 0; i < tlcArgs.length; i++) {
+            if (i == specIdx) {
+                a.add("-dump");
+                a.add("class," + StateFingerprintCollector.class.getName());
+                if (!hasFp) { a.add("-fp"); a.add("0"); }
+            }
+            a.add(tlcArgs[i]);
+        }
+        return a.toArray(new String[0]);
+    }
+
+    /**
+     * Line-oriented scanner over TLC's output that extracts the facts the
+     * evaluation needs. Optionally tees everything to {@code echo} (verbose).
+     */
+    static final class OutputScanner extends OutputStream {
+        private static final Pattern DISTINCT = Pattern.compile("([\\d,.]+) distinct states? found");
+        private static final Pattern INVARIANT = Pattern.compile(
+                "Error: Invariant (\\S+) is violated");
+        private static final Pattern PROPERTY = Pattern.compile(
+                "Error: (?:Action property|Property|The property|Temporal property) (\\S+) is violated");
+        private static final Pattern TEMPORAL = Pattern.compile(
+                "Error: Temporal propert(?:y|ies) (.+?) (?:were|was|is) violated");
+        private static final Pattern STATE_NO = Pattern.compile("^(?:State )?(\\d+): ?<");
+        private final Observation obs;
+        private final PrintStream echo;
+        private final java.io.ByteArrayOutputStream line = new java.io.ByteArrayOutputStream(256);
+
+        OutputScanner(Observation obs, PrintStream echo) {
+            this.obs = obs;
+            this.echo = echo;
+        }
+
+        @Override
+        public synchronized void write(int b) {
+            if (echo != null) echo.write(b);
+            if (b == '\n') {
+                flushLine();
+            } else if (line.size() < 4096) {
+                line.write(b);
+            }
+        }
+
+        @Override
+        public synchronized void write(byte[] buf, int off, int len) {
+            for (int i = off; i < off + len; i++) write(buf[i]);
+        }
+
+        synchronized void flushLine() {
+            if (line.size() == 0) return;
+            String l = new String(line.toByteArray(), StandardCharsets.UTF_8).trim();
+            line.reset();
+            Matcher m;
+            if ((m = DISTINCT.matcher(l)).find()) {
+                try { obs.distinctStates = Long.parseLong(m.group(1).replaceAll("[,.]", "")); }
+                catch (NumberFormatException ignore) { /* keep previous */ }
+            } else {
+                String v = null;
+                if ((m = INVARIANT.matcher(l)).find()) v = m.group(1).replaceAll("[.:]+$", "");
+                else if ((m = PROPERTY.matcher(l)).find()) v = m.group(1).replaceAll("[.:]+$", "");
+                else if (l.startsWith("Error: Deadlock reached")) v = "<deadlock>";
+                else if (l.startsWith("Error: Temporal propert")) {
+                    Matcher t = TEMPORAL.matcher(l);
+                    v = t.find() ? t.group(1) : "<temporal>";
+                }
+                else if (l.contains("Assumption") && l.contains("is false")) v = "<assumption>";
+                else if (l.startsWith("Error: The first argument of Assert") || l.startsWith("Error: Assertion")
+                        || l.contains("Failure of assertion"))
+                    v = "<assert>";
+                if (v != null) {
+                    if (obs.violated.isEmpty()) obs.violated = v;
+                    obs.violatedAll.add(v);
+                }
+            }
+            if ((m = STATE_NO.matcher(l)).find()) {
+                try { obs.traceLength = Math.max(obs.traceLength, Integer.parseInt(m.group(1))); }
+                catch (NumberFormatException ignore) { /* ignore */ }
+            }
         }
     }
 
