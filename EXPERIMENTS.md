@@ -857,8 +857,9 @@ Huang vacuous `Safe`) lower the score by 9–11 points.
 
 **Findings.** The unmodified tlaplus/Examples MultiPaxos-SMR spec violates replica agreement on
 committed slots with its own 3-replica model (stale ex-leader commits on a ballot-less `CommitNotice`);
-oracle gaps with missing properties identified for TwoPhase, AcpSb, NbacgGuer01, MultiPaxos,
-CrdbParallelCommits, SwarmKit and the Raft family (`RESULTS.md` §6).
+oracle gaps with TLC-confirmed missing properties in 13 specs (TwoPhase, AcpSb, NbacgGuer01, MultiPaxos,
+CrdbParallelCommits, SwarmKit, Raft, RaftMongo, MongoStaticRaft, MongoDynamicRaft, KRaft,
+KafkaReplication, VSR; `RESULTS.md` §6).
 
 ## Last Updated
 

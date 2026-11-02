@@ -129,9 +129,12 @@ property that uses it.
 
 ## 6. Discovered specification weaknesses
 
-Two case studies classified the strongest `expanding` survivors per real-system spec, rebuilding each
-mutant and checking a candidate property against both the original (must pass) and the mutant (must fail)
-with TLC.
+Two case studies (`evaluation/2026-11-02/case-studies/`) classified the strongest `expanding` survivors
+of 22 specs, rebuilding each mutant and checking a candidate property against both the original (must
+pass) and the mutant (must fail) with TLC. In total they confirmed oracle gaps in 13 specs (safety: TwoPhase,
+AcpSb, NbacgGuer01, MultiPaxos, CrdbParallelCommits, SwarmKit, Raft, RaftMongo, MongoStaticRaft,
+MongoDynamicRaft, KRaft, KafkaReplication, VSR) plus liveness-only gaps in DijkstraMutex, and one upstream
+specification bug.
 
 ### 6.1 Upstream bug: MultiPaxos-SMR violates replica agreement (`evaluation/2026-11-02/findings/multipaxos-agreement/`)
 
@@ -153,7 +156,7 @@ via a surviving `CommitNotice` mutant; our corpus's 2-replica model hides the bu
 | MultiPaxos | `AckedChosen` (an acked command is chosen by a quorum) | leader acks after a majority acknowledged *any* slot (L542) |
 | CrdbParallelCommits | intents resolved only after the record is finalized; committed stays committed | pipelined intent born resolved (L570), preventer resolves intents of an undecided txn (L805/809/818) |
 | SwarmKit | slot exclusivity (+ the module's own `TransitionsOK`) | replacement while the slot's task is still runnable (L317, L376), illegal task-state transition (L433) |
-| (Raft family) | see §6.4 | |
+| Raft family, Kafka, VSR | `LogMatching`, `ElectionSafety`, `ViewOpUnique`, ... | see §6.4 (12 genuine weaknesses in 8 specs) |
 
 Liveness gaps (the module's own liveness property, dropped by the invariant-only corpus config, kills
 them): DijkstraMutex `DeadlockFree` (8 sites), SwarmKit `EventuallyAsDesired` (6), NbacgGuer01
@@ -169,7 +172,34 @@ still a valid flexible quorum at N = 4, unsafe at N = 5).
 
 ### 6.4 Raft family and replication
 
-*(Case study in progress; to be added.)*
+Full report: `evaluation/2026-11-02/case-studies/raft-replication.md`. Original passes / mutant
+violates the missing property in every row:
+
+| spec | site(s) | mutant | missing property |
+|---|---|---|---|
+| Raft (simplified) | L79, L139 | follower appends onto a mismatching prefix; non-leaders write | `LogMatching` |
+| Raft (simplified) | L133 | every server except the winner becomes Leader | `ElectionSafety` |
+| Raft (simplified) | L94 | committed entries can be rolled back | `CommittedNeverRemoved` (action property) |
+| RaftMongo | L87 | append onto a mismatching prefix | `LogMatching` |
+| RaftMongo | L159, L166, L168 | commit point moves backwards (low severity) | `CommitPointMonotonic` |
+| MongoStaticRaft | L93 | log terms decrease | `TermsOfEntriesGrowMonotonically` |
+| MongoDynamicRaft | L109 | primary reconfigures to an empty / self-excluding config (low) | `ConfigsNonempty` |
+| KRaft | L310 | leader accepts fetches from a divergent log position (needs ≥ 3 elections) | epoch-based `LogMatching` |
+| KafkaReplication | L385 | ISR "expansion" empties the ISR; HW advances with no replica | `LeaderInIsr` (guarded for no leader) |
+| VSR | L372 | backups accept client requests → two ops at the same (view, op-number) | `ViewOpUnique` |
+| VSR | L729 | op-number 0 with a non-empty log after a view change (low) | `OpNumberMatchesLog` |
+
+Class shares of the sampled `expanding` survivors range from 100% genuine (simplified Raft, whose
+oracle is only `NeverRollbackCommitted`) to none in StandardRaft (56% model artefacts of its message
+bound, 25% safe relaxations). KRaft is ~5% genuine once the reasoning-only classifications of its 78
+survivors are included. Conservative calls: KRaft L697 (inverted "Figure 8" current-term commit rule)
+is very likely unsafe but was not confirmed by TLC within the budget; VSR L412/L703 and MongoDynamicRaft
+L65/L117 break protocol rules without a safety violation being found.
+
+Side findings: the original VSR spec violates upstream's (commented-out) `AcknowledgedWritesExistOnMajority`
+(a stale StartView makes a replica overwrite its log) — consistent with our import note; the original
+Kafka spec can reach an empty ISR when there is no leader, so an unguarded "ISR never empty" invariant
+does not hold there.
 
 ### 6.5 Side observation
 
