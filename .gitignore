@@ -50,3 +50,6 @@ AGENTS.md
 results/
 *_TTrace_*.tla
 *_TTrace_*.bin
+
+# Local drafts (supervisor updates, notes) — not tracked for now
+docs/
