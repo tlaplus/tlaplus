@@ -1,10 +1,9 @@
 ---- MODULE Github1515SuccessorSafe ----
 EXTENDS Naturals
 
-CONSTANT Override
 VARIABLE pc
 
-F == [[i \in UNION {1..2} |-> FALSE] EXCEPT ![2] = Override]
+F == [[i \in UNION {1..2} |-> FALSE] EXCEPT ![2] = FALSE]
 
 Init == pc = 0
 

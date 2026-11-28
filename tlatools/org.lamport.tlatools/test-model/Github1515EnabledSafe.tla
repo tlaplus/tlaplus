@@ -1,10 +1,9 @@
 ---- MODULE Github1515EnabledSafe ----
 EXTENDS Naturals
 
-CONSTANT Override
 VARIABLE pc
 
-F == [[i \in Nat |-> FALSE] EXCEPT ![2] = Override]
+F == [[i \in Nat |-> FALSE] EXCEPT ![2] = FALSE]
 
 Init == pc = 0
 Next == UNCHANGED pc
