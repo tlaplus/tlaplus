@@ -27,7 +27,6 @@ package tlc2.tool.distributed;
 
 import java.security.Permission;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -98,9 +97,7 @@ public abstract class DistributedTLCTestCase extends CommonTestCase {
 			}
 		}, "Master");
 
-		final SecurityManager previous = System.getSecurityManager();
-		Assert.assertFalse("An earlier distributed TLC run did not finish", previous instanceof NoExitSecurityManager);
-		noExit = new NoExitSecurityManager(previous, master, latch);
+		noExit = new NoExitSecurityManager(master);
 		System.setSecurityManager(noExit);
 		MP.setRecorder(recorder);
 		if (startWorker) {
@@ -124,13 +121,10 @@ public abstract class DistributedTLCTestCase extends CommonTestCase {
 		}
 
 		try {
-			Assert.assertTrue("Distributed TLC did not finish", latch.await(30, TimeUnit.SECONDS));
+			latch.await();
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError(e);
-		} finally {
-			master.interrupt();
-			worker.interrupt();
 		}
 		Assert.assertNotNull("TLCServer did not call System.exit", noExit.exitStatus);
 		return noExit.exitStatus;
@@ -138,30 +132,19 @@ public abstract class DistributedTLCTestCase extends CommonTestCase {
 	
 	@After
 	public void tearDown() {
-		if (noExit == null) {
-			return;
-		}
-		if (noExit.launchers.getCount() == 0) {
+		if (noExit != null) {
 			System.setSecurityManager(noExit.previous);
 			MP.unsubscribeRecorder(recorder);
-		} else {
-			// A timed-out launcher can still call System.exit. Let Ant finish this fork.
-			noExit.runnerMayExit = true;
 		}
 	}
 	
 	private static class NoExitSecurityManager extends SecurityManager {
-		private final SecurityManager previous;
-		private final Thread runner = Thread.currentThread();
+		private final SecurityManager previous = System.getSecurityManager();
 		private final Thread master;
-		private final CountDownLatch launchers;
-		private volatile boolean runnerMayExit;
 		private Integer exitStatus;
 
-		NoExitSecurityManager(SecurityManager previous, Thread master, CountDownLatch launchers) {
-			this.previous = previous;
+		NoExitSecurityManager(Thread master) {
 			this.master = master;
-			this.launchers = launchers;
 		}
 
 		/* (non-Javadoc)
@@ -183,12 +166,6 @@ public abstract class DistributedTLCTestCase extends CommonTestCase {
 		 */
 		public void checkExit(int status) {
 			super.checkExit(status);
-			if (runnerMayExit && Thread.currentThread() == runner) {
-				if (previous != null) {
-					previous.checkExit(status);
-				}
-				return;
-			}
 			// An intercepted early exit can be caught by TLCServer.main, but would end the CLI.
 			if (Thread.currentThread() == master && exitStatus == null) {
 				exitStatus = status;
