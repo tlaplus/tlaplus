@@ -383,7 +383,12 @@ public interface EC
 	    public static final int VIOLATION_DEADLOCK = VIOLATION_ASSUMPTION + 1; 
 	    public static final int VIOLATION_SAFETY = VIOLATION_DEADLOCK + 1;
 	    public static final int VIOLATION_LIVENESS = VIOLATION_SAFETY + 1;
-		public static final int VIOLATION_ASSERT = VIOLATION_LIVENESS + 1;
+	    // Distinct exit code for action property violations (see GH#1041). Action
+	    // property violations and liveness violations that end in stuttering used
+	    // to share VIOLATION_LIVENESS, making it impossible for a CI script to
+	    // tell them apart from the exit status alone.
+	    public static final int VIOLATION_ACTION_PROPERTY = VIOLATION_LIVENESS + 1;
+		public static final int VIOLATION_ASSERT = VIOLATION_ACTION_PROPERTY + 1;
 	
 	    // Evaluation failures
 	    public static final int FAILURE_SPEC_EVAL = 75;
@@ -429,6 +434,8 @@ public interface EC
 				
 	        case TLC_ACTION_PROPERTY_VIOLATED_BEHAVIOR:
 	        case TLC_ACTION_PROPERTY_EVALUATION_FAILED:
+				return VIOLATION_ACTION_PROPERTY;
+
 	        case TLC_TEMPORAL_PROPERTY_VIOLATED:
 	        case TLC_PROPERTY_VIOLATED_INITIAL:
 				return VIOLATION_LIVENESS;
@@ -495,7 +502,8 @@ public interface EC
 	    }
 
 		private static final Set<Integer> knownExitValues = Stream.of(SUCCESS, FAILURE_LIVENESS_EVAL, FAILURE_SPEC_EVAL,
-				FAILURE_SAFETY_EVAL, VIOLATION_SAFETY, VIOLATION_LIVENESS, VIOLATION_DEADLOCK, VIOLATION_ASSUMPTION,
+				FAILURE_SAFETY_EVAL, VIOLATION_SAFETY, VIOLATION_LIVENESS, VIOLATION_ACTION_PROPERTY,
+				VIOLATION_DEADLOCK, VIOLATION_ASSUMPTION,
 				VIOLATION_ASSERT, ERROR_CONFIG_PARSE, ERROR_SPEC_PARSE).collect(Collectors.toSet());
 		
 		public static boolean exitStatusToCrash(final int exitStatus) {

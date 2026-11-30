@@ -39,7 +39,7 @@ import tlc2.tool.liveness.ModelCheckerTestCase;
 public class LetDef2BoxedbTest extends ModelCheckerTestCase {
 
 	public LetDef2BoxedbTest() {
-		super("LetDef2Boxed", new String[] { "-config", "LetDef2Boxedb.cfg" }, EC.ExitStatus.VIOLATION_LIVENESS);
+		super("LetDef2Boxed", new String[] { "-config", "LetDef2Boxedb.cfg" }, EC.ExitStatus.VIOLATION_ACTION_PROPERTY);
 	}
 
 	@Override

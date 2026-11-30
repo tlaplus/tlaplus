@@ -39,7 +39,7 @@ import tlc2.tool.liveness.ModelCheckerTestCase;
 public class Github817bTest extends ModelCheckerTestCase {
 
 	public Github817bTest() {
-		super("Github817", new String[] { "-config", "Github817b.cfg" }, EC.ExitStatus.VIOLATION_LIVENESS);
+		super("Github817", new String[] { "-config", "Github817b.cfg" }, EC.ExitStatus.VIOLATION_ACTION_PROPERTY);
 	}
 
 	@Override
