@@ -32,17 +32,19 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import tlc2.output.EC;
+import tlc2.output.EC.ExitStatus;
 import tlc2.tool.liveness.ModelCheckerTestCase;
 
 public class DistributedDoInitFunctorInvariantContinueTest extends ModelCheckerTestCase {
 	
 	public DistributedDoInitFunctorInvariantContinueTest() {
-		super("DoInitFunctorInvariant", "DoInitFunctor", new String[] {"-continue"});
+		super("DoInitFunctorInvariant", "DoInitFunctor", new String[] {"-continue"}, ExitStatus.VIOLATION_SAFETY);
 	}
 
 	@Test
 	public void testSpec() {
 		assertTrue(recorder.recorded(EC.TLC_FINISHED));
+		assertFalse(recorder.recorded(EC.TLC_SUCCESS));
 		assertTrue(recorder.recordedWithStringValues(EC.TLC_STATS, "21", "11"));
 		assertFalse(recorder.recorded(EC.GENERAL));
 
