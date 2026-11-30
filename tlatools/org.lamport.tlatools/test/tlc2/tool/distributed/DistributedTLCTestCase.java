@@ -73,11 +73,13 @@ public abstract class DistributedTLCTestCase extends CommonTestCase {
 		// Wait for all launchers to return before making assertions.
 		final CountDownLatch latch = new CountDownLatch(1 + (startWorker ? 1 : 0) + (fpSets > 0 ? 1 : 0));
 		
-		final Thread worker = new Thread(() -> {
-			try {
-				TLCWorker.main(new String[] { "localhost" });
-			} finally {
-				latch.countDown();
+		final Thread worker = new Thread(new Runnable() {
+			public void run() {
+				try {
+					TLCWorker.main(new String[] { "localhost" });
+				} finally {
+					latch.countDown();
+				}
 			}
 		}, "Worker");
 
