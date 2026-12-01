@@ -8,10 +8,8 @@ package tlc2.tool;
 import tlc2.output.EC;
 import util.Assert.TLCRuntimeException;
 
+@SuppressWarnings("serial")
 public class WorkerException extends Exception {
-
-	// Keep the UID used by workers that predate the error code field.
-	private static final long serialVersionUID = -8540165108045810212L;
 
 	private final int errorCode;
 
