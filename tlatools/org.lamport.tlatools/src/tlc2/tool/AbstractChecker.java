@@ -61,6 +61,10 @@ public abstract class AbstractChecker
     protected TLCState predErrState;
     protected TLCState errState;
     protected int errorCode;
+    /**
+     * With -continue, the latest violation that was reported without stopping model checking.
+     */
+    protected volatile int continuationErrorCode = EC.NO_ERROR;
     protected boolean done;
     protected boolean keepCallStack;
     protected final boolean checkDeadlock;
@@ -617,7 +621,8 @@ public abstract class AbstractChecker
      */
     final public int modelCheck() throws Exception {
         final int result = modelCheckImpl();
-        return (result != EC.NO_ERROR) ? result : errorCode;
+        final int ec = (result != EC.NO_ERROR) ? result : errorCode;
+        return (ec != EC.NO_ERROR) ? ec : continuationErrorCode;
     }
 
     protected abstract int modelCheckImpl() throws Exception;

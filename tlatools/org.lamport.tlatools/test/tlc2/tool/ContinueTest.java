@@ -26,6 +26,7 @@
 package tlc2.tool;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.io.FileNotFoundException;
@@ -40,7 +41,7 @@ import tlc2.tool.liveness.ModelCheckerTestCase;
 public class ContinueTest extends ModelCheckerTestCase {
 
 	public ContinueTest() {
-		super("Continue", new String[] { "-continue" }, ExitStatus.SUCCESS);
+		super("Continue", new String[] { "-continue" }, ExitStatus.VIOLATION_SAFETY);
 	}
 
 	@Override
@@ -51,6 +52,7 @@ public class ContinueTest extends ModelCheckerTestCase {
 	@Test
 	public void testSpec() throws FileNotFoundException, IOException {
 		assertTrue(recorder.recorded(EC.TLC_FINISHED));
+		assertFalse(recorder.recorded(EC.TLC_SUCCESS));
 		assertTrue(recorder.recordedWithStringValues(EC.TLC_STATS, "32", "29", "0"));
 		assertTrue(recorder.recordedWithStringValue(EC.TLC_SEARCH_DEPTH, "29"));
 
