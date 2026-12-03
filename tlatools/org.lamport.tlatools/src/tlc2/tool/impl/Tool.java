@@ -3263,15 +3263,14 @@ public abstract class Tool
               FcnRcdValue rcd = fcn.fcnRcd;
               if (rcd == null)
               {
-                int ctrl = EvalControl.setKeepLazy(EvalControl.Enabled);
-                Value argVal = this.eval(args[1], c, s0, s1, ctrl, cm);
+                Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm); // EvalControl.Enabled passed on to nested this.evalAppl
                 FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
                 if (match.isEmpty())
                 {
                   Context c1 = this.getFcnContext(fcn, args, argVal, c);
                   return this.enabled(fcn.body, acts, c1, s0, s1, cm);
                 }
-                bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, ctrl, cm);
+                bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Enabled, cm);
               }
               else
               {
