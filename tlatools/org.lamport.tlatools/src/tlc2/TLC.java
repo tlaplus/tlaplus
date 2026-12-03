@@ -1925,8 +1925,9 @@ public class TLC {
 														"adjust the seed for random simulation; defaults to 0", true));
     	simulateVariant.add(new UsageGenerator.Argument("-simulate", null,
 													  	"run in simulation mode; optional parameters may be specified\n"
-	    													+ "comma delimited: 'num=X' where X is the maximum number of\n"
-	    													+ "total traces to generate and/or 'file=Y' where Y is the\n"
+	    													+ "comma delimited: 'num=X' where X is the number of traces\n"
+	    													+ "each worker generates (X times the number of workers\n"
+	    													+ "in total) and/or 'file=Y' where Y is the\n"
 	    													+ "absolute-pathed prefix for trace file modules to be written\n"
 	    													+ "by the simulation workers; for example Y='/a/b/c/tr' would\n"
 	    													+ "produce, e.g, '/a/b/c/tr_1_15'", false,
