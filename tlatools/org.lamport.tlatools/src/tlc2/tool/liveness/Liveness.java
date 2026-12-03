@@ -403,10 +403,10 @@ public class Liveness implements ToolGlobals, ASTConstants {
 				if (fval instanceof IFcnLambdaValue) {
 					IFcnLambdaValue fcn = (IFcnLambdaValue) fval;
 					if (!fcn.hasRcd()) {
+						IValue argVal = tool.eval(args[1], con, TLCState.Empty, TLCState.Empty, EvalControl.Clear);
 						boolean fallThrough = false;
 						if (fcn instanceof FcnLambdaValue) {
 							FcnLambdaValue flv = (FcnLambdaValue) fcn;
-							IValue argVal = tool.eval(args[1], con, TLCState.Empty);
 							if (argVal instanceof Value) {
 								FcnLambdaValue.ExceptMatch match = flv.matchExcepts((Value) argVal);
 								if (!match.isEmpty()) {
@@ -414,8 +414,7 @@ public class Liveness implements ToolGlobals, ASTConstants {
 									if (match.replacement != null) {
 										res = match.applyTo(null);
 									} else {
-										Context con1 = tool.getFcnContext(fcn, args, con, TLCState.Empty,
-												TLCState.Empty, EvalControl.Clear);
+										Context con1 = tool.getFcnContext(fcn, args, argVal, con);
 										Value base = (Value) tool.eval(fcn.getBody(), con1, TLCState.Empty);
 										res = match.applyTo(base);
 									}
@@ -432,7 +431,7 @@ public class Liveness implements ToolGlobals, ASTConstants {
 							// SZ Jul 13, 2009: removed to kill the warning
 							// SZ Feb 20, 2009: variable never read locally
 							// Context con1 =
-							tool.getFcnContext(fcn, args, con, TLCState.Empty, TLCState.Empty, EvalControl.Clear);
+							tool.getFcnContext(fcn, args, argVal, con);
 							return astToLive(tool, (ExprNode) fcn.getBody(), con);
 						}
 					}

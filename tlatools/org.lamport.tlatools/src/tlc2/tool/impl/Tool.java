@@ -4034,6 +4034,12 @@ public abstract class Tool
     return this.getFcnContext(fcn, args, argVal, c);
   }
 
+  @Override
+  public final Context getFcnContext(IFcnLambdaValue fcn, ExprOrOpArgNode[] args,
+                                     IValue argVal, Context c) {
+    return this.getFcnContext(fcn, args, (Value) argVal, c);
+  }
+
   private final Value evalLazyFcnExcept(FcnLambdaValue fcn, FcnLambdaValue.ExceptMatch match,
                                         ExprOrOpArgNode[] args, Value argVal, Context c,
                                         TLCState s0, TLCState s1, final int control, CostModel cm) {

@@ -168,6 +168,8 @@ public interface ITool extends TraceApp, OpDefEvaluator {
 	Context getFcnContext(IFcnLambdaValue fcn, ExprOrOpArgNode[] args, Context c, TLCState s0, TLCState s1, int control,
 			CostModel cm);
 
+	Context getFcnContext(IFcnLambdaValue fcn, ExprOrOpArgNode[] args, IValue argVal, Context c);
+
 	IContextEnumerator contexts(OpApplNode appl, Context c, TLCState s0, TLCState s1, int control);
 
 	Vect<Action> getInitStateSpec();
