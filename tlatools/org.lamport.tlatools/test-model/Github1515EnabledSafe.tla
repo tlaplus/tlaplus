@@ -3,7 +3,7 @@ EXTENDS Naturals
 
 VARIABLE pc
 
-F == [[i \in Nat |-> FALSE] EXCEPT ![2] = FALSE]
+F == [[i \in Nat |-> TRUE] EXCEPT ![2] = FALSE]
 
 Init == pc = 0
 Next == UNCHANGED pc

@@ -3,7 +3,7 @@ EXTENDS Naturals
 
 VARIABLE pc
 
-F == [[s \in SUBSET {1, 2} |-> FALSE] EXCEPT ![{1}] = FALSE]
+F == [[s \in SUBSET {1, 2} |-> TRUE] EXCEPT ![{1}] = FALSE]
 
 Init == (F[{1}] /\ pc = 0) \/ pc = 1
 

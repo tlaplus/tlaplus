@@ -3,7 +3,7 @@ EXTENDS Naturals
 
 VARIABLE pc
 
-F == [[i \in UNION {1..2} |-> FALSE] EXCEPT ![2] = FALSE]
+F == [[i \in UNION {1..2} |-> TRUE] EXCEPT ![2] = FALSE]
 
 Init == pc = 0
 Next == UNCHANGED pc
