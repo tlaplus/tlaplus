@@ -353,19 +353,21 @@ public class TLCTrace {
 			// initial states is huge such as during inductive invariant checking. Instead
 			// use the two states s1 and s2 directly.
 			MP.printError(EC.TLC_BEHAVIOR_UP_TO_THIS_POINT);
+			final TLCStateInfo s1Info = new TLCStateInfo(s1);
 			if (s2 == null) {
-			    StatePrinter.printInvariantViolationStateTraceState(new TLCStateInfo(s1));
+				StatePrinter.printInvariantViolationStateTraceState(
+						this.tool.evalAlias(s1Info, s1, prefix, s1Info), null, 1, true);
 			} else {
 				// Print initial state
 				StatePrinter.printInvariantViolationStateTraceState(
-						this.tool.evalAlias(new TLCStateInfo(s1), s2, prefix), null, 1);
+						this.tool.evalAlias(s1Info, s2, prefix, s1Info), null, 1);
 				
 				// Create TLCStateInfo instance to include corresponding action in output.
 				TLCStateInfo state = this.tool.getState(s2, s1);
 				
 				// Print successor state.
 				StatePrinter.printInvariantViolationStateTraceState(
-						this.tool.evalAlias(state, s2, prefix), null, 2, true);
+						this.tool.evalAlias(state, s2, prefix, s1Info, state), null, 2, true);
 			}
 			return;
 		}

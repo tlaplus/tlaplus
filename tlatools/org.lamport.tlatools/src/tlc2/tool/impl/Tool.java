@@ -1704,12 +1704,21 @@ public abstract class Tool
           return resState;
   }
     
+  private static void restoreCurrentState(final TLCState prev) {
+		if (prev == null) {
+			IdThread.resetCurrentState();
+		} else {
+			IdThread.setCurrentState(prev);
+		}
+  }
+
   /* eval */
   public TLCState evalAlias(TLCState current, TLCState successor) {
 		if ("".equals(this.config.getAlias())) {
 			return current;
 		}
 		// see getState(..)
+		final TLCState prev = IdThread.getCurrentState();
 		IdThread.setCurrentState(current);
 
 		try {
@@ -1721,6 +1730,8 @@ public abstract class Tool
 			// Compare evalAlias(TLCStateInfo current, TLCState successor, Context ctxt) below.
 			return new RecordValue(new RecordValue(current), RecordValue.PrintTLCState._ALIAS_EVAL_ERROR,
 					new StringValue(e.getMessage())).toState();
+		} finally {
+			restoreCurrentState(prev);
 		}
 		
 		return current;
@@ -1752,13 +1763,14 @@ public abstract class Tool
 		return evalAlias(current, successor,
 				Context.Empty.cons(tlcExtTrace, new LazySupplierValue(tlcExtTrace, (Supplier<Value>) () -> {
 					return new TupleValue(
-							prefix.get().stream().map(si -> new RecordValue(si.state)).toArray(Value[]::new));
+							prefix.get().stream().map(si -> new RecordValue(si.getOriginalState())).toArray(Value[]::new));
 				})));
 	}
 
   private TLCStateInfo evalAlias(TLCStateInfo current, TLCState successor, Context ctxt) {
 
 		// see getState(..)
+		final TLCState prev = IdThread.getCurrentState();
 		IdThread.setCurrentState(current.state);
 
 		try {
@@ -1787,6 +1799,8 @@ public abstract class Tool
 			// see https://github.com/tlaplus/tlaplus/issues/543
 			return new AliasTLCStateInfo(new RecordValue((RecordValue) current.toRecordValue(),
 					RecordValue.PrintTLCState._ALIAS_EVAL_ERROR, new StringValue(e.getMessage())).toState(), current);
+		} finally {
+			restoreCurrentState(prev);
 		}
 		
 		return current;
@@ -3823,7 +3837,16 @@ public abstract class Tool
   /* Reconstruct the next state of state s whose fingerprint is fp. */
   @Override
   public final TLCStateInfo getState(long fp, TLCState s) {
-	  IdThread.setCurrentState(s);
+    final TLCState prev = IdThread.getCurrentState();
+    IdThread.setCurrentState(s);
+    try {
+      return getState0(fp, s);
+    } finally {
+      restoreCurrentState(prev);
+    }
+  }
+
+  private TLCStateInfo getState0(long fp, TLCState s) {
     for (int i = 0; i < this.actions.length; i++) {
       Action curAction = this.actions[i];
       StateVec nextStates = this.getNextStates(curAction, s);
@@ -3843,7 +3866,16 @@ public abstract class Tool
   /* Reconstruct the info for s1.   */
   @Override
   public final TLCStateInfo getState(TLCState s1, TLCState s) {
-	  IdThread.setCurrentState(s);
+    final TLCState prev = IdThread.getCurrentState();
+    IdThread.setCurrentState(s);
+    try {
+      return getState0(s1, s);
+    } finally {
+      restoreCurrentState(prev);
+    }
+  }
+
+  private TLCStateInfo getState0(TLCState s1, TLCState s) {
     for (int i = 0; i < this.actions.length; i++) {
       Action curAction = this.actions[i];
       StateVec nextStates = this.getNextStates(curAction, s);
@@ -3852,6 +3884,8 @@ public abstract class Tool
         try {
         	if (s1.equals(state)) {
         		state.setPredecessor(s);
+        		state.uid = s1.uid;
+        		state.workerId = s1.workerId;
         		assert !state.isInitial();
         		return new TLCStateInfo(state, curAction);
         	}

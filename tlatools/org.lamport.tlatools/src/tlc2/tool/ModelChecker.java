@@ -487,8 +487,6 @@ public class ModelChecker extends AbstractChecker
 			final Action action, final Worker worker, final SetOfStates liveNextStates) throws IOException {
 		final long fp = succState.fingerPrint();
 		final boolean seen = this.theFPSet.put(fp);
-		// Write out succState when needed:
-		this.allStateWriter.writeState(curState, succState, seen ? IStateWriter.IsSeen : IStateWriter.IsUnseen, action);
 		if (!seen)
 		{
 			// Write succState to trace only if it satisfies the
@@ -504,6 +502,8 @@ public class ModelChecker extends AbstractChecker
 				action.cm.incSecondary();
 			}
 		}
+		// Write out succState when needed:
+		this.allStateWriter.writeState(curState, succState, seen ? IStateWriter.IsSeen : IStateWriter.IsUnseen, action);
 		// For liveness checking:
 		if (this.checkLiveness)
 		{

@@ -875,7 +875,7 @@ public class LiveWorker implements Callable<Boolean> {
 
 				// Process prefix states through evalAlias for deferred printing:
 				for (int i = 0; i < states.size() - 1; i++) {
-					final int j = i;
+					final int j = i + 1;
 					printableStates.add(tool.getDebugger().evalAlias(states.get(i),
 							states.get(i + 1).state, () -> new ArrayList<>(states.subList(0, j))));
 				}

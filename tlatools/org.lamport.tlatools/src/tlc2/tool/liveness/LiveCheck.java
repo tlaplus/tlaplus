@@ -818,8 +818,10 @@ public class LiveCheck implements ILiveCheck {
 					long curFP = prefix.elementAt(i);
 					if (curFP != fp) {
 						sinfo = tool.getState(curFP, sinfo);
-						states.set(states.size() - 1,
-								tool.evalAlias(states.get(states.size() - 1), sinfo.state));
+						final int prefixLen = states.size();
+						states.set(prefixLen - 1,
+								tool.evalAlias(states.get(prefixLen - 1), sinfo.state,
+										() -> states.subList(0, prefixLen)));
 						states.add(sinfo);	
 						fp = curFP;
 					}
@@ -827,7 +829,7 @@ public class LiveCheck implements ILiveCheck {
 				// Evaluate alias on the last state that completes the violation of the safety
 				// property.
 				final TLCStateInfo last = states.get(states.size() - 1);
-				states.set(states.size() -1 , tool.evalAlias(last, last.state));
+				states.set(states.size() - 1, tool.evalAlias(last, last.state, () -> states));
 
 				// Post-hoc property attribution: treat the safety-like
 				// violation as a lasso where the last state stutters forever.

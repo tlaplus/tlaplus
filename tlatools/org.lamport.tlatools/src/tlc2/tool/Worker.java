@@ -523,8 +523,6 @@ public final class Worker extends IdThread implements IWorker, INextStateFunctor
 			throws IOException {
 		final long fp = succState.fingerPrint(tool);
 		final boolean seen = this.theFPSet.put(fp);
-		// Write out succState when needed:
-		this.allStateWriter.writeState(curState, succState, seen ? IStateWriter.IsSeen : IStateWriter.IsUnseen, action);
 		if (!seen) {
 			// Write succState to trace only if it satisfies the
 			// model constraints. Do not enqueue it yet, but wait
@@ -537,6 +535,8 @@ public final class Worker extends IdThread implements IWorker, INextStateFunctor
 			this.writeState(curState, fp, succState);
 			if (coverage) {	action.cm.incSecondary(); }
 		}
+		// Write out succState when needed:
+		this.allStateWriter.writeState(curState, succState, seen ? IStateWriter.IsSeen : IStateWriter.IsUnseen, action);
 		// For liveness checking:
 		if (this.checkLiveness || mode == Mode.MC_DEBUG)
 		{
@@ -667,9 +667,10 @@ public final class Worker extends IdThread implements IWorker, INextStateFunctor
         // *without* a) implementing their own `-dumptrace` exporter (see e.g. _JsonTrace.tla),
         // while b) having the expressiveness of action- as opposed to state-level formulas.
         for (int i = 0; i < trace.size(); i++) {
+                final int end = i + 1;
                 final TLCStateInfo s = trace.get(i);
-                final TLCStateInfo t = i + 1< trace.size() ? trace.get(i+1) : s;
-                final TLCStateInfo alias = tool.evalAlias(s, t.getOriginalState());
+                final TLCStateInfo t = end < trace.size() ? trace.get(end) : s;
+                final TLCStateInfo alias = tool.evalAlias(s, t.getOriginalState(), () -> trace.subList(0, end));
                 trace.set(i, alias);
         }
         
