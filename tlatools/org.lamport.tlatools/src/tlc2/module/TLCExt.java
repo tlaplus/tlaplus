@@ -264,21 +264,43 @@ public class TLCExt {
 				// them here.
 				final List<TLCStateInfo> trace = new ArrayList<>();
 				
-				final TLCState currentState = IdThread.getCurrentState();
+				final TLCState prevState = IdThread.getCurrentState();
+				final TLCState currentState = s0.getPredecessor() != null ? s0.getPredecessor() : prevState;
+				if (currentState == null || currentState == s0
+						|| (!currentState.isInitial() && currentState.uid == TLCState.INIT_UID)) {
+					Assert.fail(EC.GENERAL,
+							"In evaluating TLCExt!Trace, the predecessor state has not been recorded yet.");
+				}
 				if (currentState.isInitial()) {
 					trace.add(new TLCStateInfo(currentState));
 					trace.add(new TLCStateInfo(s0));
 				} else {
-					trace.addAll(Arrays.asList(TLCGlobals.mainChecker.getTraceInfo(currentState)));
+					try {
+						trace.addAll(Arrays.asList(TLCGlobals.mainChecker.getTraceInfo(currentState)));
+					} finally {
+						// A side-effect of getTraceInfo are nested calls to setCurrentState. Thus, we
+						// have to reset to prevState after we are done with our getTraceInfo business.
+						if (prevState == null) {
+							IdThread.resetCurrentState();
+						} else {
+							IdThread.setCurrentState(prevState);
+						}
+					}
 					trace.add(new TLCStateInfo(currentState));
 					trace.add(new TLCStateInfo(s0));
-					// A side-effect of getTraceInfo are nested calls to setCurrentState. Thus, we
-					// have to reset to currentState after we are done with our getTraceInfo business.
-					IdThread.setCurrentState(currentState);
 				}
 				return new TupleValue(trace.stream().map(si -> new RecordValue(si.state)).toArray(Value[]::new));
 			}
-			return getTrace0(s0, TLCGlobals.mainChecker.getTraceInfo(s0));
+			final TLCState prevState = IdThread.getCurrentState();
+			try {
+				return getTrace0(s0, TLCGlobals.mainChecker.getTraceInfo(s0));
+			} finally {
+				if (prevState == null) {
+					IdThread.resetCurrentState();
+				} else {
+					IdThread.setCurrentState(prevState);
+				}
+			}
 		}
 	}
 

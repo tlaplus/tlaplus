@@ -51,7 +51,7 @@ Alias == IF TLCGet("config").mode = "simulate" THEN
           te |-> ENABLED Next,      \* Trace Expression
           TLCGetAction |-> TLCGet("action"),
           lvl |-> [ i \in {1,2} |-> TLCGet("level")]]
-         ELSE IF TLCGet("spec").impliedtemporals # {} THEN
+         ELSE
          [yy |-> y, \* x and y reordered.
           x |-> x, 
           a |-> x' - x, 
@@ -60,14 +60,6 @@ Alias == IF TLCGet("config").mode = "simulate" THEN
           te |-> ENABLED Next,      \* Trace Expression
           lvl |-> [ i \in {1,2} |-> TLCGet("level")],
           trc |-> Trace]
-         ELSE
-         [yy |-> y, \* x and y reordered.
-          x |-> x, 
-          a |-> x' - x, 
-          b |-> x' = x,
-          anim |-> Animation(x, y), \* Animation
-          te |-> ENABLED Next,      \* Trace Expression
-          lvl |-> [ i \in {1,2} |-> TLCGet("level")]]
 
 \* Omits x, which Prop refers to.
 YAlias == [y |-> y]
@@ -272,7 +264,8 @@ PostCondition ==
                       anim |-> "e1: 1 e2: FALSE",
                       te |-> TRUE,
                       lvl |-> <<1, 1>>,
-		                yy |-> FALSE ] >>,
+                      yy |-> FALSE,
+                      trc |-> <<[x |-> 1, y |-> FALSE]>> ] >>,
                 [ name |-> "A",
                   location |->
                       [ beginLine |-> 15,
@@ -287,7 +280,9 @@ PostCondition ==
                       anim |-> "e1: 2 e2: TRUE",
                       te |-> TRUE,
                       lvl |-> <<2, 2>>,
-		                yy |-> TRUE ] >> >>,
+                      yy |-> TRUE,
+                      trc |->
+                          <<[x |-> 1, y |-> FALSE], [x |-> 2, y |-> TRUE]>> ] >> >>,
               << << 2,
                     [ x |-> 2,
                       a |-> 1,
@@ -295,7 +290,8 @@ PostCondition ==
                       anim |-> "e1: 2 e2: TRUE",
                       te |-> TRUE,
                       lvl |-> <<2, 2>>,
-		                yy |-> TRUE ] >>,
+                      yy |-> TRUE,
+                      trc |-> <<[x |-> 1, y |-> FALSE], [x |-> 2, y |-> TRUE]>> ] >>,
                 [ name |-> "A",
                   location |->
                       [ beginLine |-> 15,
@@ -310,7 +306,11 @@ PostCondition ==
                       anim |-> "e1: 3 e2: FALSE",
                       te |-> TRUE,
                       lvl |-> <<3, 3>>,
-		                yy |-> FALSE ] >> >>,
+                      yy |-> FALSE,
+                      trc |->
+                          << [x |-> 1, y |-> FALSE],
+                            [x |-> 2, y |-> TRUE],
+                            [x |-> 3, y |-> FALSE] >> ] >> >>,
               << << 3,
                     [ x |-> 3,
                       a |-> 1,
@@ -318,7 +318,11 @@ PostCondition ==
                       anim |-> "e1: 3 e2: FALSE",
                       te |-> TRUE,
                       lvl |-> <<3, 3>>,
-		                yy |-> FALSE ] >>,
+                      yy |-> FALSE,
+                      trc |->
+                          << [x |-> 1, y |-> FALSE],
+                            [x |-> 2, y |-> TRUE],
+                            [x |-> 3, y |-> FALSE] >> ] >>,
                 [ name |-> "A",
                   location |->
                       [ beginLine |-> 15,
@@ -326,14 +330,19 @@ PostCondition ==
                         endLine |-> 17,
                         endColumn |-> 13,
                         module |-> "Alias" ] ],
-		           << 4,
-		              [ x |-> 4,
-		                a |-> 0,
-		                b |-> TRUE,
-		                anim |-> "e1: 4 e2: TRUE",
-		                te |-> TRUE,
-		                lvl |-> <<4, 4>>,
-		                yy |-> TRUE ] >> >> },
+                << 4,
+                    [ x |-> 4,
+                      a |-> 0,
+                      b |-> TRUE,
+                      anim |-> "e1: 4 e2: TRUE",
+                      te |-> TRUE,
+                      lvl |-> <<4, 4>>,
+                      yy |-> TRUE,
+                      trc |->
+                          << [x |-> 1, y |-> FALSE],
+                            [x |-> 2, y |-> TRUE],
+                            [x |-> 3, y |-> FALSE],
+                            [x |-> 4, y |-> TRUE] >> ] >> >> },
 	        state |->
 	            { << 1,
 	                [ x |-> 1,
@@ -342,7 +351,8 @@ PostCondition ==
 	                  anim |-> "e1: 1 e2: FALSE",
 	                  te |-> TRUE,
 	                  lvl |-> <<1, 1>>,
-		             yy |-> FALSE ] >>,
+	                  yy |-> FALSE,
+	                  trc |-> <<[x |-> 1, y |-> FALSE]>> ] >>,
 	              << 2,
 	                [ x |-> 2,
 	                  a |-> 1,
@@ -350,7 +360,8 @@ PostCondition ==
 	                  anim |-> "e1: 2 e2: TRUE",
 	                  te |-> TRUE,
 	                  lvl |-> <<2, 2>>,
-		             yy |-> TRUE ] >>,
+	                  yy |-> TRUE,
+	                  trc |-> <<[x |-> 1, y |-> FALSE], [x |-> 2, y |-> TRUE]>> ] >>,
 	              << 3,
 	                [ x |-> 3,
 	                  a |-> 1,
@@ -358,15 +369,24 @@ PostCondition ==
 	                  anim |-> "e1: 3 e2: FALSE",
 	                  te |-> TRUE,
 	                  lvl |-> <<3, 3>>,
-		             yy |-> FALSE ] >>,
-		        << 4,
-		           [ x |-> 4,
-		             a |-> 0,
-		             b |-> TRUE,
-		             anim |-> "e1: 4 e2: TRUE",
-		             te |-> TRUE,
-		             lvl |-> <<4, 4>>,
-		             yy |-> TRUE ] >> } ]
+	                  yy |-> FALSE,
+	                  trc |->
+	                      << [x |-> 1, y |-> FALSE],
+	                          [x |-> 2, y |-> TRUE],
+	                          [x |-> 3, y |-> FALSE] >> ] >>,
+	              << 4,
+	                [ x |-> 4,
+	                  a |-> 0,
+	                  b |-> TRUE,
+	                  anim |-> "e1: 4 e2: TRUE",
+	                  te |-> TRUE,
+	                  lvl |-> <<4, 4>>,
+	                  yy |-> TRUE,
+	                  trc |->
+	                      << [x |-> 1, y |-> FALSE],
+	                          [x |-> 2, y |-> TRUE],
+	                          [x |-> 3, y |-> FALSE],
+	                          [x |-> 4, y |-> TRUE] >> ] >> } ]
 	
 PostConditionLasso ==
   	/\ IF CounterExample.state = {} THEN TRUE ELSE CounterExample = 
@@ -435,6 +455,7 @@ PostConditionStuttering ==
 ---- CONFIG Alias ----
 SPECIFICATION FairSpec
 INVARIANT Inv
+PROPERTY Prop
 ALIAS Alias
 POSTCONDITION PostCondition
 ======================
