@@ -421,6 +421,21 @@
     </xs:annotation>
   </xs:element>
 
+  <xs:element name="post-comments">
+    <xs:annotation>
+      <xs:documentation>
+        Comments following a definition, before the next token, each as
+        written in a comment element. They also are pre-comments of the
+        next definition, if any.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" name="comment" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
   <xs:element name="SubstInNode">
     <xs:annotation>
       <xs:documentation>
@@ -1101,6 +1116,16 @@
               Any comments occurring before the operator. For example,
               (* Text *) op == expr will have "(* Text *)" here, or "Text" if
               certain XML Exporter settings are used.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element minOccurs="0" ref="post-comments">
+          <xs:annotation>
+            <xs:documentation>
+              The comments between the end of the definition and the next
+              token. For example, op == expr (*{ by (prover:"smt3") }*) will
+              have "(*{ by (prover:"smt3") }*)" here, which TLAPS reads as a
+              backend pragma. Absent for an operator inlined by INSTANCE.
             </xs:documentation>
           </xs:annotation>
         </xs:element>

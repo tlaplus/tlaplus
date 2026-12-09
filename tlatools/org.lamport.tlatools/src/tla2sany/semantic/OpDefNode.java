@@ -1541,6 +1541,15 @@ public class OpDefNode extends OpDefOrDeclNode
               .collect(Collectors.joining("\n"))));
         }
 
+        final String[] postComments = stn instanceof SyntaxTreeNode ? ((SyntaxTreeNode) stn).getPostComments() : new String[0];
+        if (postComments.length > 0) {
+          final Element pc = doc.createElement("post-comments");
+          for (final String comment : postComments) {
+            pc.appendChild(appendCDATA(doc, "comment", comment));
+          }
+          ret.appendChild(pc);
+        }
+
         if (inRecursive) {
           ret.appendChild(doc.createElement("recursive"));
         }
