@@ -87,7 +87,7 @@ public class _TLCTrace {
 	@Evaluation(definition = "_TLCState", module = "_TLCTrace", warn = false, silent = true, minLevel = 1)
 	public static Value tlcState(final Tool tool, final ExprOrOpArgNode[] args, final Context c,
 			final TLCState s0, final TLCState s1, final int control, final CostModel cm) {
-		// Overrides the TLA+ definition: _TLCState(level) == Trace[level]
+		// Overrides the TLA+ definition: _TLCState == Trace[level]
 		// The use of TLCExt!Trace is inefficient because it internally reconstructs all
 		// states starting from the initial state. As a result, its cost grows linearly
 		// with the length of the trace. This override directly returns the state at the
