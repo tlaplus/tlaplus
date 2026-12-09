@@ -20,8 +20,8 @@ _JsonTrace ==
 CONSTANT _JsonTraceInputFile   \* Used by -loadTrace json
 
 \* This operator has a Java module override (tlc2.module._JsonTrace#tlcState).
-LOCAL _TLCState(level) ==
-	Trace[level]
+LOCAL _TLCState ==
+	TRUE
 
 LOCAL _JsonTraceDump == JsonDeserialize(_JsonTraceInputFile)
 
@@ -62,8 +62,8 @@ LOCAL _JsonTraceConstraint ==
             \* replay with specs that have different variable sets than the original spec
             \* that produced the trace. Another scenario is when the spec uses ALIAS
             \* to rename, add, or remove variables.
-            \A v \in vars \cap (DOMAIN _TLCState(level)):
-                    _TLCState(level)[v] = trace[level][2][v]
+            \A v \in vars \cap (DOMAIN _TLCState):
+                    _TLCState[v] = trace[level][2][v]
 
 \* VIEW for trace replay. Includes TLCGet("level") to prevent premature
 \* state collapsing within the trace. For liveness traces, the level
@@ -73,7 +73,7 @@ LOCAL _JsonTraceView ==
         traceLen    == Len(_JsonTraceDump["counterexample"]["state"])
         lassoTarget == _JsonTraceLassoTarget
     IN IF level <= traceLen
-       THEN << level, _TLCState(level) >>
-       ELSE << lassoTarget, _TLCState(level) >>
+       THEN << level, _TLCState >>
+       ELSE << lassoTarget, _TLCState >>
 
 =============================================================================
