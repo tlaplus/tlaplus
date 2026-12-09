@@ -1748,6 +1748,10 @@ public abstract class Tool
 			return evalAlias(current, successor, Context.Empty);
 		}
 		final SymbolNode tlcExtTrace = tlcExt.getSymbol(UniqueString.of("Trace"));
+		if (tlcExtTrace == null) {
+			// TLCExt no longer defines Trace, so there is nothing to bind.
+			return evalAlias(current, successor, Context.Empty);
+		}
 		
 		return evalAlias(current, successor,
 				Context.Empty.cons(tlcExtTrace, new LazySupplierValue(tlcExtTrace, (Supplier<Value>) () -> {

@@ -21,7 +21,7 @@ CONSTANT _JsonTraceInputFile   \* Used by -loadTrace json
 
 \* This operator has a Java module override (tlc2.module._JsonTrace#tlcState).
 LOCAL _TLCState(level) ==
-	Trace[level]
+	TRUE
 
 LOCAL _JsonTraceDump == JsonDeserialize(_JsonTraceInputFile)
 

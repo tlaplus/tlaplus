@@ -40,7 +40,7 @@ LOCAL _TLCTraceFileDeserialized ==
 
 \* This operator has a Java module override (tlc2.module._TLCTrace#tlcState).
 LOCAL _TLCState(level) ==
-	Trace[level]
+	TRUE
 
 \* A liveness counterexample's action graph contains a closing edge that
 \* completes the lasso. In a forward path s1->s2->...->sn every edge
