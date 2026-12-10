@@ -569,6 +569,12 @@ ASSUME AssertError("Attempted to enumerate S \\ T when S:\nNat\nis not enumerabl
 \* See https://github.com/tlaplus/tlaplus/issues/1539
 ASSUME [n1 : {"a"}] # ({"a"} \X {"a"})
 ASSUME ({"a"} \X {"a"}) # [n1 : {"a"}]
+\* The same pair as elements of one set, which TLC normalizes and searches
+\* with compareTo.
+ASSUME Cardinality({<<1, 2>>, [a |-> 1]}) = 2
+ASSUME Cardinality({[a |-> 1], <<1, 2>>}) = 2
+ASSUME [a |-> 1] \notin {<<1, 2>>, <<3, 4>>}
+ASSUME <<1, 2>> \notin {[a |-> 1], [a |-> 2]}
 
 \* An overridden value compared with a set that TLC enumerates.
 ASSUME AssertError("Attempted to compare overridden value Seq({}) with non-overridden value:\n{<<>>}",
