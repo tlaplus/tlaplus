@@ -166,4 +166,82 @@ public class RecordValueTest {
 			assertTrue(e.getMessage().contains("Attempted to check equality of record:\n[a |-> 1]\nwith non-record\n1"));
 		}
 	}
+
+	@Test
+	public void testCompareToFunctionOfDifferentDomainSize() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+
+		// <<1, 2>>
+		final Value tuple = new TupleValue(IntValue.gen(1), IntValue.gen(2));
+		assertTrue(rcd.compareTo(tuple) < 0);
+		assertTrue(tuple.compareTo(rcd) > 0);
+
+		// [x \in {1, 2} |-> 1]
+		final Value fcn = new FcnRcdValue(new Value[] { IntValue.gen(1), IntValue.gen(2) },
+				new Value[] { IntValue.gen(1), IntValue.gen(1) }, true);
+		assertTrue(rcd.compareTo(fcn) < 0);
+		assertTrue(fcn.compareTo(rcd) > 0);
+
+		// <<>>
+		final Value empty = new TupleValue(new Value[0]);
+		assertTrue(rcd.compareTo(empty) > 0);
+		assertTrue(empty.compareTo(rcd) < 0);
+	}
+
+	@Test
+	public void testCompareToFunctionOfStringDomain() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+
+		// [x \in {"a"} |-> 1]
+		final Value fcn = new FcnRcdValue(new Value[] { new StringValue("a") }, new Value[] { IntValue.gen(1) }, true);
+		assertTrue(rcd.compareTo(fcn) == 0);
+		assertTrue(fcn.compareTo(rcd) == 0);
+	}
+
+	@Test
+	public void testCompareToIncomparableDomainOfSameSize() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+
+		// <<1>> has the domain {1}, which is incomparable with {"a"}.
+		final Value tuple = new TupleValue(IntValue.gen(1));
+		try {
+			rcd.compareTo(tuple);
+			fail();
+		} catch (TLCRuntimeException expected) {
+		}
+		try {
+			tuple.compareTo(rcd);
+			fail();
+		} catch (TLCRuntimeException expected) {
+		}
+	}
+
+	@Test
+	public void testCompareToNonFunction() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+		try {
+			rcd.compareTo(IntValue.gen(1));
+			fail();
+		} catch (TLCRuntimeException e) {
+			assertTrue(e.getMessage().contains("Attempted to compare record:\n[a |-> 1]\nwith non-record\n1"));
+		}
+	}
+
+	@Test
+	public void testSetOfRecordAndFunctionOfDifferentDomainSize() {
+		final Value rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+		final Value tuple = new TupleValue(IntValue.gen(1), IntValue.gen(2));
+
+		// {[a |-> 1], <<1, 2>>} and {<<1, 2>>, [a |-> 1]}
+		final SetEnumValue rcdFirst = new SetEnumValue(new Value[] { rcd, tuple }, false);
+		final SetEnumValue tupleFirst = new SetEnumValue(new Value[] { tuple, rcd }, false);
+		assertTrue(rcdFirst.size() == 2);
+		assertTrue(tupleFirst.size() == 2);
+		assertTrue(rcdFirst.equals(tupleFirst));
+
+		assertTrue(rcdFirst.member(rcd));
+		assertTrue(rcdFirst.member(tuple));
+		assertFalse(rcdFirst.member(new RecordValue(UniqueString.of("a"), IntValue.gen(2))));
+		assertFalse(rcdFirst.member(new TupleValue(IntValue.gen(1), IntValue.gen(3))));
+	}
 }
