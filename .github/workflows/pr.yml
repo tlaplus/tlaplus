@@ -97,6 +97,35 @@ jobs:
         mkdir -p communitymodules/tlc
         cp tlatools/org.lamport.tlatools/dist/tla2tools.jar communitymodules/tlc/
         ant -f communitymodules/build.xml -Dskip.download=true   
+    - name: Check TLA+ proofs with TLAPM
+      if: matrix.operating-system == 'ubuntu-latest'
+      shell: bash
+      working-directory: tlatools/org.lamport.tlatools/test-model
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        tlapm_dir=$(mktemp -d "$RUNNER_TEMP/tlapm.XXXXXX")
+        # The rolling pre-release is rebuilt from TLAPM's main branch.
+        gh release download 1.6.0-pre --repo tlaplus/tlapm \
+          --pattern 'tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz' \
+          --output "$tlapm_dir/tlapm.tar.gz"
+        tar -xzf "$tlapm_dir/tlapm.tar.gz" -C "$tlapm_dir"
+        tlapm="$tlapm_dir/tlapm/bin/tlapm"
+        "$tlapm" --version
+
+        result=0
+        # ModuleSemanticsTheorems has an OMITTED proof.
+        "$tlapm" --prefer-stdlib -I ../src/tla2sany/StandardModules \
+          ModuleSemanticsTheorems.tla || result=1
+
+        # Pass ValueSemanticsCases explicitly for its tuple-bound functions.
+        "$tlapm" --strict --prefer-stdlib -I ../src/tla2sany/StandardModules \
+          NormalizationTheorems.tla \
+          EmptySetEqCases_proofs.tla \
+          KSubsetTheorems.tla \
+          ValueSemanticsCases.tla \
+          ValueSemanticsTheorems.tla || result=1
+        exit "$result"
 
   toolbox-build-and-test:
     name: Eclipse Toolbox Build & Test
