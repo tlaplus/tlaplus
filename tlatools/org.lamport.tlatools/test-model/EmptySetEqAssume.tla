@@ -565,10 +565,10 @@ ASSUME AssertError("Attempted to enumerate S \\ T when S:\nNat\nis not enumerabl
                    ({"ref"} \X {}) # ((Nat \ Nat) \X {"d1"}))
 
 \* A record and a tuple, which differ because their domains differ
-\* (ESE_RcdSetDiffTupleSet of EmptySetEqTheorems.tla), and which TLC refuses
-\* to compare.
-ASSUME AssertError("Attempted to check equality of record:\n[n1 |-> \"a\"]\nwith non-record\n<<\"a\", \"a\">>",
-                   [n1 : {"a"}] # ({"a"} \X {"a"}))
+\* (ESE_RcdSetDiffTupleSet of EmptySetEqTheorems.tla).
+\* See https://github.com/tlaplus/tlaplus/issues/1539
+ASSUME [n1 : {"a"}] # ({"a"} \X {"a"})
+ASSUME ({"a"} \X {"a"}) # [n1 : {"a"}]
 
 \* An overridden value compared with a set that TLC enumerates.
 ASSUME AssertError("Attempted to compare overridden value Seq({}) with non-overridden value:\n{<<>>}",

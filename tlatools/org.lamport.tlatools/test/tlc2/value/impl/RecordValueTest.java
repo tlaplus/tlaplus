@@ -26,10 +26,13 @@
 
 package tlc2.value.impl;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
+import util.Assert.TLCRuntimeException;
 import util.InternTable;
 import util.UniqueString;
 
@@ -100,6 +103,67 @@ public class RecordValueTest {
 			recVal.select(IntValue.gen(0));
 		} catch(util.Assert.TLCRuntimeException ex){
 			assertTrue(ex.getMessage().contains("Attempted to access record by a non-string argument: 0"));
+		}
+	}
+
+	// https://github.com/tlaplus/tlaplus/issues/1539
+	@Test
+	public void testEqualsFunctionOfDifferentDomainSize() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+
+		// <<1, 2>>
+		final Value tuple = new TupleValue(IntValue.gen(1), IntValue.gen(2));
+		assertFalse(rcd.equals(tuple));
+		assertFalse(tuple.equals(rcd));
+
+		// [x \in {1, 2} |-> 1]
+		final Value fcn = new FcnRcdValue(new Value[] { IntValue.gen(1), IntValue.gen(2) },
+				new Value[] { IntValue.gen(1), IntValue.gen(1) }, true);
+		assertFalse(rcd.equals(fcn));
+		assertFalse(fcn.equals(rcd));
+
+		// <<>>
+		final Value empty = new TupleValue(new Value[0]);
+		assertFalse(rcd.equals(empty));
+		assertFalse(empty.equals(rcd));
+	}
+
+	@Test
+	public void testEqualsFunctionOfStringDomain() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+
+		// [x \in {"a"} |-> 1]
+		final Value fcn = new FcnRcdValue(new Value[] { new StringValue("a") }, new Value[] { IntValue.gen(1) }, true);
+		assertTrue(rcd.equals(fcn));
+		assertTrue(fcn.equals(rcd));
+	}
+
+	@Test
+	public void testEqualsIncomparableDomainOfSameSize() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+
+		// <<1>> has the domain {1}, which is incomparable with {"a"}.
+		final Value tuple = new TupleValue(IntValue.gen(1));
+		try {
+			rcd.equals(tuple);
+			fail();
+		} catch (TLCRuntimeException expected) {
+		}
+		try {
+			tuple.equals(rcd);
+			fail();
+		} catch (TLCRuntimeException expected) {
+		}
+	}
+
+	@Test
+	public void testEqualsNonFunction() {
+		final RecordValue rcd = new RecordValue(UniqueString.of("a"), IntValue.gen(1));
+		try {
+			rcd.equals(IntValue.gen(1));
+			fail();
+		} catch (TLCRuntimeException e) {
+			assertTrue(e.getMessage().contains("Attempted to check equality of record:\n[a |-> 1]\nwith non-record\n1"));
 		}
 	}
 }
