@@ -345,6 +345,11 @@ public class RecordValue extends Value implements FunctionValue {
       if (rcd == null) {
         if (obj instanceof ModelValue)
            return ((ModelValue) obj).modelValueEquals(this) ;
+        // A tuple or a function whose domain is not all strings, so compare as functions.
+        Value fcn = obj instanceof Value ? ((Value) obj).toFcnRcd() : null;
+        if (fcn != null) {
+          return this.toFcnRcd().equals(fcn);
+        }
         Assert.fail("Attempted to check equality of record:\n" + Values.ppr(this.toString()) +
         "\nwith non-record\n" + Values.ppr(obj.toString()), getSource());
       }
