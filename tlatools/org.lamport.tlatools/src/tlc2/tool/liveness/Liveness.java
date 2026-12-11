@@ -426,13 +426,8 @@ public class Liveness implements ToolGlobals, ASTConstants {
 							}
 						}
 						if (!fallThrough) {
-							// this could be a bug, since con1 is created but not
-							// used
-							// SZ Jul 13, 2009: removed to kill the warning
-							// SZ Feb 20, 2009: variable never read locally
-							// Context con1 =
-							tool.getFcnContext(fcn, args, argVal, con);
-							return astToLive(tool, (ExprNode) fcn.getBody(), con);
+							Context con1 = tool.getFcnContext(fcn, args, argVal, con);
+							return astToLive(tool, (ExprNode) fcn.getBody(), con1);
 						}
 					}
 				}
