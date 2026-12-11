@@ -167,6 +167,7 @@ public abstract class Tool
   protected final Action[] actions;     // the list of TLA actions.
   private Vect<Action> actionVec = new Vect<>(10);
   protected final Mode toolMode;
+  private final boolean staticSubstCacheEnabled;
 
   /**
    * Creates a new tool handle
@@ -212,6 +213,7 @@ public abstract class Tool
       super(specDir, specFile, configFile, resolver, mode, params);
 
       this.toolMode = mode;
+      this.staticSubstCacheEnabled = useStaticSubstCache();
 		// set variables to the static filed in the state
 		if (mode == Mode.Simulation || mode == Mode.Executor || mode == Mode.MC_DEBUG || Boolean.getBoolean(TLCSTATEMUTEXT_KEY)) {
 			assert TLCState.Empty instanceof TLCStateMutExt;
@@ -246,6 +248,7 @@ public abstract class Tool
 	  this.actions = other.actions;
 	  this.actionVec = other.actionVec;
 	  this.toolMode = other.toolMode;
+	  this.staticSubstCacheEnabled = useStaticSubstCache();
   }
 
   @Override
@@ -488,12 +491,7 @@ public abstract class Tool
         case SubstInKind:
           {
             SubstInNode init1 = (SubstInNode)init;
-            Subst[] subs = init1.getSubsts();
-            Context c1 = c;
-            for (int i = 0; i < subs.length; i++) {
-              Subst sub = subs[i];
-              c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), c, false, coverage ? cm.getSubst(sub) : cm, toolId));
-            }
+            Context c1 = applySubsts(init1, c, false, cm);
             this.getInitStates(init1.getBody(), acts, c1, ps, states, cm);
             return;
           }
@@ -977,13 +975,7 @@ public abstract class Tool
 
   @ExpectInlined
   private final TLCState getNextStatesImplSubstInKind(final Action action, SubstInNode pred1, ActionItemList acts, Context c, TLCState s0, TLCState s1, INextStateFunctor nss, final CostModel cm) {
-  	Subst[] subs = pred1.getSubsts();
-  	int slen = subs.length;
-  	Context c1 = c;
-  	for (int i = 0; i < slen; i++) {
-  	  Subst sub = subs[i];
-  	  c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), c, false, coverage ? cm.getSubst(sub) : cm, toolId));
-  	}
+  	Context c1 = applySubsts(pred1, c, false, cm);
   	return this.getNextStates(action, pred1.getBody(), acts, c1, s0, s1, nss, cm);
   }
   
@@ -1886,15 +1878,193 @@ public abstract class Tool
 	return this.eval(expr1.getBody(), c1, s0, s1, control, cm);
   }
 
+  private static final class SubstCacheEntry {
+  	final SpecProcessor owner;
+  	final Context.BuiltTable table; // null if no static or elided substitutions
+  	final Subst[] dynamicSubs; // null if all substitutions are static or elided
+
+  	SubstCacheEntry(final SpecProcessor owner, final Context.BuiltTable table, final Subst[] dynamicSubs) {
+  		this.owner = owner;
+  		this.table = table;
+  		this.dynamicSubs = dynamicSubs;
+  	}
+  }
+
+  /**
+   * Returns {@code true} when this {@link Tool} implementation may reuse
+   * pre-resolved static {@link Context.BuiltTable} frames for
+   * {@link SubstInNode}s. Disabled for coverage, debugger, and call-stack
+   * replay tools so those tools observe every individual substitution.
+   */
+  protected boolean useStaticSubstCache() {
+  	return false;
+  }
+
+  @Override
+  public final Context applySubstsForLookup(final SubstInNode expr, final Context c, final int forToolId) {
+  	if (forToolId == this.toolId) {
+  		return applySubsts(expr, c, false, CostModel.DO_NOT_RECORD);
+  	}
+  	return super.applySubstsForLookup(expr, c, forToolId);
+  }
+
+  @ExpectInlined
+  private final Context applySubsts(final SubstInNode node, final Context c,
+  		final boolean cachable, final CostModel cm) {
+  	if (this.staticSubstCacheEnabled) {
+  		final SpecProcessor sp = this.getSpecProcessor();
+  		if (sp != null) {
+  			final Object raw = node.getSubstCache();
+  			final SubstCacheEntry entry = (raw instanceof SubstCacheEntry && ((SubstCacheEntry) raw).owner == sp)
+  					? (SubstCacheEntry) raw
+  					: populateSubstCache(node, sp);
+  			final Context.BuiltTable bt = entry.table;
+  			if (bt != null && !c.hasAnyKind(bt.getForbiddenOuterKinds())) {
+  				final Context c1 = c.consTable(bt);
+  				final Subst[] dyn = entry.dynamicSubs;
+  				return dyn == null ? c1 : applyDynamicSubsts(dyn, c, c1, cachable, cm);
+  			}
+  		}
+  	}
+  	return applySubstsSlow(node, c, cachable, cm);
+  }
+
+  private final SubstCacheEntry populateSubstCache(final SubstInNode node, final SpecProcessor sp) {
+  	final SubstCacheEntry entry = buildSubstCacheEntry(node.getSubsts(), sp);
+  	node.setSubstCache(entry);
+  	return entry;
+  }
+
+  private final Context applyDynamicSubsts(final Subst[] dyn, final Context outer, Context c1,
+  		final boolean cachable, final CostModel cm) {
+  	for (int i = 0; i < dyn.length; i++) {
+  		final Subst sub = dyn[i];
+  		c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), outer, cachable, coverage ? cm.getSubst(sub) : cm, toolId));
+  	}
+  	return c1;
+  }
+
+  private final Context applySubstsSlow(final SubstInNode node, final Context c,
+  		final boolean cachable, final CostModel cm) {
+  	final Subst[] subs = node.getSubsts();
+  	Context c1 = c;
+  	for (int i = 0; i < subs.length; i++) {
+  		final Subst sub = subs[i];
+  		c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), c, cachable, coverage ? cm.getSubst(sub) : cm, toolId));
+  	}
+  	return c1;
+  }
+
+  /**
+   * Partitions a {@link SubstInNode}'s substitutions into an immutable
+   * {@link Context.BuiltTable} (already-materialized constant values, static
+   * non-formal operator arguments, and identity root-variable elisions, with
+   * no speculative evaluation) plus any remaining dynamic substitutions.
+   * Since all RHS expressions in a {@code WITH} clause evaluate in the outer
+   * context {@code c} and LHS symbols are distinct, applying the cached
+   * {@link Context.BuiltTable} followed by {@code dynamicSubs} evaluated in
+   * {@code c} preserves exact substitution semantics.
+   */
+  private final SubstCacheEntry buildSubstCacheEntry(final Subst[] subs, final SpecProcessor sp) {
+  	final int slen = subs.length;
+  	final SymbolNode[] keys = new SymbolNode[slen];
+  	final Object[] vals = new Object[slen];
+  	final Subst[] dynBuf = new Subst[slen];
+  	int count = 0;
+  	int elided = 0;
+  	int dynCount = 0;
+  	int forbiddenOuterKinds = 0;
+  	final OpDeclNode[] rootVars = sp.getVariablesNodes();
+  	for (int i = 0; i < slen; i++) {
+  		final Subst sub = subs[i];
+  		final OpDeclNode op = sub.getOp();
+  		final ExprOrOpArgNode expr = sub.getExpr();
+  		if (op.getKind() == VariableDeclKind) {
+  			if (expr instanceof OpApplNode) {
+  				final OpApplNode oan = (OpApplNode) expr;
+  				if (oan.getArgs().length == 0) {
+  					final SymbolNode eop = oan.getOperator();
+  					if (eop.getKind() == VariableDeclKind
+  							&& eop.getName() == op.getName()
+  							&& eop.getToolObject(this.toolId) == null
+  							&& op.getToolObject(this.toolId) == null) {
+  						final int loc = eop.getName().getVarLoc();
+  						if (loc >= 0 && loc < rootVars.length && rootVars[loc].getName() == eop.getName()) {
+  							forbiddenOuterKinds |= Context.kindBit(VariableDeclKind);
+  							elided++;
+  							continue;
+  						}
+  					}
+  				}
+  			}
+  			dynBuf[dynCount++] = sub;
+  			continue;
+  		}
+  		if (expr instanceof OpArgNode) {
+  			final SymbolNode opArg = ((OpArgNode) expr).getOp();
+  			if (opArg.getKind() != FormalParamKind) {
+  				final Object resolved = this.lookup(opArg, Context.Empty, false, this.toolId);
+  				if (resolved != null && !(resolved instanceof LazyValue)) {
+  					forbiddenOuterKinds |= Context.kindBit(opArg.getKind());
+  					keys[count] = op;
+  					vals[count] = resolved;
+  					count++;
+  					continue;
+  				}
+  			}
+  			dynBuf[dynCount++] = sub;
+  			continue;
+  		}
+  		final int exprKind = expr.getKind();
+  		if (exprKind == NumeralKind || exprKind == StringKind) {
+  			final Object pre = expr.getToolObject(this.toolId);
+  			if (pre instanceof Value && !(pre instanceof LazyValue) && !(pre instanceof OpValue)) {
+  				keys[count] = op;
+  				vals[count] = pre;
+  				count++;
+  				continue;
+  			}
+  			dynBuf[dynCount++] = sub;
+  			continue;
+  		}
+  		if (expr instanceof OpApplNode) {
+  			final OpApplNode oan = (OpApplNode) expr;
+  			if (oan.getArgs().length == 0) {
+  				final SymbolNode eop = oan.getOperator();
+  				final int eopKind = eop.getKind();
+  				final int opcode = BuiltInOPs.getOpCode(eop.getName());
+  				if (opcode == 0
+  						&& (eopKind == BuiltInKind || eopKind == ConstantDeclKind || eopKind == UserDefinedOpKind)) {
+  					final Object pre = this.lookup(eop, Context.Empty, false, this.toolId);
+  					if (pre instanceof Value && !(pre instanceof LazyValue) && !(pre instanceof OpValue)) {
+  						if (eopKind != BuiltInKind) {
+  							forbiddenOuterKinds |= Context.kindBit(eopKind);
+  						}
+  						keys[count] = op;
+  						vals[count] = pre;
+  						count++;
+  						continue;
+  					}
+  				}
+  			}
+  		}
+  		dynBuf[dynCount++] = sub;
+  	}
+  	if (count == 0 && elided == 0) {
+  		return new SubstCacheEntry(sp, null, null);
+  	}
+  	final Context.BuiltTable bt = new Context.BuiltTable(keys, vals, count, forbiddenOuterKinds);
+  	if (dynCount == 0) {
+  		return new SubstCacheEntry(sp, bt, null);
+  	}
+  	final Subst[] dyn = new Subst[dynCount];
+  	System.arraycopy(dynBuf, 0, dyn, 0, dynCount);
+  	return new SubstCacheEntry(sp, bt, dyn);
+  }
+
   @ExpectInlined
   private final Value evalImplSubstInKind(SubstInNode expr1, Context c, TLCState s0, TLCState s1, final int control, final CostModel cm) {
-  	Subst[] subs = expr1.getSubsts();
-  	int slen = subs.length;
-  	Context c1 = c;
-  	for (int i = 0; i < slen; i++) {
-  	  Subst sub = subs[i];
-  	  c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), c, true, coverage ? cm.getSubst(sub) : cm, toolId));
-  	}
+  	Context c1 = applySubsts(expr1, c, true, cm);
   	return this.eval(expr1.getBody(), c1, s0, s1, control, cm);
   }
     
@@ -3025,13 +3195,7 @@ public abstract class Tool
         case SubstInKind:
           {
             SubstInNode pred1 = (SubstInNode)pred;
-            Subst[] subs = pred1.getSubsts();
-            int slen = subs.length;
-            Context c1 = c;
-            for (int i = 0; i < slen; i++) {
-              Subst sub = subs[i];
-              c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), c, false, coverage ? cm.getSubst(sub) : cm, toolId));
-            }
+            Context c1 = applySubsts(pred1, c, false, cm);
             return this.enabled(pred1.getBody(), acts, c1, s0, s1, cm);
           }
         // Added by LL on 13 Nov 2009 to handle theorem and assumption names.

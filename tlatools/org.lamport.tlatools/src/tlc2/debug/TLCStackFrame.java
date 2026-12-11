@@ -302,36 +302,30 @@ public class TLCStackFrame extends StackFrame {
 			}
 
 			if (ctxtId == vr) {
-				Context c = this.ctxt;
-				while (c.hasNext()) {
-					Object val = c.getValue();
+				this.ctxt.forEach((name, rawVal) -> {
+					Object val = rawVal;
 					if (val instanceof LazyValue) {
 						// unlazy/eval LazyValues
-						val = unlazy((LazyValue) c.getValue());
+						val = unlazy((LazyValue) rawVal);
 					}
 					if (val instanceof Value) {
-						vars.add(getVariable((Value) val, c.getName()));
+						vars.add(getVariable((Value) val, name));
 					} else if (val instanceof SemanticNode) {
 						final Variable variable = new Variable();
-						variable.setName(c.getName().getSignature());
+						variable.setName(name.getSignature());
 						variable.setValue(((SemanticNode) val).getHumanReadableImage());
 						vars.add(variable);
 					} else if (val instanceof RuntimeException) {
 						final Variable variable = new Variable();
-						variable.setName(c.getName().getName().toString());
-						variable.setValue(c.getValue().toString());
+						variable.setName(name.getName().toString());
+						variable.setValue(rawVal.toString());
 						final RuntimeException re = (RuntimeException) val;
 						variable.setType(re.getMessage());
 						vars.add(variable);
-					} else if (val == null && c.getName() == null) {
-						// When evaluating e.g. ENABLED, the context contains
-						// tlc2.util.Context.BaseBranch elements for which val and name are null. For
-						// now, we simply ignore them.
 					} else {
 						System.err.println("This is interesting!!! What's this??? " + val);
 					}
-					c = c.next();
-				}
+				});
 			} else if (getConstantsId() == vr) {
 				//TODO: This is evaluated for each TLCStackFrame instance even though the constantDefns
 				// never change.  Perhaps, this can be moved to a place where it's only evaluated once.
