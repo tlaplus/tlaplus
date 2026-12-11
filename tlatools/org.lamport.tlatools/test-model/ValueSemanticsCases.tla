@@ -123,6 +123,185 @@ CardPred      == Cardinality({x \in 1..4 : x % 2 = 0}) = 2
 FinitePred    == IsFiniteSet({x \in 1..4 : x % 2 = 0})
 FPPredEnum    == Fingerprint({x \in 1..4 : x % 2 = 0}) = Fingerprint({2, 4})
 
+PredTupleArity            == {<<a, b>> \in {<<1, 2, 3>>} : a + b = 3} = {}
+EnumEqPredTupleArity      == {} = {<<a, b>> \in {<<1, 2, 3>>} : a + b = 3}
+PredTupleArityNested      == Cardinality({{<<a, b>> \in {<<1, 2, 3>>} : a + b = 3}, {}}) = 1
+PredTupleArityNotMember   == <<1, 2, 3>> \notin {<<a, b>> \in {<<1, 2, 3>>} : a + b = 3}
+CardPredTupleArity        == Cardinality({<<a, b>> \in {<<1, 2, 3>>} : a + b = 3}) = 0
+FPPredTupleArity          == Fingerprint({<<a, b>> \in {<<1, 2, 3>>} : a + b = 3}) = Fingerprint({})
+PredTupleArityPrefixFalse == {<<a, b>> \in {<<1, 2, 3>>} : a + b = 4} = {}
+PredTupleArityMixedOk     == {<<a, b>> \in {<<1, 2>>, <<4, 5, 6>>} : a + b = 3} = {<<1, 2>>}
+PredTupleArityUnary       == {<<a>> \in {<<1, 2>>} : a = 1} = {}
+PredTupleArityMixed       == {<<a, b>> \in {<<1, 2>>, <<1, 2, 3>>} : a + b = 3} = {<<1, 2>>}
+PredTupleArityTwoLong    == {<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>} : a + b = 3} = {}
+PredTupleArityShort       == {<<a, b>> \in {<<1>>} : TRUE} = {}
+PredTupleArityNonTuple    == {<<a, b>> \in {1} : TRUE} = {}
+ChooseTuplePair      == (CHOOSE <<a, b>> \in {<<1, 2>>} : a + b = 3) = <<1, 2>>
+ChooseTupleLater     == (CHOOSE <<a, b>> \in {<<1, 2>>, <<3, 4>>} : a + b = 7) = <<3, 4>>
+ChooseTupleLong      == (CHOOSE <<a, b>> \in {<<1, 2>>, <<1, 2, 3>>} : a + b = 3) = <<1, 2>>
+ChooseTupleUnary     == (CHOOSE <<a>> \in {<<1>>} : a = 1) = <<1>>
+ChooseTupleUnaryLong == (CHOOSE <<a>> \in {<<1>>, <<1, 2>>} : a = 1) = <<1>>
+ChooseTupleShort     == (CHOOSE <<a, b>> \in {<<1>>, <<1, 2>>} : a + b = 3) = <<1, 2>>
+
+\* Eager tuple filtering
+PredTupleArityEmptyTuple == {<<a, b>> \in {<<>>} : TRUE} = {}
+PredTupleArityEmptySet == {<<a, b>> \in {} : TRUE} = {}
+PredTupleArityMixedShort == {<<a, b>> \in {<<1>>, <<1, 2>>} : TRUE} = {<<1, 2>>}
+PredTupleArityMixedAll == {<<a, b>> \in {<<>>, <<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE} = {<<1, 2>>}
+PredTupleArityAllWrong == {<<a, b>> \in {<<>>, <<1>>, <<1, 2, 3>>} : TRUE} = {}
+PredTupleArityMixedFalse == {<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : FALSE} = {}
+PredTupleArityPositiveMember == <<1, 2>> \in {<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE}
+PredTupleArityShortNotMember == <<1>> \notin {<<a, b>> \in {<<1>>, <<1, 2>>} : TRUE}
+PredTupleArityUnaryEmpty == {<<a>> \in {<<>>} : TRUE} = {}
+PredTupleArityTernary == {<<a, b, c>> \in {<<1, 2>>, <<1, 2, 3>>, <<1, 2, 3, 4>>} : TRUE} = {<<1, 2, 3>>}
+PredTupleArityFinite == IsFiniteSet({<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE})
+CardPredTupleArityMixed == Cardinality({<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE}) = 1
+FPPredTupleArityMixed == Fingerprint({<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE}) = Fingerprint({<<1, 2>>})
+
+\* Extensionally equivalent functions and tuples
+PredTupleFcnInterval == {<<a, b>> \in {[i \in 1..2 |-> i]} : a + b = 3} = {<<1, 2>>}
+PredTupleFcnEnum == {<<a, b>> \in {[i \in {1, 2} |-> i]} : a + b = 3} = {<<1, 2>>}
+PredTupleFcnLong == {<<a, b>> \in {[i \in 1..3 |-> i]} : TRUE} = {}
+PredTupleFcnShort == {<<a, b>> \in {[i \in 1..1 |-> i]} : TRUE} = {}
+PredTupleFcnEmpty == {<<a, b>> \in {[i \in {} |-> i]} : TRUE} = {}
+PredTupleFcnMixed == {<<a, b>> \in {[i \in 1..2 |-> i], <<1, 2, 3>>} : TRUE} = {<<1, 2>>}
+PredTupleFcnDuplicate == Cardinality({<<a, b>> \in {<<1, 2>>, [i \in 1..2 |-> i]} : TRUE}) = 1
+FPPredTupleFcn == Fingerprint({<<a, b>> \in {[i \in 1..2 |-> i]} : TRUE}) = Fingerprint({<<1, 2>>})
+
+\* Predicate evaluation and short-circuiting
+PredTupleAritySkipDivZero == {<<a, b>> \in {<<1, 1, 3>>} : 1 \div (a - b) = 1} = {}
+PredTupleAritySkipShortDivZero == {<<a, b>> \in {<<1>>} : 1 \div (a - b) = 1} = {}
+PredTupleAritySkipMixedDivZero == {<<a, b>> \in {<<2, 1>>, <<1, 1, 3>>} : 1 \div (a - b) = 1} = {<<2, 1>>}
+
+\* Expected evaluation errors
+PredTupleArityValidDivZero == {<<a, b>> \in {<<1, 1>>} : 1 \div (a - b) = 1} = {}
+PredTupleArityValidNonBoolean == {<<a, b>> \in {<<1, 2>>} : a + b} = {}
+
+\* Lazy tuple filtering: SetPredValue
+LazyPredTupleLong == {<<a, b>> \in ({1} \X {2} \X {3}) : TRUE} = {}
+EnumEqLazyPredTupleLong == {} = {<<a, b>> \in ({1} \X {2} \X {3}) : TRUE}
+LazyPredTupleShort == {<<a, b, c>> \in ({1} \X {2}) : TRUE} = {}
+LazyPredTupleLongNotMember == <<1, 2, 3>> \notin {<<a, b>> \in ({1} \X {2} \X {3}) : TRUE}
+LazyPredTupleShortNotMember == <<1, 2>> \notin {<<a, b, c>> \in ({1} \X {2}) : TRUE}
+LazyPredTupleMember == <<1, 2>> \in {<<a, b>> \in (Nat \X Nat) : a + b = 3}
+LazyPredTupleNotMember == <<1, 2>> \notin {<<a, b>> \in (Nat \X Nat) : a + b = 4}
+LazyPredTupleSeqLong == <<1, 2, 3>> \notin {<<a, b>> \in Seq(Nat) : TRUE}
+LazyPredTupleSeqShort == <<1>> \notin {<<a, b>> \in Seq(Nat) : TRUE}
+LazyPredTupleSeqEmpty == <<>> \notin {<<a, b>> \in Seq(Nat) : TRUE}
+LazyPredTupleSeqMember == <<1, 2>> \in {<<a, b>> \in Seq(Nat) : a + b = 3}
+LazyPredTupleSeqSkipPredicate == <<1, 1, 3>> \notin {<<a, b>> \in Seq(Nat) : 1 \div (a - b) = 1}
+LazyPredTupleFcnLong == {<<a, b>> \in [1..3 -> {1}] : TRUE} = {}
+LazyPredTupleFcnPair == {<<a, b>> \in [1..2 -> {1}] : TRUE} = {<<1, 1>>}
+CardLazyPredTupleArity == Cardinality({<<a, b>> \in ({1} \X {2} \X {3}) : TRUE}) = 0
+FPLazyPredTupleArity == Fingerprint({<<a, b>> \in ({1} \X {2} \X {3}) : TRUE}) = Fingerprint({})
+LazyPredTupleNested == Cardinality({{<<a, b>> \in ({1} \X {2} \X {3}) : TRUE}, {}}) = 1
+
+\* Bounded tuple CHOOSE
+ChooseTupleEmptyBeforePair == (CHOOSE <<a, b>> \in {<<>>, <<1, 2>>} : TRUE) = <<1, 2>>
+ChooseTupleShortBeforeTriple == (CHOOSE <<a, b, c>> \in {<<1, 2>>, <<1, 2, 3>>} : TRUE) = <<1, 2, 3>>
+ChooseTupleWrongArityBeforeWitness == (CHOOSE <<a, b>> \in {<<1>>, <<2, 3>>} : a + b = 5) = <<2, 3>>
+ChooseTupleMixedAll == (CHOOSE <<a, b>> \in {<<>>, <<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE) = <<1, 2>>
+ChooseTupleUnaryEmpty == (CHOOSE <<a>> \in {<<>>, <<1>>} : TRUE) = <<1>>
+ChooseTupleFcnInterval == (CHOOSE <<a, b>> \in {[i \in 1..2 |-> i]} : TRUE) = <<1, 2>>
+ChooseTupleFcnEnum == (CHOOSE <<a, b>> \in {[i \in {1, 2} |-> i]} : TRUE) = <<1, 2>>
+ChooseTupleSkipPredicate == (CHOOSE <<a, b>> \in {<<1>>, <<2, 1>>} : 1 \div (a - b) = 1) = <<2, 1>>
+ChooseTupleExtensional == (CHOOSE <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE) = (CHOOSE t \in {<<1, 2>>} : TRUE)
+ChooseTupleNoWitnessEq == (CHOOSE <<a, b>> \in {<<1, 2, 3>>} : TRUE) = (CHOOSE <<a, b>> \in {<<1>>} : TRUE)
+
+\* Bounded tuple quantification: ContextEnumerator
+ExistsTupleLong == ~(\E <<a, b>> \in {<<1, 2, 3>>} : TRUE)
+ExistsTupleShort == ~(\E <<a, b>> \in {<<1>>} : TRUE)
+ExistsTupleEmpty == ~(\E <<a, b>> \in {<<>>} : TRUE)
+ExistsTupleMixed == \E <<a, b>> \in {<<1>>, <<1, 2>>} : a + b = 3
+ForallTupleLong == \A <<a, b>> \in {<<1, 2, 3>>} : FALSE
+ForallTupleShort == \A <<a, b>> \in {<<1>>} : FALSE
+ForallTupleMixed == \A <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : a + b = 3
+ExistsTupleFcn == \E <<a, b>> \in {[i \in 1..2 |-> i]} : a + b = 3
+ForallTupleFcn == \A <<a, b>> \in {[i \in 1..2 |-> i]} : a + b = 3
+ExistsTupleSkipPredicate == ~(\E <<a, b>> \in {<<1, 1, 3>>} : 1 \div (a - b) = 1)
+ForallTupleSkipPredicate == \A <<a, b>> \in {<<1, 1, 3>>} : 1 \div (a - b) = 1
+ExistsTupleFilterEquiv == (\E <<a, b>> \in {<<1>>, <<1, 2>>} : TRUE) = ({<<a, b>> \in {<<1>>, <<1, 2>>} : TRUE} # {})
+ForallTupleFilterEquiv == (\A <<a, b>> \in {<<1>>, <<1, 2>>} : a = 1) = ({<<a, b>> \in {<<1>>, <<1, 2>>} : a # 1} = {})
+
+\* Multi-bound tuple quantification: ContextEnumerator
+ExistsMultiTupleFirstLong == ~(\E <<a, b>> \in {<<1, 2, 3>>}, c \in {4} : TRUE)
+ExistsMultiTupleFirstShort == ~(\E <<a, b>> \in {<<1>>}, c \in {4} : TRUE)
+ExistsMultiTupleSecondLong == ~(\E c \in {4}, <<a, b>> \in {<<1, 2, 3>>} : TRUE)
+ExistsMultiTupleSecondShort == ~(\E c \in {4}, <<a, b>> \in {<<1>>} : TRUE)
+ExistsMultiTupleBothLong == ~(\E <<a, b>> \in {<<1, 2, 3>>}, <<c, d>> \in {<<4, 5, 6>>} : TRUE)
+ExistsMultiTupleSecondOfTwoLong == ~(\E <<a, b>> \in {<<1, 2>>}, <<c, d>> \in {<<4, 5, 6>>} : TRUE)
+ExistsMultiTupleMixed == \E <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>}, c \in {3} : a + b = c
+ExistsMultiTupleSecondMixed == \E c \in {3}, <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : a + b = c
+ExistsMultiTupleBothMixed == \E <<a, b>> \in {<<1>>, <<1, 2>>}, <<c, d>> \in {<<3>>, <<3, 4>>, <<3, 4, 5>>} : a + b + c + d = 10
+ExistsMultiTupleFcn == \E <<a, b>> \in {[i \in 1..2 |-> i]}, c \in {3} : a + b = c
+ExistsMultiTupleSecondFcn == \E c \in {3}, <<a, b>> \in {[i \in 1..2 |-> i]} : a + b = c
+ExistsMultiTupleSkipPredicate == ~(\E <<a, b>> \in {<<1, 1, 3>>}, c \in {1} : c \div (a - b) = 1)
+ExistsMultiTupleSecondSkipPredicate == ~(\E c \in {1}, <<a, b>> \in {<<1, 1, 3>>} : c \div (a - b) = 1)
+ExistsMultiTupleEmptySecond == ~(\E <<a, b>> \in {<<1, 2, 3>>}, c \in {} : TRUE)
+ForallMultiTupleFirstLong == \A <<a, b>> \in {<<1, 2, 3>>}, c \in {4} : FALSE
+ForallMultiTupleFirstShort == \A <<a, b>> \in {<<1>>}, c \in {4} : FALSE
+ForallMultiTupleSecondLong == \A c \in {4}, <<a, b>> \in {<<1, 2, 3>>} : FALSE
+ForallMultiTupleBothLong == \A <<a, b>> \in {<<1, 2, 3>>}, <<c, d>> \in {<<4, 5, 6>>} : FALSE
+ForallMultiTupleMixed == \A <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>}, c \in {3} : a + b = c
+ForallMultiTupleSecondMixed == \A c \in {3}, <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : a + b = c
+ForallMultiTupleFcn == \A <<a, b>> \in {[i \in 1..2 |-> i]}, c \in {3} : a + b = c
+ForallMultiTupleSkipPredicate == \A <<a, b>> \in {<<1, 1, 3>>}, c \in {1} : c \div (a - b) = 1
+ExistsMultiTupleNestedEquiv == (\E <<a, b>> \in {<<1>>, <<1, 2>>}, c \in {3, 4} : a + b = c) = (\E <<a, b>> \in {<<1>>, <<1, 2>>} : \E c \in {3, 4} : a + b = c)
+ForallMultiTupleNestedEquiv == (\A c \in {3, 4}, <<a, b>> \in {<<1>>, <<1, 2>>} : a + b < c) = (\A c \in {3, 4} : \A <<a, b>> \in {<<1>>, <<1, 2>>} : a + b < c)
+
+\* Tuple-bound set mapping: SetOfAll
+MapTuplePair == {a + b : <<a, b>> \in {<<1, 2>>}} = {3}
+MapTupleFcn == {a + b : <<a, b>> \in {[i \in 1..2 |-> i]}} = {3}
+MapTupleConstantLong == {42 : <<a, b>> \in {<<1, 2, 3>>}} = {42}
+MapTupleConstantShort == {42 : <<a, b>> \in {<<1>>}} = {42}
+MapTupleConstantEmptyTuple == {42 : <<a, b>> \in {<<>>}} = {42}
+MapTupleConstantEmptySet == {42 : <<a, b>> \in {}} = {}
+MapTupleConstantMixed == {42 : <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>}} = {42}
+MapTupleWrongArityEqualImage == Cardinality({a : <<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>}}) = 1
+
+\* Tuple-bound function construction: FcnLambdaValue
+FcnTuplePair == [<<a, b>> \in {<<1, 2>>} |-> a + b] = [t \in {<<1, 2>>} |-> 3]
+FcnTupleFcnDomainElement == [<<a, b>> \in {[i \in 1..2 |-> i]} |-> a + b] = [t \in {<<1, 2>>} |-> 3]
+FcnTupleLongDomain == DOMAIN [<<a, b>> \in {<<1, 2, 3>>} |-> 42] = {<<1, 2, 3>>}
+FcnTupleShortDomain == DOMAIN [<<a, b>> \in {<<1>>} |-> 42] = {<<1>>}
+FcnTupleMixedDomain == DOMAIN [<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> 42] = {<<1>>, <<1, 2>>, <<1, 2, 3>>}
+FcnTupleConstantLong == [<<a, b>> \in {<<1, 2, 3>>} |-> 42] = [t \in {<<1, 2, 3>>} |-> 42]
+FcnTupleConstantShort == [<<a, b>> \in {<<1>>} |-> 42] = [t \in {<<1>>} |-> 42]
+FcnTupleConstantEmptyTuple == [<<a, b>> \in {<<>>} |-> 42] = [t \in {<<>>} |-> 42]
+FcnTupleConstantMixed == [<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> 42] = [t \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> 42]
+FcnTupleConstantApplyLong == LET f == [<<a, b>> \in {<<1, 2, 3>>} |-> 42] IN f[<<1, 2, 3>>] = 42
+FcnTupleConstantApplyShort == LET f == [<<a, b>> \in {<<1>>} |-> 42] IN f[<<1>>] = 42
+FPFcnTupleConstantLong == Fingerprint([<<a, b>> \in {<<1, 2, 3>>} |-> 42]) = Fingerprint([t \in {<<1, 2, 3>>} |-> 42])
+FcnTupleConstantNested == Cardinality({[<<a, b>> \in {<<1, 2, 3>>} |-> 42], [t \in {<<1, 2, 3>>} |-> 42]}) = 1
+
+\* Function materialization and potential semantic inconsistency
+FcnTupleLongEqualImage == LET f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>} |-> a] IN f[<<1, 2, 3>>] = f[<<4, 5, 6>>]
+FcnTupleLongEqualImageSecond == LET f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>} |-> b] IN f[<<1, 2, 3>>] = f[<<4, 5, 6>>]
+FcnTupleLongEqualImageCard == LET f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>} |-> a] IN Cardinality({f[<<1, 2, 3>>], f[<<4, 5, 6>>]}) = 1
+FcnTupleLongMaterializedEqualImage == LET f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>} |-> a] IN (f = f) /\ (f[<<1, 2, 3>>] = f[<<4, 5, 6>>])
+FcnTupleLongConstantImage ==
+  LET f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>} |-> a]
+  IN  f = [t \in {<<1, 2, 3>>, <<4, 5, 6>>} |-> f[<<1, 2, 3>>]]
+
+\* Multi-argument function constructors
+FcnMultiTuplePair == [<<a, b>> \in {<<1, 2>>}, c \in {3} |-> a + b + c] = [t \in ({<<1, 2>>} \X {3}) |-> 6]
+FcnMultiTupleLongDomain == DOMAIN [<<a, b>> \in {<<1, 2, 3>>}, c \in {4} |-> 42] = ({<<1, 2, 3>>} \X {4})
+FcnMultiTupleLong == [<<a, b>> \in {<<1, 2, 3>>}, c \in {4} |-> c] = [t \in ({<<1, 2, 3>>} \X {4}) |-> 4]
+FcnMultiTupleShort == [<<a, b>> \in {<<1>>}, c \in {4} |-> c] = [t \in ({<<1>>} \X {4}) |-> 4]
+FcnMultiTupleSecondLong == [c \in {4}, <<a, b>> \in {<<1, 2, 3>>} |-> c] = [t \in ({4} \X {<<1, 2, 3>>}) |-> 4]
+FcnMultiTupleBothLong == [<<a, b>> \in {<<1, 2, 3>>}, <<c, d>> \in {<<4, 5, 6>>} |-> 42] = [t \in ({<<1, 2, 3>>} \X {<<4, 5, 6>>}) |-> 42]
+FcnMultiTupleLongEqualImage == LET f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>}, c \in {7} |-> a] IN f[<<1, 2, 3>>, 7] = f[<<4, 5, 6>>, 7]
+
+\* Non-tuple operands and controlled evaluation errors
+PredTupleNonSequenceFcn == {<<a, b>> \in {[i \in 2..3 |-> i]} : TRUE} = {}
+PredTupleNonSequenceFcnSparse == {<<a, b>> \in {[i \in {1, 3} |-> i]} : TRUE} = {}
+PredTupleNonTupleRecord == {<<a, b>> \in {[x |-> 1, y |-> 2]} : TRUE} = {}
+PredTupleNonTupleBoolean == {<<a, b>> \in {TRUE} : TRUE} = {}
+PredTupleNonTupleString == {<<a, b>> \in {"ab"} : TRUE} = {}
+PredTupleNonTupleModel == {<<a, b>> \in {Model} : TRUE} = {}
+ChooseTupleNonTuple == (CHOOSE <<a, b>> \in {1} : TRUE) = <<1, 2>>
+LazyPredTupleNonTuple == 1 \notin {<<a, b>> \in Nat : TRUE}
+
 -----------------------------------------------------------------------------
 \* FcnLambdaValue, FcnRcdValue, RecordValue, and TupleValue.
 
