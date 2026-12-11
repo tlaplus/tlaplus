@@ -529,7 +529,7 @@ THEOREM EmptyTupleEqNegativeIntervalFcn ==
 LEMMA MixedEmptyFcnSingleton ==
   {[x \in 2..1 |-> x], <<>>} = {<<>>}
   <1>1. [x \in 2..1 |-> x] = <<>>
-    BY EmptyIntervalFcnEqTuple
+    BY EmptyIntervalFcnEqTuple DEF Cases!EmptyIntervalFcnEqTuple
   <1>2. QED BY <1>1
 
 THEOREM EmptyIntervalFcnNested == Cases!EmptyIntervalFcnNested
@@ -637,13 +637,13 @@ THEOREM EmptyCanonicalVsOtherInterval ==
 THEOREM EmptyIntervalBodiesNested == Cases!EmptyIntervalBodiesNested
   <1>1. {[x \in 2..1 |-> 1], [x \in 5..4 |-> 99]}
       = {[x \in 2..1 |-> 1]}
-    BY EmptyIntervalBodiesEq
+    BY EmptyIntervalBodiesEq DEF Cases!EmptyIntervalBodiesEq
   <1>2. QED BY <1>1, FS_Singleton DEF Cases!EmptyIntervalBodiesNested
 
 THEOREM EmptyCanonicalVsOtherNested == Cases!EmptyCanonicalVsOtherNested
   <1>1. {[x \in 1..0 |-> x], [x \in 2..1 |-> x]}
       = {[x \in 1..0 |-> x]}
-    BY EmptyCanonicalVsOtherInterval
+    BY EmptyCanonicalVsOtherInterval DEF Cases!EmptyCanonicalVsOtherInterval
   <1>2. QED BY <1>1, FS_Singleton DEF Cases!EmptyCanonicalVsOtherNested
 
 THEOREM EmptyFcnSingletonEq == Cases!EmptyFcnSingletonEq
@@ -675,7 +675,7 @@ THEOREM NestedEmptyRecordEq == Cases!NestedEmptyRecordEq
 
 THEOREM NestedEmptyRecordNested == Cases!NestedEmptyRecordNested
   <1>1. [x \in 2..1 |-> x] = <<>>
-    BY EmptyIntervalFcnEqTuple
+    BY EmptyIntervalFcnEqTuple DEF Cases!EmptyIntervalFcnEqTuple
   <1>2. [a |-> [x \in 2..1 |-> x]] = [a |-> <<>>]
     BY <1>1
   <1>3. {[a |-> [x \in 2..1 |-> x]], [a |-> <<>>]} = {[a |-> <<>>]}
@@ -688,7 +688,7 @@ THEOREM NestedEmptyTupleEq == Cases!NestedEmptyTupleEq
 
 THEOREM NestedEmptyTupleNested == Cases!NestedEmptyTupleNested
   <1>1. [x \in 2..1 |-> x] = <<>>
-    BY EmptyIntervalFcnEqTuple
+    BY EmptyIntervalFcnEqTuple DEF Cases!EmptyIntervalFcnEqTuple
   <1>2. <<[x \in 2..1 |-> x]>> = <<<<>>>>
     BY <1>1
   <1>3. {<<[x \in 2..1 |-> x]>>, <<<<>>>>} = {<<<<>>>>}
@@ -1864,10 +1864,13 @@ THEOREM MaxEnumSubsetInterval == Cases!MaxEnumSubsetInterval
 THEOREM MaxIntervalReflexiveSubset == Cases!MaxIntervalReflexiveSubset
   BY DEF Cases!MaxIntervalReflexiveSubset, Cases!MaxInterval, Cases!MaxInt
 
+\* Keep MaxInt symbolic so Zenon does not encode it as nested successors.
 THEOREM CardMaxIntervalPair == Cases!CardMaxIntervalPair
-  BY MaxIntervalEqEnum, FS_Singleton
-     DEF Cases!CardMaxIntervalPair, Cases!MaxIntervalEqEnum,
-         Cases!MaxInterval, Cases!MaxInt
+  <1>1. {Cases!MaxInterval, {Cases!MaxInt}} = {{Cases!MaxInt}}
+    BY MaxIntervalEqEnum DEF Cases!MaxIntervalEqEnum
+  <1>2. Cardinality({{Cases!MaxInt}}) = 1
+    BY FS_Singleton
+  <1>3. QED BY <1>1, <1>2 DEF Cases!CardMaxIntervalPair
 
 THEOREM CardSubsetMaxInterval == Cases!CardSubsetMaxInterval
   <1>1. Cases!MaxInterval = {Cases!MaxInt}
