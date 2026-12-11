@@ -18,7 +18,6 @@ import tla2sany.parser.SyntaxTreeNode;
 import tla2sany.semantic.APSubstInNode;
 import tla2sany.semantic.ExprNode;
 import tla2sany.semantic.ExprOrOpArgNode;
-import tla2sany.semantic.ExternalModuleTable;
 import tla2sany.semantic.FormalParamNode;
 import tla2sany.semantic.LabelNode;
 import tla2sany.semantic.LetInNode;
@@ -71,7 +70,6 @@ import tlc2.value.impl.FcnParams;
 import tlc2.value.impl.FcnRcdValue;
 import tlc2.value.impl.FunctionValue;
 import tlc2.value.impl.IntValue;
-import tlc2.value.impl.LazySupplierValue;
 import tlc2.value.impl.LazyValue;
 import tlc2.value.impl.MVPerm;
 import tlc2.value.impl.MVPerms;
@@ -1736,24 +1734,7 @@ public abstract class Tool
 
   	@Override
 	public TLCStateInfo evalAlias(TLCStateInfo current, TLCState successor, Supplier<List<TLCStateInfo>> prefix) {
-		if (!hasAlias()) {
-			return current;
-		}
-
-		final ExternalModuleTable emt = getSpecProcessor().getSpecObj().getExternalModuleTable();
-		final tla2sany.semantic.Context tlcExt = emt.getContext(UniqueString.of("TLCExt"));
-		if (tlcExt == null) {
-			// tlcExt is null if the TLCExt module is not extended or instantiated.  Thus,
-			// Trace cannot appear in the spec.
-			return evalAlias(current, successor, Context.Empty);
-		}
-		final SymbolNode tlcExtTrace = tlcExt.getSymbol(UniqueString.of("Trace"));
-		
-		return evalAlias(current, successor,
-				Context.Empty.cons(tlcExtTrace, new LazySupplierValue(tlcExtTrace, (Supplier<Value>) () -> {
-					return new TupleValue(
-							prefix.get().stream().map(si -> new RecordValue(si.state)).toArray(Value[]::new));
-				})));
+		return evalAlias(current, successor);
 	}
 
   private TLCStateInfo evalAlias(TLCStateInfo current, TLCState successor, Context ctxt) {
