@@ -21,6 +21,7 @@ import tla2sany.semantic.ExprOrOpArgNode;
 import tla2sany.semantic.ExternalModuleTable;
 import tla2sany.semantic.FormalParamNode;
 import tla2sany.semantic.LabelNode;
+import tla2sany.semantic.LevelNode;
 import tla2sany.semantic.LetInNode;
 import tla2sany.semantic.OpApplNode;
 import tla2sany.semantic.OpArgNode;
@@ -1282,12 +1283,21 @@ public abstract class Tool
 	      FcnRcdValue rcd = fcn.fcnRcd;
 	      if (rcd == null) {
 	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
-	        FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
-	        if (match.isEmpty()) {
-	          Context c1 = this.getFcnContext(fcn, args, argVal, c);
-	          return this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm);
+	        // A state-level body is evaluated in the function's state: the next
+	        // state when the function is primed, and the current state otherwise.
+	        // An action-level body contains primed variables, so it is evaluated
+	        // in this partial next state.
+	        if (!(fcn.body instanceof LevelNode)
+	            || ((LevelNode) fcn.body).getLevel() < LevelNode.ActionLevel) {
+	          bval = fcn.apply(argVal, EvalControl.Clear);
+	        } else {
+	          FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+	          if (match.isEmpty()) {
+	            Context c1 = this.getFcnContext(fcn, args, argVal, c);
+	            return this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm);
+	          }
+	          bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Clear, fcn.cm);
 	        }
-	        bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Clear, fcn.cm);
 	      }
 	      else {
 	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
