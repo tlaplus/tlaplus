@@ -236,12 +236,11 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
           if (isTuples[0]) {
             FormalParamNode[] ids = formals[0];
             TupleValue argVal = (TupleValue) args.toTuple();
-            if (argVal == null) {
+            if (argVal == null || argVal.size() != ids.length) {
               Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
               ",\nthe first argument is:\n" + Values.ppr(args.toString()) +
               "\nwhich does not match its formal parameter.\n", getSource());
             }
-            if (argVal.size() != ids.length) return null;
             Value [] elems = argVal.elems;
             for (int i = 0; i < ids.length; i++) {
               c1 = c1.cons(ids[i], elems[i]);
@@ -335,12 +334,11 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             /*
              * SZA: Changed from argVal.toString() to arg.toString() to prevent a NullPointerException
              */
-            if (argVal == null) {
+            if (argVal == null || argVal.size() != ids.length) {
               Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
               ",\nthe first argument is:\n" + Values.ppr(arg.toString()) +
               "\nwhich does not match its formal parameter.\n", getSource());
             }
-            if (argVal.size() != ids.length) return null;
             Value [] elems = argVal.elems;
             for (int i = 0; i < ids.length; i++) {
               c1 = c1.cons(ids[i], elems[i]);
@@ -365,13 +363,12 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             if (isTuples[i]) {
               if (!domain.member(elems[argn])) return null;
               TupleValue tv1 = (TupleValue) elems[argn++].toTuple();
-              if (tv1 == null) {
+              if (tv1 == null || tv1.size() != ids.length) {
                 Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
                 ",\nthe argument number " + argn + " is:\n" +
                 Values.ppr(elems[argn-1].toString()) +
                 "\nwhich does not match its formal parameter.\n", getSource());
               }
-              if (tv1.size() != ids.length) return null;
               Value [] avals = tv1.elems;
               for (int j = 0; j < ids.length; j++) {
                 c1 = c1.cons(ids[j], avals[j]);
@@ -688,7 +685,15 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             Context c1 = this.con;
             if (isTuples[0]) {
               FormalParamNode[] ids = formals[0];
-              Value [] avals = ((TupleValue)arg).elems;
+              // A domain element may be a tuple represented by a function
+              // with domain 1..n, such as [i \in 1..2 |-> i].
+              TupleValue argVal = (TupleValue) arg.toTuple();
+              if (argVal == null || argVal.size() != ids.length) {
+                Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
+                ",\nthe first argument is:\n" + Values.ppr(arg.toString()) +
+                "\nwhich does not match its formal parameter.\n", getSource());
+              }
+              Value [] avals = argVal.elems;
               for (int j = 0; j < ids.length; j++) {
                 c1 = c1.cons(ids[j], avals[j]);
               }
@@ -714,7 +719,14 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             for (int i = 0; i < formals.length; i++) {
               FormalParamNode[] ids = formals[i];
               if (isTuples[i]) {
-                Value [] avals = ((TupleValue)argList[argn++]).elems;
+                TupleValue tv1 = (TupleValue) argList[argn++].toTuple();
+                if (tv1 == null || tv1.size() != ids.length) {
+                  Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
+                  ",\nthe argument number " + argn + " is:\n" +
+                  Values.ppr(argList[argn-1].toString()) +
+                  "\nwhich does not match its formal parameter.\n", getSource());
+                }
+                Value [] avals = tv1.elems;
                 for (int j = 0; j < ids.length; j++) {
                   c1 = c1.cons(ids[j], avals[j]);
                 }
@@ -796,6 +808,14 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
   public final StringBuffer toString(StringBuffer sb, int offset) {
 	return toString(sb, offset, true);
 }
+
+  /*
+   * This function without materializing it.  toString() calls toFcnRcd(), so a
+   * message raised while materializing must not call toString().
+   */
+  private String toLambdaString() {
+    return "[" + this.params.toString() + " |-> <expression " + this.body + ">]";
+  }
 
 /* The string representation of this function.  */
   @Override
