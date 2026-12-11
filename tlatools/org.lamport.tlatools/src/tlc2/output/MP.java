@@ -1100,7 +1100,7 @@ public class MP
             break;
 
         case EC.TLC_ARGUMENT_MISMATCH:
-            b.append("Argument mismatch in operator application.%1");
+            b.append("Argument mismatch in operator application.\n%1%");
             break;
 
         case EC.TLC_TOO_MNY_POSSIBLE_STATES:
