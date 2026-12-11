@@ -39,7 +39,7 @@ LOCAL _TLCTraceFileDeserialized ==
     _TLCTraceDeserialize(_TLCTraceInputFile)
 
 \* This operator has a Java module override (tlc2.module._TLCTrace#tlcState).
-LOCAL _TLCState(level) ==
+LOCAL _TLCState ==
 	TRUE
 
 \* A liveness counterexample's action graph contains a closing edge that
@@ -71,8 +71,8 @@ LOCAL _TLCTraceConstraint ==
                 \* sets than the original spec that produced the trace. Another
                 \* scenario is when the spec uses ALIAS to rename, add, or remove
                 \* variables.
-                \A v \in vars \cap DOMAIN _TLCState(level):
-                        _TLCState(level)[v] = pair[2][v]
+                \A v \in vars \cap DOMAIN _TLCState:
+                        _TLCState[v] = pair[2][v]
 
 \* VIEW for trace replay. Includes TLCGet("level") to prevent premature
 \* state collapsing within the trace. For liveness traces, the level
@@ -82,7 +82,7 @@ LOCAL _TLCTraceView ==
         trace       == _TLCTraceFileDeserialized["counterexample"]["state"]
         lassoTarget == _TLCTraceLassoTarget
     IN IF \E pair \in trace : pair[1] = level
-       THEN << level, _TLCState(level) >>
-       ELSE << lassoTarget, _TLCState(level) >>
+       THEN << level, _TLCState >>
+       ELSE << lassoTarget, _TLCState >>
 
 =============================================================================
