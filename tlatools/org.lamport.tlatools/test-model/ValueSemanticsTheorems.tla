@@ -318,6 +318,90 @@ THEOREM FinitePred == Cases!FinitePred
 THEOREM FPPredEnum == Cases!FPPredEnum
   BY PredEqEnum DEF Cases!FPPredEnum, Cases!PredEqEnum
 
+THEOREM PredTupleArity == Cases!PredTupleArity
+  BY SMT DEF Cases!PredTupleArity
+
+THEOREM EnumEqPredTupleArity == Cases!EnumEqPredTupleArity
+  BY PredTupleArity DEF Cases!EnumEqPredTupleArity, Cases!PredTupleArity
+
+THEOREM PredTupleArityNested == Cases!PredTupleArityNested
+  BY PredTupleArity, FS_Singleton
+     DEF Cases!PredTupleArityNested, Cases!PredTupleArity
+
+THEOREM PredTupleArityNotMember == Cases!PredTupleArityNotMember
+  BY PredTupleArity
+     DEF Cases!PredTupleArityNotMember, Cases!PredTupleArity
+
+THEOREM CardPredTupleArity == Cases!CardPredTupleArity
+  BY PredTupleArity, FS_EmptySet
+     DEF Cases!CardPredTupleArity, Cases!PredTupleArity
+
+THEOREM FPPredTupleArity == Cases!FPPredTupleArity
+  BY PredTupleArity DEF Cases!FPPredTupleArity, Cases!PredTupleArity
+
+THEOREM PredTupleArityPrefixFalse == Cases!PredTupleArityPrefixFalse
+  BY SMT DEF Cases!PredTupleArityPrefixFalse
+
+THEOREM PredTupleArityMixedOk == Cases!PredTupleArityMixedOk
+  BY SMT DEF Cases!PredTupleArityMixedOk
+
+THEOREM PredTupleArityUnary == Cases!PredTupleArityUnary
+  BY SMT DEF Cases!PredTupleArityUnary
+
+THEOREM PredTupleArityMixed == Cases!PredTupleArityMixed
+  BY SMT DEF Cases!PredTupleArityMixed
+
+THEOREM PredTupleArityTwoLong == Cases!PredTupleArityTwoLong
+  BY SMT DEF Cases!PredTupleArityTwoLong
+
+THEOREM PredTupleArityShort == Cases!PredTupleArityShort
+  BY SMT DEF Cases!PredTupleArityShort
+
+THEOREM PredTupleArityNonTuple ==
+  Cases!PredTupleArityNonTuple <=> \A a, b : 1 # <<a, b>>
+  BY SMT DEF Cases!PredTupleArityNonTuple
+
+THEOREM ChooseTuplePair == Cases!ChooseTuplePair
+  <1>1. <<1, 2>> \in {<<1, 2>>} /\ \E a, b : <<1, 2>> = <<a, b>> /\ a + b = 3
+    OBVIOUS
+  <1>2. \A t \in {<<1, 2>>} :
+          (\E a, b : t = <<a, b>> /\ a + b = 3) => t = <<1, 2>>
+    OBVIOUS
+  <1>3. QED
+    BY <1>1, <1>2 DEF Cases!ChooseTuplePair
+
+THEOREM ChooseTupleLater == Cases!ChooseTupleLater
+  <1>1. <<3, 4>> \in {<<1, 2>>, <<3, 4>>} /\ 3 + 4 = 7
+    OBVIOUS
+  <1>2. \A t \in {<<1, 2>>, <<3, 4>>} : t[1] + t[2] = 7 => t = <<3, 4>>
+    BY SMT
+  <1>3. QED
+    BY <1>1, <1>2 DEF Cases!ChooseTupleLater
+
+THEOREM ChooseTupleLong == Cases!ChooseTupleLong
+  <1>1. <<1, 2>> \in {<<1, 2>>, <<1, 2, 3>>} /\ 1 + 2 = 3
+    OBVIOUS
+  <1>2. \A t \in {<<1, 2>>, <<1, 2, 3>>} :
+          Len(t) = 2 /\ t[1] + t[2] = 3 => t = <<1, 2>>
+    BY SMT DEF Len
+  <1>3. QED
+    BY <1>1, <1>2 DEF Len, Cases!ChooseTupleLong
+
+THEOREM ChooseTupleUnary == Cases!ChooseTupleUnary
+  BY SMT DEF Cases!ChooseTupleUnary
+
+THEOREM ChooseTupleUnaryLong == Cases!ChooseTupleUnaryLong
+  BY SMT DEF Cases!ChooseTupleUnaryLong
+
+THEOREM ChooseTupleShort == Cases!ChooseTupleShort
+  <1>1. <<1, 2>> \in {<<1>>, <<1, 2>>} /\ \E a, b : <<1, 2>> = <<a, b>> /\ a + b = 3
+    OBVIOUS
+  <1>2. \A t \in {<<1>>, <<1, 2>>} :
+          (\E a, b : t = <<a, b>> /\ a + b = 3) => t = <<1, 2>>
+    BY SMT
+  <1>3. QED
+    BY <1>1, <1>2 DEF Cases!ChooseTupleShort
+
 THEOREM FcnEqRecord == Cases!FcnEqRecord
   BY DEF Cases!FcnEqRecord, Cases!F, Cases!R
 
@@ -583,8 +667,10 @@ THEOREM SubsetMixedEmptyFcnEq == Cases!SubsetMixedEmptyFcnEq
   BY MixedEmptyFcnSingleton DEF Cases!SubsetMixedEmptyFcnEq
 
 THEOREM CardCupMixedEmptyFcn == Cases!CardCupMixedEmptyFcn
-  BY EmptyIntervalFcnEqTuple, FS_Singleton
-     DEF Cases!CardCupMixedEmptyFcn, Cases!EmptyIntervalFcnEqTuple
+  <1>1. {[x \in 2..1 |-> x]} \cup {<<>>} = {<<>>}
+    BY EmptyIntervalFcnEqTuple DEF Cases!EmptyIntervalFcnEqTuple
+  <1>2. QED
+    BY <1>1, FS_Singleton DEF Cases!CardCupMixedEmptyFcn
 
 THEOREM CardUnionMixedEmptyFcn == Cases!CardUnionMixedEmptyFcn
   <1>1. UNION {{[x \in 2..1 |-> x]}, {<<>>}} = {<<>>}
@@ -2240,5 +2326,382 @@ THEOREM TupleParamFcnOneForall == Cases!TupleParamFcnOneForall
 
 \* THEOREM TupleParamFcnOneRange == Cases!TupleParamFcnOneRange
 \*   OMITTED
+
+\* Eager tuple filtering
+THEOREM PredTupleArityEmptyTuple == Cases!PredTupleArityEmptyTuple BY SMT DEF Cases!PredTupleArityEmptyTuple
+THEOREM PredTupleArityEmptySet == Cases!PredTupleArityEmptySet BY SMT DEF Cases!PredTupleArityEmptySet
+THEOREM PredTupleArityMixedShort == Cases!PredTupleArityMixedShort BY SMT DEF Cases!PredTupleArityMixedShort
+THEOREM PredTupleArityMixedAll == Cases!PredTupleArityMixedAll BY SMT DEF Cases!PredTupleArityMixedAll
+THEOREM PredTupleArityAllWrong == Cases!PredTupleArityAllWrong BY SMT DEF Cases!PredTupleArityAllWrong
+THEOREM PredTupleArityMixedFalse == Cases!PredTupleArityMixedFalse BY SMT DEF Cases!PredTupleArityMixedFalse
+THEOREM PredTupleArityPositiveMember == Cases!PredTupleArityPositiveMember BY SMT DEF Cases!PredTupleArityPositiveMember
+THEOREM PredTupleArityShortNotMember == Cases!PredTupleArityShortNotMember BY SMT DEF Cases!PredTupleArityShortNotMember
+THEOREM PredTupleArityUnaryEmpty == Cases!PredTupleArityUnaryEmpty BY SMT DEF Cases!PredTupleArityUnaryEmpty
+THEOREM PredTupleArityTernary == Cases!PredTupleArityTernary BY SMT DEF Cases!PredTupleArityTernary
+LEMMA PredTupleArityMixedOne ==
+  {<<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE} = {<<1, 2>>}
+  BY SMT
+THEOREM PredTupleArityFinite == Cases!PredTupleArityFinite
+  BY PredTupleArityMixedOne, FS_Singleton DEF Cases!PredTupleArityFinite
+THEOREM CardPredTupleArityMixed == Cases!CardPredTupleArityMixed
+  BY PredTupleArityMixedOne, FS_Singleton DEF Cases!CardPredTupleArityMixed
+THEOREM FPPredTupleArityMixed == Cases!FPPredTupleArityMixed BY SMT DEF Cases!FPPredTupleArityMixed
+
+\* Extensionally equivalent functions and tuples
+THEOREM PredTupleFcnInterval == Cases!PredTupleFcnInterval BY SMT DEF Cases!PredTupleFcnInterval
+THEOREM PredTupleFcnEnum == Cases!PredTupleFcnEnum BY SMT DEF Cases!PredTupleFcnEnum
+THEOREM PredTupleFcnLong == Cases!PredTupleFcnLong BY SMT DEF Cases!PredTupleFcnLong
+THEOREM PredTupleFcnShort == Cases!PredTupleFcnShort BY SMT DEF Cases!PredTupleFcnShort
+THEOREM PredTupleFcnEmpty == Cases!PredTupleFcnEmpty BY SMT DEF Cases!PredTupleFcnEmpty
+THEOREM PredTupleFcnMixed == Cases!PredTupleFcnMixed BY SMT DEF Cases!PredTupleFcnMixed
+THEOREM PredTupleFcnDuplicate == Cases!PredTupleFcnDuplicate
+  <1>1. [i \in 1..2 |-> i] = <<1, 2>>
+    OBVIOUS
+  <1>2. {<<a, b>> \in {<<1, 2>>, [i \in 1..2 |-> i]} : TRUE} = {<<1, 2>>}
+    BY <1>1
+  <1>3. QED
+    BY <1>2, FS_Singleton DEF Cases!PredTupleFcnDuplicate
+THEOREM FPPredTupleFcn == Cases!FPPredTupleFcn BY SMT DEF Cases!FPPredTupleFcn
+
+\* Predicate evaluation and short-circuiting
+THEOREM PredTupleAritySkipDivZero == Cases!PredTupleAritySkipDivZero BY SMT DEF Cases!PredTupleAritySkipDivZero
+THEOREM PredTupleAritySkipShortDivZero == Cases!PredTupleAritySkipShortDivZero BY SMT DEF Cases!PredTupleAritySkipShortDivZero
+THEOREM PredTupleAritySkipMixedDivZero == Cases!PredTupleAritySkipMixedDivZero BY SMT DEF Cases!PredTupleAritySkipMixedDivZero
+
+\* Expected evaluation errors: the results are unspecified
+\* Whether 1 \div 0 = 1 is unspecified, so the filter may keep <<1, 1>>.
+THEOREM PredTupleArityValidDivZero ==
+  Cases!PredTupleArityValidDivZero <=> 1 \div 0 # 1
+  BY SMT DEF Cases!PredTupleArityValidDivZero
+\* A non-Boolean predicate is unspecified, so the filter may keep <<1, 2>>.
+THEOREM PredTupleArityValidNonBoolean ==
+  Cases!PredTupleArityValidNonBoolean <=> 3 # TRUE
+  BY SMT DEF Cases!PredTupleArityValidNonBoolean
+
+\* Lazy tuple filtering: SetPredValue
+THEOREM LazyPredTupleLong == Cases!LazyPredTupleLong BY SMT DEF Cases!LazyPredTupleLong
+THEOREM EnumEqLazyPredTupleLong == Cases!EnumEqLazyPredTupleLong BY LazyPredTupleLong DEF Cases!EnumEqLazyPredTupleLong, Cases!LazyPredTupleLong
+THEOREM LazyPredTupleShort == Cases!LazyPredTupleShort BY SMT DEF Cases!LazyPredTupleShort
+THEOREM LazyPredTupleLongNotMember == Cases!LazyPredTupleLongNotMember BY LazyPredTupleLong DEF Cases!LazyPredTupleLongNotMember, Cases!LazyPredTupleLong
+THEOREM LazyPredTupleShortNotMember == Cases!LazyPredTupleShortNotMember BY LazyPredTupleShort DEF Cases!LazyPredTupleShortNotMember, Cases!LazyPredTupleShort
+THEOREM LazyPredTupleMember == Cases!LazyPredTupleMember BY SMT DEF Cases!LazyPredTupleMember
+THEOREM LazyPredTupleNotMember == Cases!LazyPredTupleNotMember BY SMT DEF Cases!LazyPredTupleNotMember
+THEOREM LazyPredTupleSeqLong == Cases!LazyPredTupleSeqLong BY SMT DEF Cases!LazyPredTupleSeqLong
+THEOREM LazyPredTupleSeqShort == Cases!LazyPredTupleSeqShort BY SMT DEF Cases!LazyPredTupleSeqShort
+THEOREM LazyPredTupleSeqEmpty == Cases!LazyPredTupleSeqEmpty BY SMT DEF Cases!LazyPredTupleSeqEmpty
+THEOREM LazyPredTupleSeqMember == Cases!LazyPredTupleSeqMember BY SMT DEF Cases!LazyPredTupleSeqMember, Seq
+THEOREM LazyPredTupleSeqSkipPredicate == Cases!LazyPredTupleSeqSkipPredicate BY SMT DEF Cases!LazyPredTupleSeqSkipPredicate
+THEOREM LazyPredTupleFcnLong == Cases!LazyPredTupleFcnLong BY SMT DEF Cases!LazyPredTupleFcnLong
+THEOREM LazyPredTupleFcnPair == Cases!LazyPredTupleFcnPair BY SMT DEF Cases!LazyPredTupleFcnPair
+THEOREM CardLazyPredTupleArity == Cases!CardLazyPredTupleArity BY LazyPredTupleLong, FS_EmptySet DEF Cases!CardLazyPredTupleArity, Cases!LazyPredTupleLong
+THEOREM FPLazyPredTupleArity == Cases!FPLazyPredTupleArity BY LazyPredTupleLong DEF Cases!FPLazyPredTupleArity, Cases!LazyPredTupleLong
+THEOREM LazyPredTupleNested == Cases!LazyPredTupleNested
+  <1>1. {{<<a, b>> \in ({1} \X {2} \X {3}) : TRUE}, {}} = {{}}
+    BY LazyPredTupleLong DEF Cases!LazyPredTupleLong
+  <1>2. QED
+    BY <1>1, FS_Singleton DEF Cases!LazyPredTupleNested
+
+\* Bounded tuple CHOOSE
+THEOREM ChooseTupleEmptyBeforePair == Cases!ChooseTupleEmptyBeforePair BY SMT DEF Cases!ChooseTupleEmptyBeforePair
+THEOREM ChooseTupleShortBeforeTriple == Cases!ChooseTupleShortBeforeTriple BY SMT DEF Cases!ChooseTupleShortBeforeTriple
+THEOREM ChooseTupleWrongArityBeforeWitness == Cases!ChooseTupleWrongArityBeforeWitness
+  <1>1. <<2, 3>> \in {<<1>>, <<2, 3>>} /\ \E a, b : <<2, 3>> = <<a, b>> /\ a + b = 5
+    OBVIOUS
+  <1>2. \A t \in {<<1>>, <<2, 3>>} :
+          (\E a, b : t = <<a, b>> /\ a + b = 5) => t = <<2, 3>>
+    BY SMT
+  <1>3. QED
+    BY <1>1, <1>2 DEF Cases!ChooseTupleWrongArityBeforeWitness
+THEOREM ChooseTupleMixedAll == Cases!ChooseTupleMixedAll BY SMT DEF Cases!ChooseTupleMixedAll
+THEOREM ChooseTupleUnaryEmpty == Cases!ChooseTupleUnaryEmpty BY SMT DEF Cases!ChooseTupleUnaryEmpty
+THEOREM ChooseTupleFcnInterval == Cases!ChooseTupleFcnInterval BY SMT DEF Cases!ChooseTupleFcnInterval
+THEOREM ChooseTupleFcnEnum == Cases!ChooseTupleFcnEnum BY SMT DEF Cases!ChooseTupleFcnEnum
+THEOREM ChooseTupleSkipPredicate == Cases!ChooseTupleSkipPredicate
+  <1>1. <<2, 1>> \in {<<1>>, <<2, 1>>} /\ 1 \div (2 - 1) = 1
+    OBVIOUS
+  <1>2. \A t \in {<<1>>, <<2, 1>>} :
+          (\E a, b : t = <<a, b>> /\ 1 \div (a - b) = 1) => t = <<2, 1>>
+    BY SMT
+  <1>3. QED
+    BY <1>1, <1>2 DEF Cases!ChooseTupleSkipPredicate
+
+THEOREM ChooseTupleExtensional == Cases!ChooseTupleExtensional
+  <1>1. <<1, 2>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>}
+    OBVIOUS
+  <1>2. \A t \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} :
+          (\E a, b : t = <<a, b>>) => t = <<1, 2>>
+    BY SMT
+  <1>3. (CHOOSE <<a, b>> \in {<<1>>, <<1, 2>>, <<1, 2, 3>>} : TRUE) = <<1, 2>>
+    BY <1>1, <1>2
+  <1>4. (CHOOSE t \in {<<1, 2>>} : TRUE) = <<1, 2>>
+    OBVIOUS
+  <1>5. QED
+    BY <1>3, <1>4 DEF Cases!ChooseTupleExtensional
+
+THEOREM ChooseTupleNoWitnessEq == Cases!ChooseTupleNoWitnessEq
+  <1>1. \A x : ~(\E a, b : x = <<a, b>> /\ x \in {<<1, 2, 3>>})
+    BY SMT
+  <1>2. \A x : ~(\E a, b : x = <<a, b>> /\ x \in {<<1>>})
+    BY SMT
+  <1>3. \A x : (\E a, b : x = <<a, b>> /\ x \in {<<1, 2, 3>>})
+              <=> (\E a, b : x = <<a, b>> /\ x \in {<<1>>})
+    BY <1>1, <1>2
+  <1>4. QED
+    BY <1>3 DEF Cases!ChooseTupleNoWitnessEq
+
+\* Bounded tuple quantification: ContextEnumerator
+THEOREM ExistsTupleLong == Cases!ExistsTupleLong BY SMT DEF Cases!ExistsTupleLong
+THEOREM ExistsTupleShort == Cases!ExistsTupleShort BY SMT DEF Cases!ExistsTupleShort
+THEOREM ExistsTupleEmpty == Cases!ExistsTupleEmpty BY SMT DEF Cases!ExistsTupleEmpty
+THEOREM ExistsTupleMixed == Cases!ExistsTupleMixed BY SMT DEF Cases!ExistsTupleMixed
+THEOREM ForallTupleLong == Cases!ForallTupleLong BY SMT DEF Cases!ForallTupleLong
+THEOREM ForallTupleShort == Cases!ForallTupleShort BY SMT DEF Cases!ForallTupleShort
+THEOREM ForallTupleMixed == Cases!ForallTupleMixed BY SMT DEF Cases!ForallTupleMixed
+THEOREM ExistsTupleFcn == Cases!ExistsTupleFcn
+  <1>1. [i \in 1 .. 2 |-> i] = <<1, 2>>
+    OBVIOUS
+  <1>2. QED
+    BY <1>1 DEF Cases!ExistsTupleFcn
+THEOREM ForallTupleFcn == Cases!ForallTupleFcn BY SMT DEF Cases!ForallTupleFcn
+THEOREM ExistsTupleSkipPredicate == Cases!ExistsTupleSkipPredicate BY SMT DEF Cases!ExistsTupleSkipPredicate
+THEOREM ForallTupleSkipPredicate == Cases!ForallTupleSkipPredicate BY SMT DEF Cases!ForallTupleSkipPredicate
+THEOREM ExistsTupleFilterEquiv == Cases!ExistsTupleFilterEquiv BY SMT DEF Cases!ExistsTupleFilterEquiv
+THEOREM ForallTupleFilterEquiv == Cases!ForallTupleFilterEquiv BY SMT DEF Cases!ForallTupleFilterEquiv
+
+\* Multi-bound tuple quantification: ContextEnumerator
+THEOREM ExistsMultiTupleFirstLong == Cases!ExistsMultiTupleFirstLong BY SMT DEF Cases!ExistsMultiTupleFirstLong
+THEOREM ExistsMultiTupleFirstShort == Cases!ExistsMultiTupleFirstShort BY SMT DEF Cases!ExistsMultiTupleFirstShort
+THEOREM ExistsMultiTupleSecondLong == Cases!ExistsMultiTupleSecondLong BY SMT DEF Cases!ExistsMultiTupleSecondLong
+THEOREM ExistsMultiTupleSecondShort == Cases!ExistsMultiTupleSecondShort BY SMT DEF Cases!ExistsMultiTupleSecondShort
+THEOREM ExistsMultiTupleBothLong == Cases!ExistsMultiTupleBothLong BY SMT DEF Cases!ExistsMultiTupleBothLong
+THEOREM ExistsMultiTupleSecondOfTwoLong == Cases!ExistsMultiTupleSecondOfTwoLong BY SMT DEF Cases!ExistsMultiTupleSecondOfTwoLong
+THEOREM ExistsMultiTupleMixed == Cases!ExistsMultiTupleMixed BY SMT DEF Cases!ExistsMultiTupleMixed
+THEOREM ExistsMultiTupleSecondMixed == Cases!ExistsMultiTupleSecondMixed BY SMT DEF Cases!ExistsMultiTupleSecondMixed
+THEOREM ExistsMultiTupleBothMixed == Cases!ExistsMultiTupleBothMixed BY SMT DEF Cases!ExistsMultiTupleBothMixed
+THEOREM ExistsMultiTupleFcn == Cases!ExistsMultiTupleFcn
+  <1>1. [i \in 1 .. 2 |-> i] = <<1, 2>>
+    OBVIOUS
+  <1>2. QED
+    BY <1>1, SMT DEF Cases!ExistsMultiTupleFcn
+THEOREM ExistsMultiTupleSecondFcn == Cases!ExistsMultiTupleSecondFcn
+  <1>1. [i \in 1 .. 2 |-> i] = <<1, 2>>
+    OBVIOUS
+  <1>2. QED
+    BY <1>1, SMT DEF Cases!ExistsMultiTupleSecondFcn
+THEOREM ExistsMultiTupleSkipPredicate == Cases!ExistsMultiTupleSkipPredicate BY SMT DEF Cases!ExistsMultiTupleSkipPredicate
+THEOREM ExistsMultiTupleSecondSkipPredicate == Cases!ExistsMultiTupleSecondSkipPredicate BY SMT DEF Cases!ExistsMultiTupleSecondSkipPredicate
+THEOREM ExistsMultiTupleEmptySecond == Cases!ExistsMultiTupleEmptySecond BY SMT DEF Cases!ExistsMultiTupleEmptySecond
+THEOREM ForallMultiTupleFirstLong == Cases!ForallMultiTupleFirstLong BY SMT DEF Cases!ForallMultiTupleFirstLong
+THEOREM ForallMultiTupleFirstShort == Cases!ForallMultiTupleFirstShort BY SMT DEF Cases!ForallMultiTupleFirstShort
+THEOREM ForallMultiTupleSecondLong == Cases!ForallMultiTupleSecondLong BY SMT DEF Cases!ForallMultiTupleSecondLong
+THEOREM ForallMultiTupleBothLong == Cases!ForallMultiTupleBothLong BY SMT DEF Cases!ForallMultiTupleBothLong
+THEOREM ForallMultiTupleMixed == Cases!ForallMultiTupleMixed BY SMT DEF Cases!ForallMultiTupleMixed
+THEOREM ForallMultiTupleSecondMixed == Cases!ForallMultiTupleSecondMixed BY SMT DEF Cases!ForallMultiTupleSecondMixed
+THEOREM ForallMultiTupleFcn == Cases!ForallMultiTupleFcn
+  <1>1. [i \in 1 .. 2 |-> i] = <<1, 2>>
+    OBVIOUS
+  <1>2. QED
+    BY <1>1, SMT DEF Cases!ForallMultiTupleFcn
+THEOREM ForallMultiTupleSkipPredicate == Cases!ForallMultiTupleSkipPredicate BY SMT DEF Cases!ForallMultiTupleSkipPredicate
+THEOREM ExistsMultiTupleNestedEquiv == Cases!ExistsMultiTupleNestedEquiv BY SMT DEF Cases!ExistsMultiTupleNestedEquiv
+THEOREM ForallMultiTupleNestedEquiv == Cases!ForallMultiTupleNestedEquiv BY SMT DEF Cases!ForallMultiTupleNestedEquiv
+
+\* Tuple-bound set mapping: SetOfAll
+THEOREM MapTuplePair == Cases!MapTuplePair BY SMT DEF Cases!MapTuplePair
+THEOREM MapTupleFcn == Cases!MapTupleFcn
+  <1>1. [i \in 1 .. 2 |-> i] = <<1, 2>>
+    OBVIOUS
+  <1>2. {a + b : <<a, b>> \in {[i \in 1..2 |-> i]}} = {a + b : <<a, b>> \in {<<1, 2>>}}
+    BY <1>1
+  <1>3. QED
+    BY <1>2, MapTuplePair DEF Cases!MapTupleFcn, Cases!MapTuplePair
+THEOREM MapTupleConstantLong == Cases!MapTupleConstantLong BY SMT DEF Cases!MapTupleConstantLong
+THEOREM MapTupleConstantShort == Cases!MapTupleConstantShort BY SMT DEF Cases!MapTupleConstantShort
+THEOREM MapTupleConstantEmptyTuple == Cases!MapTupleConstantEmptyTuple BY SMT DEF Cases!MapTupleConstantEmptyTuple
+THEOREM MapTupleConstantEmptySet == Cases!MapTupleConstantEmptySet BY SMT DEF Cases!MapTupleConstantEmptySet
+THEOREM MapTupleConstantMixed == Cases!MapTupleConstantMixed BY SMT DEF Cases!MapTupleConstantMixed
+THEOREM MapTupleWrongArityEqualImage == Cases!MapTupleWrongArityEqualImage
+  <1> DEFINE S == {<<1, 2, 3>>, <<4, 5, 6>>}
+             img(t) == LET c == CHOOSE c : \E a, b : c = <<a, b>> /\ t = <<a, b>>
+                       IN c[1]
+  <1>1. \A c : ~(\E a, b : c = <<a, b>> /\ <<1, 2, 3>> = <<a, b>>)
+    BY SMT
+  <1>2. \A c : ~(\E a, b : c = <<a, b>> /\ <<4, 5, 6>> = <<a, b>>)
+    BY SMT
+  <1>3. img(<<1, 2, 3>>) = img(<<4, 5, 6>>)
+    BY <1>1, <1>2 DEF img
+  <1>4. {img(t) : t \in S} = {img(<<1, 2, 3>>)}
+    BY <1>3 DEF S
+  <1>5. QED
+    BY <1>4, FS_Singleton DEF Cases!MapTupleWrongArityEqualImage, S, img
+
+\* Tuple-bound function construction: FcnLambdaValue
+THEOREM FcnTuplePair == Cases!FcnTuplePair BY SMT DEF Cases!FcnTuplePair
+THEOREM FcnTupleFcnDomainElement == Cases!FcnTupleFcnDomainElement BY SMT DEF Cases!FcnTupleFcnDomainElement
+THEOREM FcnTupleLongDomain == Cases!FcnTupleLongDomain BY SMT DEF Cases!FcnTupleLongDomain
+THEOREM FcnTupleShortDomain == Cases!FcnTupleShortDomain BY SMT DEF Cases!FcnTupleShortDomain
+THEOREM FcnTupleMixedDomain == Cases!FcnTupleMixedDomain BY SMT DEF Cases!FcnTupleMixedDomain
+THEOREM FcnTupleConstantLong == Cases!FcnTupleConstantLong BY SMT DEF Cases!FcnTupleConstantLong
+THEOREM FcnTupleConstantShort == Cases!FcnTupleConstantShort BY SMT DEF Cases!FcnTupleConstantShort
+THEOREM FcnTupleConstantEmptyTuple == Cases!FcnTupleConstantEmptyTuple BY SMT DEF Cases!FcnTupleConstantEmptyTuple
+THEOREM FcnTupleConstantMixed == Cases!FcnTupleConstantMixed BY SMT DEF Cases!FcnTupleConstantMixed
+THEOREM FcnTupleConstantApplyLong == Cases!FcnTupleConstantApplyLong BY SMT DEF Cases!FcnTupleConstantApplyLong
+THEOREM FcnTupleConstantApplyShort == Cases!FcnTupleConstantApplyShort BY SMT DEF Cases!FcnTupleConstantApplyShort
+THEOREM FPFcnTupleConstantLong == Cases!FPFcnTupleConstantLong BY FcnTupleConstantLong DEF Cases!FPFcnTupleConstantLong, Cases!FcnTupleConstantLong
+THEOREM FcnTupleConstantNested == Cases!FcnTupleConstantNested BY FcnTupleConstantLong, FS_Singleton DEF Cases!FcnTupleConstantNested, Cases!FcnTupleConstantLong
+
+\* Function materialization and potential semantic inconsistency
+THEOREM FcnTupleLongEqualImage == Cases!FcnTupleLongEqualImage
+  <1> DEFINE S == {<<1, 2, 3>>, <<4, 5, 6>>}
+             f == [<<a, b>> \in S |-> a]
+             img(t) == LET c == CHOOSE c : \E a, b : c = <<a, b>> /\ t = <<a, b>>
+                       IN c[1]
+  <1>1. \A c : ~(\E a, b : c = <<a, b>> /\ <<1, 2, 3>> = <<a, b>>)
+    BY SMT
+  <1>2. \A c : ~(\E a, b : c = <<a, b>> /\ <<4, 5, 6>> = <<a, b>>)
+    BY SMT
+  <1>3. img(<<1, 2, 3>>) = img(<<4, 5, 6>>)
+    BY <1>1, <1>2 DEF img
+  <1>4. f[<<1, 2, 3>>] = img(<<1, 2, 3>>) /\ f[<<4, 5, 6>>] = img(<<4, 5, 6>>)
+    BY Isa DEF f, img, S
+  <1>5. QED
+    BY <1>3, <1>4 DEF Cases!FcnTupleLongEqualImage, f, S, img
+
+THEOREM FcnTupleLongEqualImageSecond == Cases!FcnTupleLongEqualImageSecond
+  <1> DEFINE S == {<<1, 2, 3>>, <<4, 5, 6>>}
+             f == [<<a, b>> \in S |-> b]
+             img(t) == LET c == CHOOSE c : \E a, b : c = <<a, b>> /\ t = <<a, b>>
+                       IN c[2]
+  <1>1. \A c : ~(\E a, b : c = <<a, b>> /\ <<1, 2, 3>> = <<a, b>>)
+    BY SMT
+  <1>2. \A c : ~(\E a, b : c = <<a, b>> /\ <<4, 5, 6>> = <<a, b>>)
+    BY SMT
+  <1>3. img(<<1, 2, 3>>) = img(<<4, 5, 6>>)
+    BY <1>1, <1>2 DEF img
+  <1>4. f[<<1, 2, 3>>] = img(<<1, 2, 3>>) /\ f[<<4, 5, 6>>] = img(<<4, 5, 6>>)
+    BY Isa DEF f, img, S
+  <1>5. QED
+    BY <1>3, <1>4 DEF Cases!FcnTupleLongEqualImageSecond, f, S, img
+THEOREM FcnTupleLongEqualImageCard == Cases!FcnTupleLongEqualImageCard BY FcnTupleLongEqualImage, FS_Singleton DEF Cases!FcnTupleLongEqualImageCard, Cases!FcnTupleLongEqualImage
+THEOREM FcnTupleLongMaterializedEqualImage == Cases!FcnTupleLongMaterializedEqualImage BY FcnTupleLongEqualImage DEF Cases!FcnTupleLongMaterializedEqualImage, Cases!FcnTupleLongEqualImage
+THEOREM FcnTupleLongConstantImage == Cases!FcnTupleLongConstantImage
+  <1> DEFINE S == {<<1, 2, 3>>, <<4, 5, 6>>}
+             fn == [<<a, b>> \in S |-> a]
+             img(t) == LET c == CHOOSE c : \E a, b : c = <<a, b>> /\ t = <<a, b>>
+                       IN c[1]
+             g == [t \in S |-> img(<<1, 2, 3>>)]
+  <1>1. /\ \A c : ~(\E a, b : c = <<a, b>> /\ <<1, 2, 3>> = <<a, b>>)
+         /\ \A c : ~(\E a, b : c = <<a, b>> /\ <<4, 5, 6>> = <<a, b>>)
+    BY SMT
+  <1>2. img(<<1, 2, 3>>) = img(<<4, 5, 6>>)
+    BY <1>1 DEF img
+  <1>3. fn[<<1, 2, 3>>] = img(<<1, 2, 3>>) /\ fn[<<4, 5, 6>>] = img(<<4, 5, 6>>)
+    BY Isa DEF fn, img, S
+  <1>4. fn = g
+    BY <1>2, <1>3, Isa DEF fn, g, img, S
+  <1>5. g = [t \in S |-> fn[<<1, 2, 3>>]]
+    BY <1>3 DEF g
+  <1>6. QED
+    BY <1>4, <1>5 DEF Cases!FcnTupleLongConstantImage, fn, g, S
+
+\* Multi-argument function constructors
+\* TLAPM proves DOMAIN of a multi-argument constructor such as
+\* [x \in S, y \in T |-> e], but none of its back ends proves an
+\* application f[s, t] or an equality with [p \in S \X T |-> e'], not even
+\* [x \in {1}, c \in {4} |-> c][1, 4] = 4. The theorems below are
+\* disabled until TLAPM supports multi-argument function application.
+\* THEOREM FcnMultiTuplePair == Cases!FcnMultiTuplePair
+\*   <1> DEFINE D == {<<1, 2>>} \X {3}
+\*              F == [<<a, b>> \in {<<1, 2>>}, c \in {3} |-> a + b + c]
+\*              G == [t \in D |-> 6]
+\*   <1>1. DOMAIN F = D /\ DOMAIN G = D
+\*     BY SMT DEF D, F, G
+\*   <1>2. \A p \in D : F[p] = 6 /\ G[p] = 6
+\*     BY SMT DEF D, F, G
+\*   <1>3. QED
+\*     BY <1>1, <1>2 DEF Cases!FcnMultiTuplePair, D, F, G
+
+THEOREM FcnMultiTupleLongDomain == Cases!FcnMultiTupleLongDomain BY SMT DEF Cases!FcnMultiTupleLongDomain
+
+\* THEOREM FcnMultiTupleLong == Cases!FcnMultiTupleLong
+\*   <1> DEFINE D == {<<1, 2, 3>>} \X {4}
+\*              F == [<<a, b>> \in {<<1, 2, 3>>}, c \in {4} |-> c]
+\*              G == [t \in D |-> 4]
+\*   <1>1. DOMAIN F = D /\ DOMAIN G = D
+\*     BY SMT DEF D, F, G
+\*   <1>2. \A p \in D : F[p] = 4 /\ G[p] = 4
+\*     BY SMT DEF D, F, G
+\*   <1>3. QED
+\*     BY <1>1, <1>2 DEF Cases!FcnMultiTupleLong, D, F, G
+
+\* THEOREM FcnMultiTupleShort == Cases!FcnMultiTupleShort
+\*   <1> DEFINE D == {<<1>>} \X {4}
+\*              F == [<<a, b>> \in {<<1>>}, c \in {4} |-> c]
+\*              G == [t \in D |-> 4]
+\*   <1>1. DOMAIN F = D /\ DOMAIN G = D
+\*     BY SMT DEF D, F, G
+\*   <1>2. \A p \in D : F[p] = 4 /\ G[p] = 4
+\*     BY SMT DEF D, F, G
+\*   <1>3. QED
+\*     BY <1>1, <1>2 DEF Cases!FcnMultiTupleShort, D, F, G
+
+\* THEOREM FcnMultiTupleSecondLong == Cases!FcnMultiTupleSecondLong
+\*   <1> DEFINE D == {4} \X {<<1, 2, 3>>}
+\*              F == [c \in {4}, <<a, b>> \in {<<1, 2, 3>>} |-> c]
+\*              G == [t \in D |-> 4]
+\*   <1>1. DOMAIN F = D /\ DOMAIN G = D
+\*     BY SMT DEF D, F, G
+\*   <1>2. \A p \in D : F[p] = 4 /\ G[p] = 4
+\*     BY SMT DEF D, F, G
+\*   <1>3. QED
+\*     BY <1>1, <1>2 DEF Cases!FcnMultiTupleSecondLong, D, F, G
+
+\* THEOREM FcnMultiTupleBothLong == Cases!FcnMultiTupleBothLong
+\*   <1> DEFINE D == {<<1, 2, 3>>} \X {<<4, 5, 6>>}
+\*              F == [<<a, b>> \in {<<1, 2, 3>>}, <<c, d>> \in {<<4, 5, 6>>} |-> 42]
+\*              G == [t \in D |-> 42]
+\*   <1>1. DOMAIN F = D /\ DOMAIN G = D
+\*     BY SMT DEF D, F, G
+\*   <1>2. \A p \in D : F[p] = 42 /\ G[p] = 42
+\*     BY SMT DEF D, F, G
+\*   <1>3. QED
+\*     BY <1>1, <1>2 DEF Cases!FcnMultiTupleBothLong, D, F, G
+
+\* THEOREM FcnMultiTupleLongEqualImage == Cases!FcnMultiTupleLongEqualImage
+\*   <1> DEFINE f == [<<a, b>> \in {<<1, 2, 3>>, <<4, 5, 6>>}, c \in {7} |-> a]
+\*              img(t) == LET c == CHOOSE c : \E a, b : c = <<a, b>> /\ t = <<a, b>>
+\*                        IN c[1]
+\*   <1>1. \A c : ~(\E a, b : c = <<a, b>> /\ <<1, 2, 3>> = <<a, b>>)
+\*     BY SMT
+\*   <1>2. \A c : ~(\E a, b : c = <<a, b>> /\ <<4, 5, 6>> = <<a, b>>)
+\*     BY SMT
+\*   <1>3. img(<<1, 2, 3>>) = img(<<4, 5, 6>>)
+\*     BY <1>1, <1>2 DEF img
+\*   <1>4. f[<<<<1, 2, 3>>, 7>>] = img(<<1, 2, 3>>)
+\*         /\ f[<<<<4, 5, 6>>, 7>>] = img(<<4, 5, 6>>)
+\*     BY Isa DEF f, img
+\*   <1>5. QED
+\*     BY <1>3, <1>4 DEF Cases!FcnMultiTupleLongEqualImage, f, img
+
+\* Non-tuple operands and controlled evaluation errors
+THEOREM PredTupleNonSequenceFcn == Cases!PredTupleNonSequenceFcn BY SMT DEF Cases!PredTupleNonSequenceFcn
+THEOREM PredTupleNonSequenceFcnSparse == Cases!PredTupleNonSequenceFcnSparse BY SMT DEF Cases!PredTupleNonSequenceFcnSparse
+\* Whether "x" # 1 is unspecified, so the record may equal a pair.
+THEOREM PredTupleNonTupleRecord ==
+  Cases!PredTupleNonTupleRecord <=> \A a, b : [x |-> 1, y |-> 2] # <<a, b>>
+  BY SMT DEF Cases!PredTupleNonTupleRecord
+THEOREM PredTupleNonTupleBoolean ==
+  Cases!PredTupleNonTupleBoolean <=> \A a, b : TRUE # <<a, b>>
+  BY SMT DEF Cases!PredTupleNonTupleBoolean
+THEOREM PredTupleNonTupleString ==
+  Cases!PredTupleNonTupleString <=> \A a, b : "ab" # <<a, b>>
+  BY SMT DEF Cases!PredTupleNonTupleString
+THEOREM PredTupleNonTupleModel ==
+  Cases!PredTupleNonTupleModel <=> \A a, b : Model # <<a, b>>
+  BY SMT DEF Cases!PredTupleNonTupleModel
+\* THEOREM ChooseTupleNonTuple == Cases!ChooseTupleNonTuple
+THEOREM LazyPredTupleNonTuple ==
+  Cases!LazyPredTupleNonTuple <=> \A a, b : 1 # <<a, b>>
+  BY SMT DEF Cases!LazyPredTupleNonTuple
 
 =============================================================================
