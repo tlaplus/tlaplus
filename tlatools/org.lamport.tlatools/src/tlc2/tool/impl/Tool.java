@@ -3261,13 +3261,18 @@ public abstract class Tool
               if (rcd == null)
               {
                 Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm); // EvalControl.Enabled passed on to nested this.evalAppl
-                FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
-                if (match.isEmpty())
-                {
-                  Context c1 = this.getFcnContext(fcn, args, argVal, c);
-                  return this.enabled(fcn.body, acts, c1, s0, s1, cm);
+                if (!(fcn.body instanceof LevelNode)
+                    || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel) {
+                  bval = fcn.apply(argVal, EvalControl.Enabled);
+                } else {
+                  FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+                  if (match.isEmpty())
+                  {
+                    Context c1 = this.getFcnContext(fcn, args, argVal, c);
+                    return this.enabled(fcn.body, acts, c1, s0, s1, cm);
+                  }
+                  bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Enabled, cm);
                 }
-                bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Enabled, cm);
               }
               else
               {
