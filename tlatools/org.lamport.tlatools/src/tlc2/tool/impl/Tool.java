@@ -20,6 +20,7 @@ import tla2sany.semantic.ExprNode;
 import tla2sany.semantic.ExprOrOpArgNode;
 import tla2sany.semantic.FormalParamNode;
 import tla2sany.semantic.LabelNode;
+import tla2sany.semantic.LevelNode;
 import tla2sany.semantic.LetInNode;
 import tla2sany.semantic.OpApplNode;
 import tla2sany.semantic.OpArgNode;
@@ -44,6 +45,7 @@ import tlc2.tool.INextStateFunctor;
 import tlc2.tool.IStateFunctor;
 import tlc2.tool.ITool;
 import tlc2.tool.PossibleAction;
+import tlc2.tool.Specs;
 import tlc2.tool.StateVec;
 import tlc2.tool.TLCState;
 import tlc2.tool.TLCStateFun;
@@ -1280,12 +1282,17 @@ public abstract class Tool
 	      FcnRcdValue rcd = fcn.fcnRcd;
 	      if (rcd == null) {
 	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
-	        FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
-	        if (match.isEmpty()) {
-	          Context c1 = this.getFcnContext(fcn, args, argVal, c);
-	          return this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm);
+	        if (!(fcn.body instanceof LevelNode)
+	            || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel) {
+	          bval = fcn.apply(argVal, EvalControl.Clear);
+	        } else {
+	          FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+	          if (match.isEmpty()) {
+	            Context c1 = this.getFcnContext(fcn, args, argVal, c);
+	            return this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm);
+	          }
+	          bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Clear, fcn.cm);
 	        }
-	        bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Clear, fcn.cm);
 	      }
 	      else {
 	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);

@@ -31,7 +31,6 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Ignore;
 import org.junit.Test;
 
 import tlc2.output.EC;
@@ -41,7 +40,6 @@ import tlc2.tool.liveness.ModelCheckerTestCase;
 /**
  * https://github.com/tlaplus/tlaplus/issues/1532
  */
-@Ignore
 public class Github1532Test extends ModelCheckerTestCase {
 
 	public Github1532Test() {
