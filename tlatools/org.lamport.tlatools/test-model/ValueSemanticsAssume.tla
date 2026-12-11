@@ -102,57 +102,47 @@ ASSUME CardPred
 ASSUME FinitePred
 ASSUME FPPredEnum
 
-\* Disabled: TLC evaluates these to FALSE.
-\* ASSUME PredTupleArity
-\* ASSUME EnumEqPredTupleArity
-\* ASSUME PredTupleArityNested
-\* ASSUME PredTupleArityNotMember
-\* ASSUME CardPredTupleArity
-\* ASSUME FPPredTupleArity
+ASSUME PredTupleArity
+ASSUME EnumEqPredTupleArity
+ASSUME PredTupleArityNested
+ASSUME PredTupleArityNotMember
+ASSUME CardPredTupleArity
+ASSUME FPPredTupleArity
 ASSUME PredTupleArityPrefixFalse
 ASSUME PredTupleArityMixedOk
-\* Disabled: TLC evaluates these to FALSE.
-\* ASSUME PredTupleArityUnary
-\* ASSUME PredTupleArityMixed
-\* ASSUME PredTupleArityTwoLong
-\* Disabled: TLC crashes with an index out of bounds on this.
-\* ASSUME PredTupleArityShort
+ASSUME PredTupleArityUnary
+ASSUME PredTupleArityMixed
+ASSUME PredTupleArityTwoLong
+ASSUME PredTupleArityShort
 ASSUME ChooseTuplePair
 ASSUME ChooseTupleLater
 ASSUME ChooseTupleLong
 ASSUME ChooseTupleUnary
 ASSUME ChooseTupleUnaryLong
-\* Disabled: TLC crashes with an index out of bounds on this.
-\* ASSUME PredTupleArityEmptyTuple
+ASSUME PredTupleArityEmptyTuple
 ASSUME PredTupleArityEmptySet
-\* Disabled: TLC crashes with an index out of bounds on these.
-\* ASSUME PredTupleArityMixedShort
-\* ASSUME PredTupleArityMixedAll
-\* ASSUME PredTupleArityAllWrong
-\* ASSUME PredTupleArityMixedFalse
-\* ASSUME PredTupleArityPositiveMember
-\* ASSUME PredTupleArityShortNotMember
-\* ASSUME PredTupleArityUnaryEmpty
-\* ASSUME PredTupleArityTernary
-\* ASSUME PredTupleArityFinite
-\* ASSUME CardPredTupleArityMixed
-\* ASSUME FPPredTupleArityMixed
-\* Disabled: TLC crashes with a ClassCastException on these.
-\* ASSUME PredTupleFcnInterval
-\* ASSUME PredTupleFcnEnum
-\* ASSUME PredTupleFcnLong
-\* ASSUME PredTupleFcnShort
-\* ASSUME PredTupleFcnEmpty
-\* ASSUME PredTupleFcnMixed
+ASSUME PredTupleArityMixedShort
+ASSUME PredTupleArityMixedAll
+ASSUME PredTupleArityAllWrong
+ASSUME PredTupleArityMixedFalse
+ASSUME PredTupleArityPositiveMember
+ASSUME PredTupleArityShortNotMember
+ASSUME PredTupleArityUnaryEmpty
+ASSUME PredTupleArityTernary
+ASSUME PredTupleArityFinite
+ASSUME CardPredTupleArityMixed
+ASSUME FPPredTupleArityMixed
+ASSUME PredTupleFcnInterval
+ASSUME PredTupleFcnEnum
+ASSUME PredTupleFcnLong
+ASSUME PredTupleFcnShort
+ASSUME PredTupleFcnEmpty
+ASSUME PredTupleFcnMixed
 ASSUME PredTupleFcnDuplicate
-\* Disabled: TLC crashes with a ClassCastException on this.
-\* ASSUME FPPredTupleFcn
-ASSUME AssertError("The second argument of \\div is 0.",
-                   PredTupleAritySkipDivZero)
-\* Disabled: TLC crashes with an index out of bounds on this.
-\* ASSUME PredTupleAritySkipShortDivZero
-ASSUME AssertError("The second argument of \\div is 0.",
-                   PredTupleAritySkipMixedDivZero)
+ASSUME FPPredTupleFcn
+ASSUME PredTupleAritySkipDivZero
+ASSUME PredTupleAritySkipShortDivZero
+ASSUME PredTupleAritySkipMixedDivZero
 ASSUME LazyPredTupleMember
 ASSUME LazyPredTupleNotMember
 ASSUME LazyPredTupleSeqMember
@@ -696,9 +686,8 @@ ASSUME AssertError("Attempted to apply the operator overridden by the Java metho
                    CardNatInterval)
 \* 1 is not required to be distinct from a pair, so TLC refuses the filter
 \* instead of claiming that it is empty.
-\* Disabled: TLC crashes with a ClassCastException on this.
-\* ASSUME AssertError("Attempted to check if the value:\n1\nis an element of a set of 2-tuples.\nline 138, col 30 to line 138, col 54 of module ValueSemanticsCases",
-\*                    PredTupleArityNonTuple)
+ASSUME AssertError("Attempted to check if the value:\n1\nis an element of a set of 2-tuples.\nline 138, col 30 to line 138, col 54 of module ValueSemanticsCases",
+                   PredTupleArityNonTuple)
 \* <<1>> is enumerated before <<1, 2>>, so TLC rejects the set instead
 \* of choosing the pair.
 ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 144, col 26 to line 144, col 74 of module ValueSemanticsCases",
@@ -837,21 +826,19 @@ ASSUME AssertError("Argument mismatch in operator application.\nline 249, col 38
 ASSUME AssertError("Argument mismatch in operator application.\nline 250, col 52 to line 250, col 52 of module ValueSemanticsCases",
                    ForallMultiTupleNestedEquiv)
 \* A function whose domain is not 1..2 is not a pair, but TLC refuses it.
-\* Disabled: TLC crashes with a ClassCastException on these.
-\* ASSUME AssertError("Attempted to check if the value:\n(2 :> 2 @@ 3 :> 3)\nis an element of a set of 2-tuples.\nline 296, col 28 to line 296, col 69 of module ValueSemanticsCases",
-\*                    PredTupleNonSequenceFcn)
-\* ASSUME AssertError("Attempted to check if the value:\n(1 :> 1 @@ 3 :> 3)\nis an element of a set of 2-tuples.\nline 297, col 34 to line 297, col 77 of module ValueSemanticsCases",
-\*                    PredTupleNonSequenceFcnSparse)
+ASSUME AssertError("Attempted to check if the value:\n(2 :> 2 @@ 3 :> 3)\nis an element of a set of 2-tuples.\nline 296, col 28 to line 296, col 69 of module ValueSemanticsCases",
+                   PredTupleNonSequenceFcn)
+ASSUME AssertError("Attempted to check if the value:\n(1 :> 1 @@ 3 :> 3)\nis an element of a set of 2-tuples.\nline 297, col 34 to line 297, col 77 of module ValueSemanticsCases",
+                   PredTupleNonSequenceFcnSparse)
 \* Whether these values equal a pair is unspecified, so TLC refuses them.
-\* Disabled: TLC crashes with a ClassCastException on these.
-\* ASSUME AssertError("Attempted to check if the value:\n[x |-> 1, y |-> 2]\nis an element of a set of 2-tuples.\nline 298, col 28 to line 298, col 69 of module ValueSemanticsCases",
-\*                    PredTupleNonTupleRecord)
-\* ASSUME AssertError("Attempted to check if the value:\nTRUE\nis an element of a set of 2-tuples.\nline 299, col 29 to line 299, col 56 of module ValueSemanticsCases",
-\*                    PredTupleNonTupleBoolean)
-\* ASSUME AssertError("Attempted to check if the value:\n\"ab\"\nis an element of a set of 2-tuples.\nline 300, col 28 to line 300, col 55 of module ValueSemanticsCases",
-\*                    PredTupleNonTupleString)
-\* ASSUME AssertError("Attempted to check if the value:\nModel\nis an element of a set of 2-tuples.\nline 301, col 27 to line 301, col 55 of module ValueSemanticsCases",
-\*                    PredTupleNonTupleModel)
+ASSUME AssertError("Attempted to check if the value:\n[x |-> 1, y |-> 2]\nis an element of a set of 2-tuples.\nline 298, col 28 to line 298, col 69 of module ValueSemanticsCases",
+                   PredTupleNonTupleRecord)
+ASSUME AssertError("Attempted to check if the value:\nTRUE\nis an element of a set of 2-tuples.\nline 299, col 29 to line 299, col 56 of module ValueSemanticsCases",
+                   PredTupleNonTupleBoolean)
+ASSUME AssertError("Attempted to check if the value:\n\"ab\"\nis an element of a set of 2-tuples.\nline 300, col 28 to line 300, col 55 of module ValueSemanticsCases",
+                   PredTupleNonTupleString)
+ASSUME AssertError("Attempted to check if the value:\nModel\nis an element of a set of 2-tuples.\nline 301, col 27 to line 301, col 55 of module ValueSemanticsCases",
+                   PredTupleNonTupleModel)
 ASSUME AssertError("Attempted to check if the value:\n1\nis an element of a set of 2-tuples.",
                    LazyPredTupleNonTuple)
 \* FcnLambdaValue refuses a tuple of the wrong length in the domain of a
