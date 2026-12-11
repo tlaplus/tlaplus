@@ -2505,8 +2505,17 @@ public abstract class Tool
               Value elem;
               if (isTuple) {
                 while ((elem = enumSet.nextElement()) != null) {
+                  TupleValue tv = (TupleValue) elem.toTuple();
+                  if (tv == null) {
+                    Assert.fail("Attempted to check if the value:\n" + Values.ppr(elem.toString()) +
+                                "\nis an element of a set of " + bvars.length + "-tuples.\n" +
+                                expr, expr, c);
+                  }
+                  if (tv.size() != bvars.length) {
+                    continue;
+                  }
                   Context c1 = c;
-                  Value[] tuple = ((TupleValue)elem).elems;
+                  Value[] tuple = tv.elems;
                   for (int i = 0; i < bvars.length; i++) {
                     c1 = c1.cons(bvars[i], tuple[i]);
                   }
