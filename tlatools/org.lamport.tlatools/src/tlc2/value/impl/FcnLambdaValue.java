@@ -688,7 +688,15 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             Context c1 = this.con;
             if (isTuples[0]) {
               FormalParamNode[] ids = formals[0];
-              Value [] avals = ((TupleValue)arg).elems;
+              // A domain element may be a tuple represented by a function
+              // with domain 1..n, such as [i \in 1..2 |-> i].
+              TupleValue argVal = (TupleValue) arg.toTuple();
+              if (argVal == null) {
+                Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
+                ",\nthe first argument is:\n" + Values.ppr(arg.toString()) +
+                "\nwhich does not match its formal parameter.\n", getSource());
+              }
+              Value [] avals = argVal.elems;
               for (int j = 0; j < ids.length; j++) {
                 c1 = c1.cons(ids[j], avals[j]);
               }
