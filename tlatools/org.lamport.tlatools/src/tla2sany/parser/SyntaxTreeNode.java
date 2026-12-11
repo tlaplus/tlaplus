@@ -18,6 +18,11 @@
  
 package tla2sany.parser;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
 import tla2sany.semantic.ASTConstants;
 import tla2sany.st.Location;
 import tla2sany.st.SyntaxTreeConstants;
@@ -129,6 +134,13 @@ public class SyntaxTreeNode implements TreeNode, SyntaxTreeConstants,
     * This is an array of length 0 unless this is a token node, in which   *
     * case it is the sequence of comments that immediately precede the     *
     * token in the input stream.                                           *
+    ***********************************************************************/
+
+  private String []               postComment = ns;
+    /***********************************************************************
+    * For an operator or function definition, the comments between the     *
+    * end of the definition and the next token, in order. TLAPS reads a    *
+    * backend pragma, like (*{ by (prover:"smt3") }*), there.              *
     ***********************************************************************/
 
 //  private static SyntaxTreeNode   lastSN      = null;
@@ -338,6 +350,42 @@ public class SyntaxTreeNode implements TreeNode, SyntaxTreeConstants,
 
 
   public final String [] getPreComments()  { return preComment; }
+
+  public final String [] getPostComments() { return postComment; }
+
+  final void setPostComments(String [] postComment) { this.postComment = postComment; }
+
+  /**
+   * Returns the comments between the previous token and the given one, in
+   * order and as written, without trailing whitespace. The lexer splits a
+   * comment containing nested comments into several special tokens, each
+   * ending with a nested (* or a *), which are joined back here.
+   */
+  static String [] commentsBefore(Token next) {
+    // The special tokens before a token are chained backwards from the last one
+    final Deque<Token> tokens = new ArrayDeque<>();
+    for (Token t = next.specialToken; t != null; t = t.specialToken) {
+      tokens.addFirst(t);
+    }
+    final List<String> comments = new ArrayList<>();
+    final StringBuilder comment = new StringBuilder();
+    int depth = 0;
+    for (final Token t : tokens) {
+      final boolean opening = depth == 0 && t.image.startsWith("(*");
+      comment.append(t.image);
+      if (opening) {
+        depth = 1;
+      }
+      if (depth > 0) {
+        depth += t.image.endsWith("*)") ? -1 : 1;
+      }
+      if (depth == 0) {
+        comments.add(comment.toString().stripTrailing());
+        comment.setLength(0);
+      }
+    }
+    return comments.toArray(ns);
+  }
 
    /***********************************************************************
    * For a token node, returns its pre-comments.  Otherwise, it returns   *

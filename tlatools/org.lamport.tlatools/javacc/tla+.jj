@@ -2014,7 +2014,15 @@ expecting = "Expression";  }
       tn = Expression() { addHeir( tn ); }
   )
   { SyntaxTreeNode sn[] = getLastHeirs();
-    epa(); return new SyntaxTreeNode(mn,kind, zn, sn);
+    epa();
+    SyntaxTreeNode result = new SyntaxTreeNode(mn,kind, zn, sn);
+    if (kind != N_ModuleDefinition) {
+      // Comments precede the real token after an inserted DEFBREAK
+      int i = 1;
+      while (getToken(i).kind == DEFBREAK) { i++; }
+      result.setPostComments(SyntaxTreeNode.commentsBefore(getToken(i)));
+    }
+    return result;
   }
 }
 
