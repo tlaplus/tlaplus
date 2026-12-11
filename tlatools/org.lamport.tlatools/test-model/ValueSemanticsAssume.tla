@@ -153,8 +153,7 @@ ASSUME MapTuplePair
 ASSUME MapTupleConstantEmptySet
 ASSUME ExistsMultiTupleEmptySecond
 ASSUME FcnTuplePair
-\* Disabled: TLC crashes with a ClassCastException on this.
-\* ASSUME FcnTupleFcnDomainElement
+ASSUME FcnTupleFcnDomainElement
 ASSUME FcnTupleLongDomain
 ASSUME FcnTupleConstantLong
 ASSUME FPFcnTupleConstantLong
