@@ -154,11 +154,6 @@ ASSUME MapTupleConstantEmptySet
 ASSUME ExistsMultiTupleEmptySecond
 ASSUME FcnTuplePair
 ASSUME FcnTupleFcnDomainElement
-ASSUME FcnTupleLongDomain
-ASSUME FcnTupleConstantLong
-ASSUME FPFcnTupleConstantLong
-ASSUME FcnTupleConstantNested
-ASSUME FcnMultiTupleLongDomain
 
 ASSUME FcnEqRecord
 ASSUME RecordEqFcn
@@ -844,33 +839,40 @@ ASSUME AssertError("Attempted to check if the value:\n1\nis an element of a set 
 \* tuple-bound function constructor.  TLA+ binds the components to
 \* unspecified values that TLC cannot represent, so TLC refuses even when
 \* the body ignores them or only DOMAIN is used.
-\* Disabled: TLC crashes with an index out of bounds on these.
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleShortDomain)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleMixedDomain)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleConstantShort)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<>>} |-> <expression 42>],\nthe first argument is:\n<<>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleConstantEmptyTuple)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleConstantMixed)
-\* Disabled: TLC crashes with a NullPointerException on these.
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleConstantApplyLong)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleConstantApplyShort)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 278, col 81 to line 278, col 81 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleLongEqualImage)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 279, col 87 to line 279, col 87 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleLongEqualImageSecond)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 280, col 85 to line 280, col 85 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleLongEqualImageCard)
-\* Disabled: TLC evaluates these to FALSE.
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 281, col 93 to line 281, col 93 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleLongMaterializedEqualImage)
-\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 283, col 57 to line 283, col 57 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
-\*                    FcnTupleLongConstantImage)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleShortDomain)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleMixedDomain)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantShort)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<>>} |-> <expression 42>],\nthe first argument is:\n<<>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantEmptyTuple)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantMixed)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantApplyLong)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantApplyShort)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 278, col 81 to line 278, col 81 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleLongEqualImage)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 279, col 87 to line 279, col 87 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleLongEqualImageSecond)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 280, col 85 to line 280, col 85 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleLongEqualImageCard)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 281, col 93 to line 281, col 93 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleLongMaterializedEqualImage)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 283, col 57 to line 283, col 57 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleLongConstantImage)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleLongDomain)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantLong)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FPFcnTupleConstantLong)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnTupleConstantNested)
+ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>}, c \\in {4} |-> <expression 42>],\nthe argument number 1 is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+                   FcnMultiTupleLongDomain)
 \* The predicate of a pair of the right length is unspecified, so TLC
 \* refuses the filter.
 ASSUME AssertError("The second argument of \\div is 0.",
