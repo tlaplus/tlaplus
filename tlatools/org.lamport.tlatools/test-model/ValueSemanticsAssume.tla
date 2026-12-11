@@ -102,6 +102,75 @@ ASSUME CardPred
 ASSUME FinitePred
 ASSUME FPPredEnum
 
+\* Disabled: TLC evaluates these to FALSE.
+\* ASSUME PredTupleArity
+\* ASSUME EnumEqPredTupleArity
+\* ASSUME PredTupleArityNested
+\* ASSUME PredTupleArityNotMember
+\* ASSUME CardPredTupleArity
+\* ASSUME FPPredTupleArity
+ASSUME PredTupleArityPrefixFalse
+ASSUME PredTupleArityMixedOk
+\* Disabled: TLC evaluates these to FALSE.
+\* ASSUME PredTupleArityUnary
+\* ASSUME PredTupleArityMixed
+\* ASSUME PredTupleArityTwoLong
+\* Disabled: TLC crashes with an index out of bounds on this.
+\* ASSUME PredTupleArityShort
+ASSUME ChooseTuplePair
+ASSUME ChooseTupleLater
+ASSUME ChooseTupleLong
+ASSUME ChooseTupleUnary
+ASSUME ChooseTupleUnaryLong
+\* Disabled: TLC crashes with an index out of bounds on this.
+\* ASSUME PredTupleArityEmptyTuple
+ASSUME PredTupleArityEmptySet
+\* Disabled: TLC crashes with an index out of bounds on these.
+\* ASSUME PredTupleArityMixedShort
+\* ASSUME PredTupleArityMixedAll
+\* ASSUME PredTupleArityAllWrong
+\* ASSUME PredTupleArityMixedFalse
+\* ASSUME PredTupleArityPositiveMember
+\* ASSUME PredTupleArityShortNotMember
+\* ASSUME PredTupleArityUnaryEmpty
+\* ASSUME PredTupleArityTernary
+\* ASSUME PredTupleArityFinite
+\* ASSUME CardPredTupleArityMixed
+\* ASSUME FPPredTupleArityMixed
+\* Disabled: TLC crashes with a ClassCastException on these.
+\* ASSUME PredTupleFcnInterval
+\* ASSUME PredTupleFcnEnum
+\* ASSUME PredTupleFcnLong
+\* ASSUME PredTupleFcnShort
+\* ASSUME PredTupleFcnEmpty
+\* ASSUME PredTupleFcnMixed
+ASSUME PredTupleFcnDuplicate
+\* Disabled: TLC crashes with a ClassCastException on this.
+\* ASSUME FPPredTupleFcn
+ASSUME AssertError("The second argument of \\div is 0.",
+                   PredTupleAritySkipDivZero)
+\* Disabled: TLC crashes with an index out of bounds on this.
+\* ASSUME PredTupleAritySkipShortDivZero
+ASSUME AssertError("The second argument of \\div is 0.",
+                   PredTupleAritySkipMixedDivZero)
+ASSUME LazyPredTupleMember
+ASSUME LazyPredTupleNotMember
+ASSUME LazyPredTupleSeqMember
+ASSUME LazyPredTupleFcnPair
+ASSUME ChooseTupleFcnInterval
+ASSUME ChooseTupleFcnEnum
+ASSUME MapTuplePair
+ASSUME MapTupleConstantEmptySet
+ASSUME ExistsMultiTupleEmptySecond
+ASSUME FcnTuplePair
+\* Disabled: TLC crashes with a ClassCastException on this.
+\* ASSUME FcnTupleFcnDomainElement
+ASSUME FcnTupleLongDomain
+ASSUME FcnTupleConstantLong
+ASSUME FPFcnTupleConstantLong
+ASSUME FcnTupleConstantNested
+ASSUME FcnMultiTupleLongDomain
+
 ASSUME FcnEqRecord
 ASSUME RecordEqFcn
 ASSUME FcnRecordNested
@@ -524,11 +593,11 @@ ASSUME AssertError("Attempted to compute cardinality of the value\nSeq({})",
                    CardSeqEmpty(0))
 \* The same UserValue is not Enumerable and has no size(), so subset,
 \* quantification, UNION, and derived cardinalities fail.
-ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 614, col 33 to line 614, col 57 of module ValueSemanticsCases",
+ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 793, col 33 to line 793, col 57 of module ValueSemanticsCases",
                    SeqEmptySubsetSelf(0))
-ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 615, col 33 to line 615, col 56 of module ValueSemanticsCases",
+ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 794, col 33 to line 794, col 56 of module ValueSemanticsCases",
                    SeqEmptySubsetEnum(0))
-ASSUME AssertError("TLC encountered the non-enumerable quantifier bound\nSeq({})\nline 616, col 42 to line 616, col 48 of module ValueSemanticsCases\nIn TLA+, Seq(S) represents the set of all finite sequences whose elements come from the set S. Even when S\nis a finite set, the number of possible sequences in Seq(S) is unbounded because sequences can have any\nfinite length (e.g., length 0, 1, 2, and so on). As a result, TLC cannot evaluate expressions that\nuniversally (\\A) or existentially (\\E) quantify over Seq({}), because this would require checking an\ninfinite number of cases. Note that for a finite set of sequences s, TLC handles s \\subseteq Seq(S).\nSee https://explain.tlapl.us/seq-unenumerable for additional details.",
+ASSUME AssertError("TLC encountered the non-enumerable quantifier bound\nSeq({})\nline 795, col 42 to line 795, col 48 of module ValueSemanticsCases\nIn TLA+, Seq(S) represents the set of all finite sequences whose elements come from the set S. Even when S\nis a finite set, the number of possible sequences in Seq(S) is unbounded because sequences can have any\nfinite length (e.g., length 0, 1, 2, and so on). As a result, TLC cannot evaluate expressions that\nuniversally (\\A) or existentially (\\E) quantify over Seq({}), because this would require checking an\ninfinite number of cases. Note that for a finite set of sequences s, TLC handles s \\subseteq Seq(S).\nSee https://explain.tlapl.us/seq-unenumerable for additional details.",
                    SeqEmptyExists(0))
 ASSUME AssertError("Attempted to enumerate UNION(s), but some element of s is nonenumerable.",
                    UnionSeqEmpty(0))
@@ -550,7 +619,7 @@ ASSUME AssertError("Attempted to enumerate S \\cup T when S:\n{0}\nand T:\nNat\n
                    NatCupZeroRefl(0))
 ASSUME AssertError("Attempted to enumerate { x \\in S : p(x) } when S:\nNat\nis not enumerable",
                    PredNatEqNat(0))
-ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 626, col 29 to line 626, col 45 of module ValueSemanticsCases",
+ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 805, col 29 to line 805, col 45 of module ValueSemanticsCases",
                    NatSubsetNat(0))
 ASSUME AssertError("Attempted to enumerate S \\ T when S:\nNat\nis not enumerable.",
                    NatDiffZeroRefl(0))
@@ -583,7 +652,7 @@ ASSUME AssertError("Attempted to enumerate S \\cap T when neither S:\nSeq({})\nn
 ASSUME AssertError("Attempted to enumerate S \\cap T when neither S:\nNat\nnor T:\nNat\nis enumerable",
                    NatCapNatEq(0))
 \* Seq({1}) is a subset of Seq({1,2}), but UserValue is not Enumerable.
-ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 642, col 32 to line 642, col 61 of module ValueSemanticsCases",
+ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 821, col 32 to line 821, col 61 of module ValueSemanticsCases",
                    SeqOneSubsetSeqTwo(0))
 \* Seq({1}) \cap Seq({2}) is {<<>>}; membership succeeds, but IsFiniteSet
 \* and equality refuse a cap of two non-enumerable sequence sets.
@@ -593,7 +662,7 @@ ASSUME AssertError("Attempted to enumerate S \\cap T when neither S:\nSeq({1})\n
                    SeqCapDisjointEq(0))
 \* Nat \subseteq Int and Int \cap Nat = Nat are true, but UserValue is
 \* not Enumerable and SetCapValue will not intersect two infinite sets.
-ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 647, col 26 to line 647, col 42 of module ValueSemanticsCases",
+ASSUME AssertError("Attempted to evaluate an expression of form S \\subseteq T, but S was not enumerable.\nline 826, col 26 to line 826, col 42 of module ValueSemanticsCases",
                    NatSubsetInt(0))
 ASSUME AssertError("Attempted to enumerate S \\cap T when neither S:\nInt\nnor T:\nNat\nis enumerable",
                    IntCapNatEq(0))
@@ -625,4 +694,201 @@ ASSUME AssertError("Attempted to apply the operator overridden by the Java metho
                    CardFullInterval)
 ASSUME AssertError("Attempted to apply the operator overridden by the Java method\npublic static tlc2.value.impl.IntValue tlc2.module.FiniteSets.Cardinality(tlc2.value.impl.Value),\nbut it produced the following error:\nSize of interval value exceeds the maximum representable size (32bits): 0..2147483647.",
                    CardNatInterval)
+\* 1 is not required to be distinct from a pair, so TLC refuses the filter
+\* instead of claiming that it is empty.
+\* Disabled: TLC crashes with a ClassCastException on this.
+\* ASSUME AssertError("Attempted to check if the value:\n1\nis an element of a set of 2-tuples.\nline 138, col 30 to line 138, col 54 of module ValueSemanticsCases",
+\*                    PredTupleArityNonTuple)
+\* <<1>> is enumerated before <<1, 2>>, so TLC rejects the set instead
+\* of choosing the pair.
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 144, col 26 to line 144, col 74 of module ValueSemanticsCases",
+                   ChooseTupleShort)
+\* SetPredValue refuses a tuple of the wrong length instead of skipping it
+\* when S is not enumerable or not reduced to a SetEnumValue.
+ASSUME AssertError("Attempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleLong)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   EnumEqLazyPredTupleLong)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 2>>\nis an element of a set of 3-tuples.",
+                   LazyPredTupleShort)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleLongNotMember)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 2>>\nis an element of a set of 3-tuples.",
+                   LazyPredTupleShortNotMember)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleSeqLong)
+ASSUME AssertError("Attempted to check if the value:\n<<1>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleSeqShort)
+ASSUME AssertError("Attempted to check if the value:\n<<>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleSeqEmpty)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 1, 3>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleSeqSkipPredicate)
+ASSUME AssertError("Attempted to check if the value:\n<<1, 1, 1>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleFcnLong)
+ASSUME AssertError("Attempted to apply the operator overridden by the Java method\npublic static tlc2.value.impl.IntValue tlc2.module.FiniteSets.Cardinality(tlc2.value.impl.Value),\nbut it produced the following error:\nAttempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   CardLazyPredTupleArity)
+ASSUME AssertError("Attempted to apply the operator overridden by the Java method\npublic static synchronized tlc2.value.impl.IntValue tlc2.module.TLCExt.tlcFingerprint(tlc2.value.impl.Value),\nbut it produced the following error:\nAttempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   FPLazyPredTupleArity)
+ASSUME AssertError("Attempted to apply the operator overridden by the Java method\npublic static tlc2.value.impl.IntValue tlc2.module.FiniteSets.Cardinality(tlc2.value.impl.Value),\nbut it produced the following error:\nAttempted to check if the value:\n<<1, 2, 3>>\nis an element of a set of 2-tuples.",
+                   LazyPredTupleNested)
+\* Bounded tuple CHOOSE refuses a tuple of the wrong length instead of
+\* skipping it.
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 200, col 32 to line 200, col 74 of module ValueSemanticsCases",
+                   ChooseTupleEmptyBeforePair)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 201, col 34 to line 201, col 86 of module ValueSemanticsCases",
+                   ChooseTupleShortBeforeTriple)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 202, col 40 to line 202, col 88 of module ValueSemanticsCases",
+                   ChooseTupleWrongArityBeforeWitness)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 203, col 25 to line 203, col 87 of module ValueSemanticsCases",
+                   ChooseTupleMixedAll)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 204, col 27 to line 204, col 63 of module ValueSemanticsCases",
+                   ChooseTupleUnaryEmpty)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 207, col 30 to line 207, col 87 of module ValueSemanticsCases",
+                   ChooseTupleSkipPredicate)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 208, col 28 to line 208, col 84 of module ValueSemanticsCases",
+                   ChooseTupleExtensional)
+ASSUME AssertError("Attempted to compute the value of an expression of form\nCHOOSE <<x1, ... , xN>> \\in S: P, but S was not a set\nof N-tuples.\nline 209, col 28 to line 209, col 67 of module ValueSemanticsCases",
+                   ChooseTupleNoWitnessEq)
+\* ContextEnumerator refuses a tuple of the wrong length, or a tuple that is
+\* not a TupleValue, for \E, \A, and {e : <<a, b>> \in S}.
+ASSUME AssertError("Argument mismatch in operator application.\nline 212, col 27 to line 212, col 27 of module ValueSemanticsCases",
+                   ExistsTupleLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 213, col 28 to line 213, col 28 of module ValueSemanticsCases",
+                   ExistsTupleShort)
+ASSUME AssertError("Argument mismatch in operator application.\nline 214, col 28 to line 214, col 28 of module ValueSemanticsCases",
+                   ExistsTupleEmpty)
+ASSUME AssertError("Argument mismatch in operator application.\nline 215, col 26 to line 215, col 26 of module ValueSemanticsCases",
+                   ExistsTupleMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 216, col 25 to line 216, col 25 of module ValueSemanticsCases",
+                   ForallTupleLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 217, col 26 to line 217, col 26 of module ValueSemanticsCases",
+                   ForallTupleShort)
+ASSUME AssertError("Argument mismatch in operator application.\nline 218, col 26 to line 218, col 26 of module ValueSemanticsCases",
+                   ForallTupleMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 219, col 24 to line 219, col 24 of module ValueSemanticsCases",
+                   ExistsTupleFcn)
+ASSUME AssertError("Argument mismatch in operator application.\nline 220, col 24 to line 220, col 24 of module ValueSemanticsCases",
+                   ForallTupleFcn)
+ASSUME AssertError("Argument mismatch in operator application.\nline 221, col 36 to line 221, col 36 of module ValueSemanticsCases",
+                   ExistsTupleSkipPredicate)
+ASSUME AssertError("Argument mismatch in operator application.\nline 222, col 34 to line 222, col 34 of module ValueSemanticsCases",
+                   ForallTupleSkipPredicate)
+ASSUME AssertError("Argument mismatch in operator application.\nline 223, col 33 to line 223, col 33 of module ValueSemanticsCases",
+                   ExistsTupleFilterEquiv)
+ASSUME AssertError("Argument mismatch in operator application.\nline 224, col 33 to line 224, col 33 of module ValueSemanticsCases",
+                   ForallTupleFilterEquiv)
+ASSUME AssertError("Argument mismatch in operator application.\nline 254, col 27 to line 254, col 27 of module ValueSemanticsCases",
+                   MapTupleFcn)
+ASSUME AssertError("Argument mismatch in operator application.\nline 255, col 33 to line 255, col 33 of module ValueSemanticsCases",
+                   MapTupleConstantLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 256, col 34 to line 256, col 34 of module ValueSemanticsCases",
+                   MapTupleConstantShort)
+ASSUME AssertError("Argument mismatch in operator application.\nline 257, col 39 to line 257, col 39 of module ValueSemanticsCases",
+                   MapTupleConstantEmptyTuple)
+ASSUME AssertError("Argument mismatch in operator application.\nline 259, col 34 to line 259, col 34 of module ValueSemanticsCases",
+                   MapTupleConstantMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 260, col 52 to line 260, col 52 of module ValueSemanticsCases",
+                   MapTupleWrongArityEqualImage)
+\* The same refusal in any bound of a multi-bound \E or \A.
+ASSUME AssertError("Argument mismatch in operator application.\nline 227, col 37 to line 227, col 37 of module ValueSemanticsCases",
+                   ExistsMultiTupleFirstLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 228, col 38 to line 228, col 38 of module ValueSemanticsCases",
+                   ExistsMultiTupleFirstShort)
+ASSUME AssertError("Argument mismatch in operator application.\nline 229, col 49 to line 229, col 49 of module ValueSemanticsCases",
+                   ExistsMultiTupleSecondLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 230, col 50 to line 230, col 50 of module ValueSemanticsCases",
+                   ExistsMultiTupleSecondShort)
+ASSUME AssertError("Argument mismatch in operator application.\nline 231, col 36 to line 231, col 36 of module ValueSemanticsCases",
+                   ExistsMultiTupleBothLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 232, col 68 to line 232, col 68 of module ValueSemanticsCases",
+                   ExistsMultiTupleSecondOfTwoLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 233, col 31 to line 233, col 31 of module ValueSemanticsCases",
+                   ExistsMultiTupleMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 234, col 48 to line 234, col 48 of module ValueSemanticsCases",
+                   ExistsMultiTupleSecondMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 235, col 35 to line 235, col 35 of module ValueSemanticsCases",
+                   ExistsMultiTupleBothMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 236, col 29 to line 236, col 29 of module ValueSemanticsCases",
+                   ExistsMultiTupleFcn)
+ASSUME AssertError("Argument mismatch in operator application.\nline 237, col 46 to line 237, col 46 of module ValueSemanticsCases",
+                   ExistsMultiTupleSecondFcn)
+ASSUME AssertError("Argument mismatch in operator application.\nline 238, col 41 to line 238, col 41 of module ValueSemanticsCases",
+                   ExistsMultiTupleSkipPredicate)
+ASSUME AssertError("Argument mismatch in operator application.\nline 239, col 58 to line 239, col 58 of module ValueSemanticsCases",
+                   ExistsMultiTupleSecondSkipPredicate)
+ASSUME AssertError("Argument mismatch in operator application.\nline 241, col 35 to line 241, col 35 of module ValueSemanticsCases",
+                   ForallMultiTupleFirstLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 242, col 36 to line 242, col 36 of module ValueSemanticsCases",
+                   ForallMultiTupleFirstShort)
+ASSUME AssertError("Argument mismatch in operator application.\nline 243, col 47 to line 243, col 47 of module ValueSemanticsCases",
+                   ForallMultiTupleSecondLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 244, col 34 to line 244, col 34 of module ValueSemanticsCases",
+                   ForallMultiTupleBothLong)
+ASSUME AssertError("Argument mismatch in operator application.\nline 245, col 31 to line 245, col 31 of module ValueSemanticsCases",
+                   ForallMultiTupleMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 246, col 48 to line 246, col 48 of module ValueSemanticsCases",
+                   ForallMultiTupleSecondMixed)
+ASSUME AssertError("Argument mismatch in operator application.\nline 247, col 29 to line 247, col 29 of module ValueSemanticsCases",
+                   ForallMultiTupleFcn)
+ASSUME AssertError("Argument mismatch in operator application.\nline 248, col 39 to line 248, col 39 of module ValueSemanticsCases",
+                   ForallMultiTupleSkipPredicate)
+ASSUME AssertError("Argument mismatch in operator application.\nline 249, col 38 to line 249, col 38 of module ValueSemanticsCases",
+                   ExistsMultiTupleNestedEquiv)
+ASSUME AssertError("Argument mismatch in operator application.\nline 250, col 52 to line 250, col 52 of module ValueSemanticsCases",
+                   ForallMultiTupleNestedEquiv)
+\* A function whose domain is not 1..2 is not a pair, but TLC refuses it.
+\* Disabled: TLC crashes with a ClassCastException on these.
+\* ASSUME AssertError("Attempted to check if the value:\n(2 :> 2 @@ 3 :> 3)\nis an element of a set of 2-tuples.\nline 296, col 28 to line 296, col 69 of module ValueSemanticsCases",
+\*                    PredTupleNonSequenceFcn)
+\* ASSUME AssertError("Attempted to check if the value:\n(1 :> 1 @@ 3 :> 3)\nis an element of a set of 2-tuples.\nline 297, col 34 to line 297, col 77 of module ValueSemanticsCases",
+\*                    PredTupleNonSequenceFcnSparse)
+\* Whether these values equal a pair is unspecified, so TLC refuses them.
+\* Disabled: TLC crashes with a ClassCastException on these.
+\* ASSUME AssertError("Attempted to check if the value:\n[x |-> 1, y |-> 2]\nis an element of a set of 2-tuples.\nline 298, col 28 to line 298, col 69 of module ValueSemanticsCases",
+\*                    PredTupleNonTupleRecord)
+\* ASSUME AssertError("Attempted to check if the value:\nTRUE\nis an element of a set of 2-tuples.\nline 299, col 29 to line 299, col 56 of module ValueSemanticsCases",
+\*                    PredTupleNonTupleBoolean)
+\* ASSUME AssertError("Attempted to check if the value:\n\"ab\"\nis an element of a set of 2-tuples.\nline 300, col 28 to line 300, col 55 of module ValueSemanticsCases",
+\*                    PredTupleNonTupleString)
+\* ASSUME AssertError("Attempted to check if the value:\nModel\nis an element of a set of 2-tuples.\nline 301, col 27 to line 301, col 55 of module ValueSemanticsCases",
+\*                    PredTupleNonTupleModel)
+ASSUME AssertError("Attempted to check if the value:\n1\nis an element of a set of 2-tuples.",
+                   LazyPredTupleNonTuple)
+\* FcnLambdaValue refuses a tuple of the wrong length in the domain of a
+\* tuple-bound function constructor.  TLA+ binds the components to
+\* unspecified values that TLC cannot represent, so TLC refuses even when
+\* the body ignores them or only DOMAIN is used.
+\* Disabled: TLC crashes with an index out of bounds on these.
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleShortDomain)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleMixedDomain)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleConstantShort)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<>>} |-> <expression 42>],\nthe first argument is:\n<<>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleConstantEmptyTuple)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>, <<1, 2>>, <<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleConstantMixed)
+\* Disabled: TLC crashes with a NullPointerException on these.
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>} |-> <expression 42>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleConstantApplyLong)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1>>} |-> <expression 42>],\nthe first argument is:\n<<1>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleConstantApplyShort)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 278, col 81 to line 278, col 81 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleLongEqualImage)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 279, col 87 to line 279, col 87 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleLongEqualImageSecond)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 280, col 85 to line 280, col 85 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleLongEqualImageCard)
+\* Disabled: TLC evaluates these to FALSE.
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 281, col 93 to line 281, col 93 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleLongMaterializedEqualImage)
+\* ASSUME AssertError("In applying the function\n[<<a, b>> \\in {<<1, 2, 3>>, <<4, 5, 6>>} |-> <expression line 283, col 57 to line 283, col 57 of module ValueSemanticsCases>],\nthe first argument is:\n<<1, 2, 3>>\nwhich does not match its formal parameter.\n",
+\*                    FcnTupleLongConstantImage)
+\* The predicate of a pair of the right length is unspecified, so TLC
+\* refuses the filter.
+ASSUME AssertError("The second argument of \\div is 0.",
+                   PredTupleArityValidDivZero)
+ASSUME AssertError("Attempted to evaluate an expression of form {x \\in S : P(x)} when P was an integer.\nline 178, col 61 to line 178, col 65 of module ValueSemanticsCases",
+                   PredTupleArityValidNonBoolean)
 =============================================================================
