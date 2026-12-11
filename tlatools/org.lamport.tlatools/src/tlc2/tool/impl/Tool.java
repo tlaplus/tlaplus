@@ -3274,13 +3274,22 @@ public abstract class Tool
               if (rcd == null)
               {
                 Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm); // EvalControl.Enabled passed on to nested this.evalAppl
-                FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
-                if (match.isEmpty())
-                {
-                  Context c1 = this.getFcnContext(fcn, args, argVal, c);
-                  return this.enabled(fcn.body, acts, c1, s0, s1, cm);
+                // A state-level body is evaluated in the function's state: the next
+                // state when the function is primed, and the current state otherwise.
+                // An action-level body contains primed variables, so ENABLED
+                // evaluates it in this partial next state.
+                if (!(fcn.body instanceof LevelNode)
+                    || ((LevelNode) fcn.body).getLevel() < LevelNode.ActionLevel) {
+                  bval = fcn.apply(argVal, EvalControl.Enabled);
+                } else {
+                  FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+                  if (match.isEmpty())
+                  {
+                    Context c1 = this.getFcnContext(fcn, args, argVal, c);
+                    return this.enabled(fcn.body, acts, c1, s0, s1, cm);
+                  }
+                  bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Enabled, cm);
                 }
-                bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Enabled, cm);
               }
               else
               {
