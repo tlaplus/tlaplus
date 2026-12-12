@@ -464,6 +464,7 @@ public class SpecProcessor implements ValueConstants, ToolGlobals {
 
         // Set the rootModule:
         this.moduleTbl = specObj.getExternalModuleTable();
+        PrimedAtCheck.validate(this.moduleTbl);
         UniqueString rootName = UniqueString.uniqueStringOf(this.rootFile);
         this.rootModule = this.moduleTbl.getModuleNode(rootName);
         
