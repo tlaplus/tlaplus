@@ -11,7 +11,11 @@ import tlc2.tool.liveness.ModelCheckerTestCase;
 public abstract class Github1521SemanticsTestCase extends ModelCheckerTestCase {
 
 	protected Github1521SemanticsTestCase(final String variant) {
-		super("Github1521Semantics", new String[] { "-config", "Github1521" + variant + ".cfg" });
+		super("Github1521" + variant);
+	}
+
+	protected Github1521SemanticsTestCase(final String spec, final String variant) {
+		super(spec, new String[] { "-config", "Github1521" + variant + ".cfg" });
 	}
 
 	@Override
