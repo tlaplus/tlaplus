@@ -690,6 +690,9 @@ public class TLAExpr
         TLAExpr[] expArray  = new TLAExpr[exprs.size()] ;
         String[]  strArray  = new String[strs.size()] ;
         IntPair[] nextArray = new IntPair[expArray.length] ;
+        // Only macro expansion (parenthesize = true) can substitute an
+        // operator name in Q!op. Variable renaming and subscripting cannot.
+        final boolean skipQualified = !parenthesize;
         
         // Set expArray and strArray to array versions of exprs and strs.
         // Initialize nextArray with the  positions of the first
@@ -697,7 +700,7 @@ public class TLAExpr
         for (int i = 0; i < nextArray.length; i++) {
             expArray[i] = (TLAExpr) exprs.elementAt(i) ;
             strArray[i] = (String) strs.elementAt(i) ;
-            nextArray[i] = findNextInstanceIn(strArray[i], new IntPair(0, 0)) ;
+            nextArray[i] = findNextInstanceIn(strArray[i], new IntPair(0, 0), skipQualified) ;
         }
         
         boolean notDone = true ;
@@ -736,7 +739,7 @@ public class TLAExpr
                 
                 nextArray[nextIdx] =  (newPos == null) ?
                                          null :
-                                         findNextInstanceIn(strArray[nextIdx], newPos) ;
+                                         findNextInstanceIn(strArray[nextIdx], newPos, skipQualified) ;
                 
                 // The values of nextArray[i] for all i # nextIdx need to be adjusted
                 // if the substitution replaced parameter number nextIdx by an
@@ -1197,12 +1200,21 @@ public class TLAExpr
       *                                                                    *
       *    \E x, id : ...                                                  *
       *********************************************************************/
+      { return findNextInstanceIn(id, start, false) ; }
+
+    private IntPair findNextInstanceIn(String id, IntPair start, boolean skipQualified)
       { IntPair result = new IntPair(start.one, start.two) ;
         if (this.isEmpty()) { result = null ; } ;
         while (result != null)
           { TLAToken tok = this.tokenAt(result) ;
             if (tok.type == TLAToken.STRING)
               { result = this.stepCoord(result, 1) ;
+              }
+            else if (skipQualified && tok.string.equals("!"))
+              { result = this.stepCoord(result, 1) ;
+                // Leave EXCEPT selectors such as !.x and ![x] to the usual scan.
+                if (result != null && this.tokenAt(result).type == TLAToken.IDENT)
+                  { result = this.stepCoord(result, 1) ; }
               }
             else if (tok.string.equals("."))
                    { result = this.stepCoord(result, 2) ;
