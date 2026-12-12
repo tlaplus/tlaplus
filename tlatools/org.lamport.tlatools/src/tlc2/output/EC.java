@@ -201,6 +201,7 @@ public interface EC
     
     public static final int TLC_SYMMETRY_SET_TOO_SMALL = 2300;
     public static final int TLC_SPECIFICATION_FEATURES_TEMPORAL_QUANTIFIER = 2301;
+    public static final int TLC_UNSUPPORTED_PRIMED_EXCEPT_AT = 2302;
     
     public static final int TLC_STARTING = 2185;
     public static final int TLC_FINISHED = 2186;
@@ -489,6 +490,7 @@ public interface EC
 	        	
 	        case TLC_PARSING_FAILED2:
 	        case TLC_PARSING_FAILED:
+	        case TLC_UNSUPPORTED_PRIMED_EXCEPT_AT:
 	        	return ERROR_SPEC_PARSE;
 
 			default:
