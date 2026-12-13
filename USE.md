@@ -1,6 +1,6 @@
 # Using the TLA⁺ Tools
 
-This document covers several modes of use for the TLA⁺ tools, outside of the common GUI-based [TLA⁺ VS Code extensions](github.com/tlaplus/vscode-tlaplus/).
+This document covers several modes of use for the TLA⁺ tools, outside of the common GUI-based [TLA⁺ VS Code extensions](https://github.com/tlaplus/vscode-tlaplus/).
 The tools require Java 11+ to run.
 
 ## From the Command Line
