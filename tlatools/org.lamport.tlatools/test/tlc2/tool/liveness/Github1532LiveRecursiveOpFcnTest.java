@@ -25,7 +25,6 @@ package tlc2.tool.liveness;
 
 import static org.junit.Assert.assertTrue;
 
-import org.junit.Ignore;
 import org.junit.Test;
 
 import tlc2.output.EC;
@@ -34,7 +33,6 @@ import tlc2.output.EC.ExitStatus;
 /**
  * https://github.com/tlaplus/tlaplus/pull/1545#discussion_r4915015408
  */
-@Ignore("Liveness translation loses the function parameter binding.")
 public class Github1532LiveRecursiveOpFcnTest extends Github1532LiveRecursiveTestCase {
 
 	public Github1532LiveRecursiveOpFcnTest() {

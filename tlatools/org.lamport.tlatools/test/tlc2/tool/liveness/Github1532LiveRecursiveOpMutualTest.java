@@ -25,13 +25,11 @@ package tlc2.tool.liveness;
 
 import static org.junit.Assert.assertTrue;
 
-import org.junit.Ignore;
 import org.junit.Test;
 
 import tlc2.output.EC;
 import tlc2.output.EC.ExitStatus;
 
-@Ignore("Liveness translation loses the function parameter binding.")
 public class Github1532LiveRecursiveOpMutualTest extends Github1532LiveRecursiveTestCase {
 
 	public Github1532LiveRecursiveOpMutualTest() {
