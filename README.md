@@ -9,8 +9,8 @@ See http://tlapl.us for more information about TLA⁺ itself.
 For the TLA⁺ proof manager, see http://proofs.tlapl.us.
 
 Versioned releases can be found on the [Releases](https://github.com/tlaplus/tlaplus/releases) page.
-Currently, every commit to the master branch is built & uploaded to the [1.8.0 Clarke pre-release](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0).
-If you want the latest fixes & features you can use that pre-release.
+Currently, every commit to the master branch is built & uploaded to the [1.8.0 Clarke release](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0).
+If you want the latest fixes & features you can use that release.
 If you want to consume the TLA⁺ tools as a Java dependency in your software project, Maven packages are periodically published to [central.sonatype.org](https://central.sonatype.com/repository/maven-snapshots/org/lamport/tla2tools/1.8.0-SNAPSHOT/).
 
 Use
