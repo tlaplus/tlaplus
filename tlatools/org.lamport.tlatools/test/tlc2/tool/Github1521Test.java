@@ -28,10 +28,6 @@ package tlc2.tool;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.junit.Ignore;
 import org.junit.Test;
 
 import tlc2.output.EC;
@@ -39,33 +35,20 @@ import tlc2.output.EC.ExitStatus;
 import tlc2.tool.liveness.ModelCheckerTestCase;
 
 /**
- * Reproducer for <a href="https://github.com/tlaplus/tlaplus/issues/1521">GitHub issue #1521</a>.
- * In {@code [<<x>> EXCEPT ![1] = @']}, {@code @} stands for {@code <<x>>[1]}, so {@code @'}
- * is {@code x'}. TLC instead reuses the current value of {@code @}. From
- * {@code (FALSE, <<FALSE>>)} it reaches {@code (TRUE, <<FALSE>>)} and reports success.
- * It should reach {@code (TRUE, <<TRUE>>)} and report that {@code Inv} is violated.
+ * TLC rejects primed @ before exploring the model from
+ * <a href="https://github.com/tlaplus/tlaplus/issues/1521">GitHub issue #1521</a>.
  */
-@Ignore("https://github.com/tlaplus/tlaplus/issues/1521")
 public class Github1521Test extends ModelCheckerTestCase {
 
 	public Github1521Test() {
-		super("Github1521", ExitStatus.VIOLATION_SAFETY);
+		super("Github1521", ExitStatus.ERROR_SPEC_PARSE);
 	}
 
 	@Test
 	public void testSpec() {
 		assertTrue(recorder.recorded(EC.TLC_FINISHED));
 		assertFalse(recorder.recorded(EC.GENERAL));
-		assertTrue(recorder.recordedWithStringValue(EC.TLC_INVARIANT_VIOLATED_BEHAVIOR, "Inv"));
-		assertTrue(recorder.recordedWithStringValues(EC.TLC_STATS, "2", "2", "0"));
-		assertTrue(recorder.recordedWithStringValue(EC.TLC_SEARCH_DEPTH, "2"));
-
-		assertTrue(recorder.recorded(EC.TLC_STATE_PRINT2));
-		final List<String> expectedTrace = new ArrayList<String>(2);
-		expectedTrace.add("/\\ f = <<FALSE>>\n"
-				+ "/\\ x = FALSE");
-		expectedTrace.add("/\\ f = <<TRUE>>\n"
-				+ "/\\ x = TRUE");
-		assertTraceWith(recorder.getRecords(EC.TLC_STATE_PRINT2), expectedTrace);
+		assertTrue(recorder.recordedWithSubStringValue(EC.TLC_UNSUPPORTED_PRIMED_EXCEPT_AT, "module Github1521"));
+		assertFalse(recorder.recorded(EC.TLC_COMPUTING_INIT));
 	}
 }

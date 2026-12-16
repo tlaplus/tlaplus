@@ -837,6 +837,11 @@ public class MP
             b.append("TLC could not read in the trace. %1%");
             break;
 
+        case EC.TLC_UNSUPPORTED_PRIMED_EXCEPT_AT:
+            b.append("TLC cannot evaluate this EXCEPT @ in a different state from its clause.\n"
+                    + "%1%\nReplace @ with the expression selected by the EXCEPT path.");
+            break;
+
         case EC.TLC_PARSING_FAILED:
             b.append("Parsing or semantic analysis failed.");
             break;
