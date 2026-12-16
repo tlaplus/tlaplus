@@ -91,6 +91,64 @@ PROOF BY DEF >
 (double_line)))
 
 ===============================|||
+Proof by Minus Definition
+===============================|||
+
+---- MODULE Test ----
+THEOREM TRUE
+PROOF
+  <1>a TRUE
+    BY DEF -
+  <1>b QED
+    BY DEF -
+====
+
+-------------------------------|||
+
+(source_file (module (header_line) (identifier) (header_line)
+  (theorem (boolean)
+    (non_terminal_proof
+      (proof_step (proof_step_id (level) (name)) (suffices_proof_step (boolean)
+        (terminal_proof (use_body (use_body_def (infix_op_symbol (minus)))))
+      ))
+      (qed_step (proof_step_id (level) (name))
+        (terminal_proof (use_body (use_body_def (infix_op_symbol (minus)))))
+      )
+    )
+  )
+(double_line)))
+
+===============================|||
+Minus of Step Name
+===============================|||
+
+---- MODULE Test ----
+THEOREM TRUE
+PROOF
+  <1>a TRUE
+  <1>b - <1>a = 0
+  <1> QED
+====
+
+-------------------------------|||
+
+(source_file (module (header_line) (identifier) (header_line)
+  (theorem (boolean)
+    (non_terminal_proof
+      (proof_step (proof_step_id (level) (name)) (suffices_proof_step (boolean)))
+      (proof_step (proof_step_id (level) (name)) (suffices_proof_step
+        (bound_infix_op
+          (bound_prefix_op (negative) (proof_step_ref (level) (name)))
+          (eq)
+          (nat_number)
+        )
+      ))
+      (qed_step (proof_step_id (level) (name)))
+    )
+  )
+(double_line)))
+
+===============================|||
 Proof by Multiple Definitions
 ===============================|||
 
