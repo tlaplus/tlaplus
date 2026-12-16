@@ -541,6 +541,34 @@ Operator lastOp;
       return false;
   }
 
+  /*************************************************************************
+  * Whether the next token is "-" used as the name of the infix operator,  *
+  * as in USE DEF -, rather than prefix minus: whether it is followed by a *
+  * token that cannot continue an expression, like those that OpOrExpr    *
+  * expects after an operator argument, or the start of a proof step or of *
+  * a theorem.                                                             *
+  *************************************************************************/
+  boolean isMinusName () {
+    if (getToken(1).kind != op_77) return false;
+    switch (getToken(2).kind) {
+      case COMMA: case RBR: case DEFBREAK: case LOCAL: case INSTANCE:
+      case THEOREM: case PROPOSITION: case ASSUME: case ASSUMPTION:
+      case CONSTANT: case VARIABLE: case RECURSIVE: case USE: case HIDE:
+      case END_MODULE: case SEPARATOR: case _BM0:
+      case ProofImplicitStepLexeme: case ProofStepDotLexeme:
+      case BareLevelLexeme: case UnnumberedStepLexeme:
+        return true;
+      case ProofStepLexeme:
+        /*******************************************************************
+        * A step name like <1>a can also be the operand of prefix minus:   *
+        * take it for the start of the next step only on a later line.     *
+        *******************************************************************/
+        return getToken(2).beginLine > getToken(1).endLine;
+      default:
+        return false;
+    }
+  }
+
 //  int numberFromStep( String step ) {
 //    int top = step.indexOf('>');
 //    return Integer.parseInt( step.substring( 1, top ) );
@@ -5938,7 +5966,8 @@ SyntaxTreeNode tn;
   OperatorStack.newStack();
     label_47:
     while (true) {
-      if (jj_2_54(2147483647) && (junctionListCtx.isAboveCurrent( getToken(1).beginColumn))) {
+      if (jj_2_54(2147483647) && (junctionListCtx.isAboveCurrent( getToken(1).beginColumn)
+                    && ! isMinusName())) {
         ;
       } else {
         break label_47;
@@ -7849,534 +7878,6 @@ SyntaxTreeNode tn;
     finally { jj_save(73, xla); }
   }
 
-  final private boolean jj_3R_138() {
-    if (jj_scan_token(SUFFICES)) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_80() {
-    Token xsp;
-    xsp = jj_scanpos;
-    if (jj_3R_138()) jj_scanpos = xsp;
-    xsp = jj_scanpos;
-    if (jj_3_36()) {
-    jj_scanpos = xsp;
-    lookingAhead = true;
-    jj_semLA = getToken(1).kind == ASSUME || getToken(1).kind == BOXASSUME;
-    lookingAhead = false;
-    if (!jj_semLA || jj_3R_139()) return true;
-    }
-    return false;
-  }
-
-  final private boolean jj_3R_65() {
-    if (jj_scan_token(IDENTIFIER)) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_219() {
-    if (jj_3R_61()) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_99() {
-    if (jj_3R_62()) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_63() {
-    Token xsp;
-    xsp = jj_scanpos;
-    if (jj_scan_token(128)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(129)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(130)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(131)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(132)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(133)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(134)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(135)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(136)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(137)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(138)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(139)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(140)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(141)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(142)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(143)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(144)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(145)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(146)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(147)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(148)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(149)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(150)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(151)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(152)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(153)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(154)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(155)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(156)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(157)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(158)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(159)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(160)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(161)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(162)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(163)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(164)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(165)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(166)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(167)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(168)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(169)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(170)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(171)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(172)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(173)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(174)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(175)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(176)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(177)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(178)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(179)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(180)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(181)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(182)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(183)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(184)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(185)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(186)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(187)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(188)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(189)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(190)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(191)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(192)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(193)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(194)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(195)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(196)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(197)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(198)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(199)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(200)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(201)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(202)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(203)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(204)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(205)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(206)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(207)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(208)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(209)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(210)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(211)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(212)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(213)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(214)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(215)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(216)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(217)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(218)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(219)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(220)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(221)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(222)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(223)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(224)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(225)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(226)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(227)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(228)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(229)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(230)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(231)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(232)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(233)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(234)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(235)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(236)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(237)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(238)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(239)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(240)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(241)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(242)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(243)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(244)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(245)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(246)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(247)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(248)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(249)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(250)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(251)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(252)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(253)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(254)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(255)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(256)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(257)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(258)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(259)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(260)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(261)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(262)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(263)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(264)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(265)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(266)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(267)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(268)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(269)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(270)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(271)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(272)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(273)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(274)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(275)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(276)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(277)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(278)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(279)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(280)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(281)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(282)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(283)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(284)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(285)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(286)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(287)) {
-    jj_scanpos = xsp;
-    if (jj_scan_token(288)) return true;
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    }
-    return false;
-  }
-
-  final private boolean jj_3R_82() {
-    if (jj_scan_token(COMMA)) return true;
-    if (jj_scan_token(IDENTIFIER)) return true;
-    return false;
-  }
-
   final private boolean jj_3R_194() {
     if (jj_scan_token(CASE)) return true;
     if (jj_3R_219()) return true;
@@ -8817,14 +8318,14 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_187() {
-    if (jj_scan_token(COMMA)) return true;
-    if (jj_3R_65()) return true;
+  final private boolean jj_3R_108() {
+    if (jj_3R_99()) return true;
     return false;
   }
 
-  final private boolean jj_3R_108() {
-    if (jj_3R_99()) return true;
+  final private boolean jj_3R_187() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_65()) return true;
     return false;
   }
 
@@ -8853,17 +8354,17 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_105() {
+    if (jj_3R_65()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_142() {
     if (jj_scan_token(LAB)) return true;
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3R_169()) jj_scanpos = xsp;
     if (jj_scan_token(RAB)) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_105() {
-    if (jj_3R_65()) return true;
     return false;
   }
 
@@ -9166,6 +8667,11 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_225() {
+    if (jj_3R_237()) return true;
+    return false;
+  }
+
   final private boolean jj_3_42() {
     Token xsp;
     xsp = jj_scanpos;
@@ -9174,11 +8680,6 @@ SyntaxTreeNode tn;
     if (jj_scan_token(289)) return true;
     }
     if (jj_scan_token(COMMA)) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_225() {
-    if (jj_3R_237()) return true;
     return false;
   }
 
@@ -9202,13 +8703,13 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_90() {
-    if (jj_3R_61()) return true;
+  final private boolean jj_3R_174() {
+    if (jj_3R_101()) return true;
     return false;
   }
 
-  final private boolean jj_3R_174() {
-    if (jj_3R_101()) return true;
+  final private boolean jj_3R_90() {
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9557,13 +9058,13 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_51() {
-    if (jj_scan_token(SEPARATOR)) return true;
+  final private boolean jj_3_61() {
+    if (jj_scan_token(LSB)) return true;
     return false;
   }
 
-  final private boolean jj_3_61() {
-    if (jj_scan_token(LSB)) return true;
+  final private boolean jj_3R_51() {
+    if (jj_scan_token(SEPARATOR)) return true;
     return false;
   }
 
@@ -9752,13 +9253,13 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_73() {
-    if (jj_3R_66()) return true;
+  final private boolean jj_3R_185() {
+    if (jj_3R_197()) return true;
     return false;
   }
 
-  final private boolean jj_3R_185() {
-    if (jj_3R_197()) return true;
+  final private boolean jj_3R_73() {
+    if (jj_3R_66()) return true;
     return false;
   }
 
@@ -9774,11 +9275,6 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3_39() {
     if (jj_scan_token(LAMBDA)) return true;
-    return false;
-  }
-
-  final private boolean jj_3_40() {
-    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9801,6 +9297,11 @@ SyntaxTreeNode tn;
     }
     xsp = jj_scanpos;
     if (jj_3_66()) jj_scanpos = xsp;
+    return false;
+  }
+
+  final private boolean jj_3_40() {
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9857,17 +9358,17 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3_55() {
+    if (jj_3R_94()) return true;
+    return false;
+  }
+
   final private boolean jj_3_19() {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3R_71()) jj_scanpos = xsp;
     if (jj_scan_token(VARIABLE)) return true;
     if (jj_3R_65()) return true;
-    return false;
-  }
-
-  final private boolean jj_3_55() {
-    if (jj_3R_94()) return true;
     return false;
   }
 
@@ -10452,6 +9953,534 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3_36() {
     if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_138() {
+    if (jj_scan_token(SUFFICES)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_80() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_138()) jj_scanpos = xsp;
+    xsp = jj_scanpos;
+    if (jj_3_36()) {
+    jj_scanpos = xsp;
+    lookingAhead = true;
+    jj_semLA = getToken(1).kind == ASSUME || getToken(1).kind == BOXASSUME;
+    lookingAhead = false;
+    if (!jj_semLA || jj_3R_139()) return true;
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_65() {
+    if (jj_scan_token(IDENTIFIER)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_219() {
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_99() {
+    if (jj_3R_62()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_63() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_scan_token(128)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(129)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(130)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(131)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(132)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(133)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(134)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(135)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(136)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(137)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(138)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(139)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(140)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(141)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(142)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(143)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(144)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(145)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(146)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(147)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(148)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(149)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(150)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(151)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(152)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(153)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(154)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(155)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(156)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(157)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(158)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(159)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(160)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(161)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(162)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(163)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(164)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(165)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(166)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(167)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(168)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(169)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(170)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(171)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(172)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(173)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(174)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(175)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(176)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(177)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(178)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(179)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(180)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(181)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(182)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(183)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(184)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(185)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(186)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(187)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(188)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(189)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(190)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(191)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(192)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(193)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(194)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(195)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(196)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(197)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(198)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(199)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(200)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(201)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(202)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(203)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(204)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(205)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(206)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(207)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(208)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(209)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(210)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(211)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(212)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(213)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(214)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(215)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(216)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(217)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(218)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(219)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(220)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(221)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(222)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(223)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(224)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(225)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(226)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(227)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(228)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(229)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(230)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(231)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(232)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(233)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(234)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(235)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(236)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(237)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(238)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(239)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(240)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(241)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(242)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(243)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(244)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(245)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(246)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(247)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(248)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(249)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(250)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(251)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(252)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(253)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(254)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(255)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(256)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(257)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(258)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(259)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(260)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(261)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(262)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(263)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(264)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(265)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(266)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(267)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(268)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(269)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(270)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(271)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(272)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(273)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(274)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(275)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(276)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(277)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(278)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(279)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(280)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(281)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(282)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(283)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(284)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(285)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(286)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(287)) {
+    jj_scanpos = xsp;
+    if (jj_scan_token(288)) return true;
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_82() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_scan_token(IDENTIFIER)) return true;
     return false;
   }
 
