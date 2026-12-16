@@ -130,7 +130,7 @@ abstract class Spec
     	return config;
     }
     
-    public SpecProcessor getSpecProcessor() {
+    public final SpecProcessor getSpecProcessor() {
     	return specProcessor;
     }
 
@@ -140,12 +140,7 @@ abstract class Spec
         if (expr instanceof SubstInNode)
         {
             SubstInNode expr1 = (SubstInNode) expr;
-            Subst[] subs = expr1.getSubsts();
-            Context c1 = c;
-            for (int i = 0; i < subs.length; i++) {
-                Subst sub = subs[i];
-                c1 = c1.cons(sub.getOp(), this.getVal(sub.getExpr(), c, false, toolId));
-            }
+            Context c1 = applySubstsForLookup(expr1, c, toolId);
             return this.getPrimedVar(expr1.getBody(), c1, cutoff);
         }
         if (expr instanceof APSubstInNode)

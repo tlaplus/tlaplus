@@ -65,6 +65,9 @@ public class SubstInNode extends ExprNode {
      //   THIS SubstInNode
   private ModuleNode        instantiatedModule;
      // The module being instantiated
+  private transient volatile Object substCache;
+     // Optional thread-safe cache slot for tool-specific pre-resolved
+     // substitution metadata.
 
   private SubstInNode(TreeNode treeNode, Subst[] subs, ExprNode expr,
 		     ModuleNode ingmn, ModuleNode edmn, Errors errors) {
@@ -110,6 +113,17 @@ public class SubstInNode extends ExprNode {
   }
 
   public final Subst[] getSubsts() { return this.substs; }
+
+  /**
+   * Returns the tool-specific cached substitution metadata attached to this
+   * node, or {@code null} if none has been cached.
+   */
+  public final Object getSubstCache() { return this.substCache; }
+
+  /**
+   * Publishes immutable tool-specific substitution metadata for this node.
+   */
+  public final void setSubstCache(final Object cache) { this.substCache = cache; }
 
   public final ExprNode getBody() { return this.body; }
 
