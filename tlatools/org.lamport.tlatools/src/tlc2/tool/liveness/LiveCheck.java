@@ -548,13 +548,21 @@ public class LiveCheck implements ILiveCheck {
 			// if there is no tableau ...
 			final int succCnt = nextStates.size();
 			final int alen = oos.getCheckAction().length;
+			final TLCState[] succStates = new TLCState[succCnt];
+			final long[] succFPs = new long[succCnt];
+			for (int sidx = 0; sidx < succCnt; sidx++) {
+				final TLCState s1 = nextStates.next();
+				succStates[sidx] = s1;
+				succFPs[sidx] = nextStates.currentFP();
+			}
+			nextStates.resetNext();
 			synchronized (oos) {
 				final GraphNode node0 = dgraph.getNode(fp0);
 				final int s = node0.succSize();
 				node0.setCheckState(checkStateResults);
 				for (int sidx = 0; sidx < succCnt; sidx++) {
-					final TLCState successorState = nextStates.next();
-					final long successor = successorState.fingerPrint();
+					final TLCState successorState = succStates[sidx];
+					final long successor = succFPs[sidx];
 					// Only add the transition if:
 					// a) The successor itself has not been written to disk
 					//    TODO Why is an existing successor ignored?
@@ -583,7 +591,6 @@ public class LiveCheck implements ILiveCheck {
 					writer.writeState(s0, successorState, checkActionResults, sidx * alen, alen,
 							ptr1 == -1 ? IStateWriter.IsUnseen : IStateWriter.IsSeen);
 				}
-				nextStates.resetNext();
 				// In simulation mode (see Simulator), it's possible that this
 				// method is called multiple times for the same state (s0/fp0)
 				// but with changing successors caused by the random successor
@@ -670,21 +677,29 @@ public class LiveCheck implements ILiveCheck {
 			// global oos lock which caused huge thread contention. This variant
 			// trades speed for additional memory usage (BitVector).
 			final TBGraph tableau = oos.getTableau();
+			final TLCState[] succStates = new TLCState[succCnt];
+			final long[] succFPs = new long[succCnt];
+			for (int sidx = 0; sidx < succCnt; sidx++) {
+				final TLCState s1 = nextStates.next();
+				succStates[sidx] = s1;
+				succFPs[sidx] = nextStates.currentFP();
+			}
+			nextStates.resetNext();
+
 			final BitVector consistency = new BitVector(tableau.size() * succCnt);
 			final Enumeration<TBGraphNode> elements = tableau.elements();
 			while(elements.hasMoreElements()) {
 				final TBGraphNode tableauNode = elements.nextElement();
+				final int base = tableauNode.getIndex() * succCnt;
 				for (int sidx = 0; sidx < succCnt; sidx++) {
-					final TLCState s1 = nextStates.next();
-					if(tableauNode.isConsistent(s1, tool)) {
+					if(tableauNode.isConsistent(succStates[sidx], tool)) {
 						// BitVector is divided into a segment for each
 						// tableau node. Inside each segment, addressing is done
 						// via each state. Use identical addressing below
 						// where the lookup is done.
-						consistency.set((tableauNode.getIndex() * succCnt) + sidx);
+						consistency.set(base + sidx);
 					}
 				}
-				nextStates.resetNext();
 			}
 			
 			LongVec prefix = null;
@@ -723,40 +738,50 @@ public class LiveCheck implements ILiveCheck {
 				
 				for (int nidx = 2; nidx < nodes.length; nidx += dgraph.getElemLength()) {
 					final int tidx0 = nodes[nidx];
-					final TBGraphNode tnode0 = oos.getTableau().getNode(tidx0);
+					final TBGraphNode tnode0 = tableau.getNode(tidx0);
 					final GraphNode node0 = dgraph.getNode(fp0, tidx0);
 					final int s = node0.succSize();
 					node0.setCheckState(checkStateResults);
 					// Create the cross product of s0's successor states in the state graph (SG) and
 					// tnode0's immediate successors in the tableau graph (TG). Outer for loop are the
 					// successor states and the inner loop loops over the tableau nodes. 
+					final int tnextSize = tnode0.nextSize();
 					for (int sidx = 0; sidx < succCnt; sidx++) {
-						final TLCState s1 = nextStates.next();
-						final long successor = s1.fingerPrint();
-						final boolean isDone = dgraph.isDone(successor);
-						for (int k = 0; k < tnode0.nextSize(); k++) {
+						final TLCState s1 = succStates[sidx];
+						final long successor = succFPs[sidx];
+						// Lazily compute dgraph.isDone(successor) once per successor (before the
+						// first recordNode call) to preserve original semantics while skipping
+						// lookups when no new <successor, tnode1> node is added.
+						int isDone = -1;
+						for (int k = 0; k < tnextSize; k++) {
 							final TBGraphNode tnode1 = tnode0.nextAt(k);
-							// Check if the successor is new, i.e, if the pointer ptr equals -1.
-							final long ptr1 = dgraph.getPtr(successor, tnode1.getIndex());
-							if (consistency.get((tnode1.getIndex() * succCnt) + sidx)
-									// We cannot infer from successor t being in the fingerprint graph (FG), that it is
-									// also in the behavior graph (BG):
-									// a) Worker A might add t to FG. B observes t in the fingerprint graph and adds
-									// t to BG *incorrectly assuming it is done*.
-									// b) t in FG does not imply that <<t, tnode>> in BG
-									// Without a), LiveChecker.addNextState(ITool, TLCState, long, SetOfStates,
-									// BitVector, boolean[]) could skip checking t \in BG.
-									// In other words, t \in FG is a necessary but not a sufficient condition...
-									&& (ptr1 == -1 || !node0.transExists(successor, tnode1.getIndex()))) {
-								node0.addTransition(successor, tnode1.getIndex(), checkStateResults.length, alen,
-										checkActionResults, sidx * alen, allocationHint - cnt);
-								writer.writeState(s0, tnode0, s1, tnode1, checkActionResults, sidx * alen, alen, IStateWriter.IsUnseen);
-								// Record that we have seen <successor,tnode1>. If fp1 is done, we have
-								// to compute the next states for <successor, tnode1>.
-								if (ptr1 == -1) {
-									dgraph.recordNode(successor, tnode1.getIndex());
-									if (isDone) {
-										addNextState(tool, s1, successor, tnode1, oos, dgraph);
+							final int tidx1 = tnode1.getIndex();
+							if (consistency.get((tidx1 * succCnt) + sidx)) {
+								// Check if the successor is new, i.e, if the pointer ptr equals -1.
+								final long ptr1 = dgraph.getPtr(successor, tidx1);
+								// We cannot infer from successor t being in the fingerprint graph (FG), that it is
+								// also in the behavior graph (BG):
+								// a) Worker A might add t to FG. B observes t in the fingerprint graph and adds
+								// t to BG *incorrectly assuming it is done*.
+								// b) t in FG does not imply that <<t, tnode>> in BG
+								// Without a), LiveChecker.addNextState(ITool, TLCState, long, SetOfStates,
+								// BitVector, boolean[]) could skip checking t \in BG.
+								// In other words, t \in FG is a necessary but not a sufficient condition...
+								if (ptr1 == -1 || !node0.transExists(successor, tidx1)) {
+									node0.addTransition(successor, tidx1, checkStateResults.length, alen,
+											checkActionResults, sidx * alen, allocationHint - cnt);
+									writer.writeState(s0, tnode0, s1, tnode1, checkActionResults,
+											sidx * alen, alen, IStateWriter.IsUnseen);
+									// Record that we have seen <successor,tnode1>. If fp1 is done, we have
+									// to compute the next states for <successor, tnode1>.
+									if (ptr1 == -1) {
+										if (isDone < 0) {
+											isDone = dgraph.isDone(successor) ? 1 : 0;
+										}
+										dgraph.recordNode(successor, tidx1);
+										if (isDone == 1) {
+											addNextState(tool, s1, successor, tnode1, oos, dgraph);
+										}
 									}
 								}
 							}
@@ -765,7 +790,6 @@ public class LiveCheck implements ILiveCheck {
 							cnt++;
 						}
 					}
-					nextStates.resetNext();
 					// See same case in LiveChecker#addNextState
 					if ((s == 0 && s == node0.succSize()) || s < node0.succSize()) {
 						node0.realign(); // see node0.addTransition() hint
