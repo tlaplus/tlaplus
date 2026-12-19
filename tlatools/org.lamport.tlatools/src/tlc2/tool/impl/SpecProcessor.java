@@ -1125,15 +1125,34 @@ public class SpecProcessor implements ValueConstants, ToolGlobals {
 				// if it "thinks" a user might be affected by the bug.
                 // see LevelNode.java line 590ff, Test52, TestInvalidInvariant, and related files
                 // for more context.
+                ExprNode invariant = def.getBody();
                 if (def.getLevel() >= 2)
                 {
-               		if (!def.getBody().levelParams.isEmpty()) {
-                        Assert.fail(EC.TLC_INVARIANT_VIOLATED_LEVEL, new String[] { def.getName().toString(), "includeWarning" });
-               		}
-                	Assert.fail(EC.TLC_INVARIANT_VIOLATED_LEVEL, def.getName().toString());
+                    // INVARIANT Inv with Inv == []P can be checked as P when P is state-level.
+                    ExprNode statePredicate = null;
+                    if (invariant instanceof OpApplNode)
+                    {
+                        final OpApplNode opAppl = (OpApplNode) invariant;
+                        if (BuiltInOPs.getOpCode(opAppl.getOperator().getName()) == OPCODE_box)
+                        {
+                            final ExprNode boxArg = (ExprNode) opAppl.getArgs()[0];
+                            if (symbolNodeValueLookupProvider.getLevelBound(boxArg, Context.Empty, toolId) < 2)
+                            {
+                                statePredicate = boxArg;
+                            }
+                        }
+                    }
+                    if (statePredicate == null)
+                    {
+                        if (!def.getBody().levelParams.isEmpty()) {
+                            Assert.fail(EC.TLC_INVARIANT_VIOLATED_LEVEL, new String[] { def.getName().toString(), "includeWarning" });
+                        }
+                        Assert.fail(EC.TLC_INVARIANT_VIOLATED_LEVEL, def.getName().toString());
+                    }
+                    invariant = statePredicate;
                 }
                 this.invNameVec.addElement(name);
-                this.invVec.addElement(new Action(def.getBody(), Context.Empty, def));
+                this.invVec.addElement(new Action(invariant, Context.Empty, def));
             } else if (inv instanceof ThmOrAssumpDefNode)
             {
                 Assert.fail(EC.TLC_CONFIG_THEOREM_NOT_CHECKABLE, new String[] { "invariant", name });
