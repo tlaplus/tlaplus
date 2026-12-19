@@ -3717,7 +3717,7 @@ public class PcalTLAGen
         boolean needParen = false;
         while ((curLineNum < vec.size()) && (!needParen))
         {
-            String curLine = (String) vec.elementAt(0);
+            String curLine = (String) vec.elementAt(curLineNum);
             while ((curCharNum < curLine.length()) && (!needParen))
             {
                 char curChar = curLine.charAt(curCharNum);
