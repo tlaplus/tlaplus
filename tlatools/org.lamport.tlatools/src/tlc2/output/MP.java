@@ -623,7 +623,8 @@ public class MP
             b.append("Invariant %1% is violated.");
             break;
         case EC.TLC_INVARIANT_VIOLATED_LEVEL:
-        	b.append("The invariant %1% is not a state predicate (one with no primes or temporal operators).");
+            b.append("The invariant %1% is not a state predicate (one with no primes or temporal operators).\n"
+                    + "To check a temporal formula, use PROPERTY %1% instead.");
         	if (parameters.length > 1) {
         		b.append("\nNote that a bug can cause TLC to incorrectly report this error.\n"
         				+ "If you believe your TLA+ or PlusCal specification to be correct,\n"
