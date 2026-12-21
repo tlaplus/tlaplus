@@ -99,7 +99,7 @@ and the 10 oracle gaps are present upstream now.
 1. **Paper framing** (discussed with the intro-drafting agent): primary = mutation-based assessment of
    invariant adequacy (approach A); methodological novelty = reachable-state comparison to classify
    survivors (C); practical = 1 new bug + missing properties in real specs. Second key message: a raw
-   mutation score is misleading for specs (76% of survivors are un-killable by construction). Keep the
+   mutation score is misleading for specs (75% of survivors are in dead code or cannot be killed by any state invariant). Keep the
    ERROR rate as an engineering note, not a result. **Do not claim "first TLA+ mutation tool"** without a
    proper Scholar/DBLP search (our lit search was partial — Scholar/DBLP were blocked).
 2. **Human task:** 2-rater equivalence labelling of `evaluation/2026-11-02/equivalence_sample.csv` (200

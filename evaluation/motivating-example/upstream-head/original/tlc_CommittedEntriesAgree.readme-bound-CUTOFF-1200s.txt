@@ -1,0 +1,39 @@
+TLC2 Version 2026.11.02.033000 (rev: ${git.shortRevision})
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 0 and seed -8736152906483165112 with 2 workers on 10 cores with 3072MB heap and 64MB offheap memory [pid: 35817] (Mac OS X 26.6.1 aarch64, Amazon.com Inc. 11.0.22 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/berkay/.copilot/session-state/7ba73a5f-aff6-46fb-9ffa-f76fd40f68b5/files/motivating/head/orig/RaftMongo.tla
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-6614539726323828387/Naturals.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-6614539726323828387/FiniteSets.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-6614539726323828387/Sequences.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-6614539726323828387/TLC.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/TLC.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module RaftMongo
+Linting of module RaftMongo
+Starting... (2026-12-17 07:41:34)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-17 07:41:34.
+Progress(14) at 2026-12-17 07:41:37: 338.677 states generated (338.677 s/min), 93.656 distinct states found (93.656 ds/min), 42.437 states left on queue.
+Progress(21) at 2026-12-17 07:42:37: 11.582.189 states generated (11.243.512 s/min), 2.485.524 distinct states found (2.391.868 ds/min), 820.665 states left on queue.
+Progress(23) at 2026-12-17 07:43:37: 21.819.729 states generated (10.237.540 s/min), 4.462.571 distinct states found (1.977.047 ds/min), 1.348.965 states left on queue.
+Progress(24) at 2026-12-17 07:44:37: 31.362.173 states generated (9.542.444 s/min), 6.236.570 distinct states found (1.773.999 ds/min), 1.778.625 states left on queue.
+Progress(24) at 2026-12-17 07:45:37: 40.750.790 states generated (9.388.617 s/min), 7.945.903 distinct states found (1.709.333 ds/min), 2.167.490 states left on queue.
+Progress(25) at 2026-12-17 07:46:37: 49.796.709 states generated (9.045.919 s/min), 9.545.280 distinct states found (1.599.377 ds/min), 2.497.638 states left on queue.
+Progress(25) at 2026-12-17 07:47:37: 57.188.447 states generated (7.391.738 s/min), 10.816.937 distinct states found (1.271.657 ds/min), 2.730.445 states left on queue.
+Progress(26) at 2026-12-17 07:48:37: 64.909.953 states generated (7.721.506 s/min), 12.099.599 distinct states found (1.282.662 ds/min), 2.933.790 states left on queue.
+Progress(26) at 2026-12-17 07:49:37: 72.038.986 states generated (7.129.033 s/min), 13.296.760 distinct states found (1.197.161 ds/min), 3.130.818 states left on queue.
+Progress(27) at 2026-12-17 07:50:37: 79.292.844 states generated (7.253.858 s/min), 14.494.411 distinct states found (1.197.651 ds/min), 3.307.385 states left on queue.
+Progress(27) at 2026-12-17 07:51:37: 85.116.654 states generated (5.823.810 s/min), 15.445.476 distinct states found (951.065 ds/min), 3.440.430 states left on queue.
+Progress(27) at 2026-12-17 07:52:37: 89.506.415 states generated (4.389.761 s/min), 16.206.709 distinct states found (761.233 ds/min), 3.584.571 states left on queue.
+Progress(27) at 2026-12-17 07:53:37: 93.350.214 states generated (3.843.799 s/min), 16.810.178 distinct states found (603.469 ds/min), 3.645.091 states left on queue.
+Progress(27) at 2026-12-17 07:54:37: 98.885.328 states generated (5.535.114 s/min), 17.686.311 distinct states found (876.133 ds/min), 3.746.772 states left on queue.
+Progress(28) at 2026-12-17 07:55:37: 105.121.041 states generated (6.235.713 s/min), 18.648.987 distinct states found (962.676 ds/min), 3.830.754 states left on queue.
+Progress(28) at 2026-12-17 07:56:37: 108.053.188 states generated (2.932.147 s/min), 19.097.559 distinct states found (448.572 ds/min), 3.864.580 states left on queue.
+Progress(28) at 2026-12-17 07:57:37: 113.601.073 states generated (5.547.885 s/min), 19.983.418 distinct states found (885.859 ds/min), 3.978.405 states left on queue.
+Progress(28) at 2026-12-17 07:58:37: 119.316.184 states generated (5.715.111 s/min), 20.860.985 distinct states found (877.567 ds/min), 4.043.823 states left on queue.
+Progress(28) at 2026-12-17 07:59:37: 124.735.430 states generated (5.419.246 s/min), 21.679.498 distinct states found (818.513 ds/min), 4.101.308 states left on queue.
+Progress(29) at 2026-12-17 08:00:37: 132.061.935 states generated (7.326.505 s/min), 22.756.717 distinct states found (1.077.219 ds/min), 4.138.696 states left on queue.
+wall=1200s

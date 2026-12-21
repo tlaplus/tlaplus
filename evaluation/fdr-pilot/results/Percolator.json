@@ -1,0 +1,70 @@
+{
+ "spec": "Percolator",
+ "orig_states": 60818,
+ "orig_outcomes": 742,
+ "mutants": [
+  {
+   "spec": "Percolator",
+   "op": "SOR(\\union\u2192\\intersect)",
+   "line": "184",
+   "idx": "1",
+   "label": "SAFE-liveness-only",
+   "e10_mut": 25502,
+   "e10_new": 24868,
+   "e10_missing": 60184,
+   "outcome": "SURVIVED",
+   "distinct": 25502,
+   "raw_new_nosym": 24868,
+   "new_outcomes": 376,
+   "states_with_new_outcome": 20584,
+   "examples": [
+    "R[client_state:F(Ac1>A\"aborted\",Ac2>A\"aborted\",Ac3>A\"init\"),key_data:Q<S{R[ts:A1],R[ts:A2]},S{}>,key_write:Q<Q<>,Q<>>]",
+    "R[client_state:F(Ac1>A\"aborted\",Ac2>A\"init\",Ac3>A\"prewriting\"),key_data:Q<S{R[ts:A1],R[ts:A2]},S{}>,key_write:Q<Q<>,Q<>>]",
+    "R[client_state:F(Ac1>A\"aborted\",Ac2>A\"aborted\",Ac3>A\"working\"),key_data:Q<S{R[ts:A1],R[ts:A2]},S{}>,key_write:Q<Q<>,Q<>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Percolator",
+   "op": "SOR(\\union\u2192\\)",
+   "line": "184",
+   "idx": "1",
+   "label": "SAFE-liveness-only",
+   "e10_mut": 25502,
+   "e10_new": 24868,
+   "e10_missing": 60184,
+   "outcome": "SURVIVED",
+   "distinct": 25502,
+   "raw_new_nosym": 24868,
+   "new_outcomes": 376,
+   "states_with_new_outcome": 20584,
+   "examples": [
+    "R[client_state:F(Ac1>A\"aborted\",Ac2>A\"aborted\",Ac3>A\"init\"),key_data:Q<S{R[ts:A1],R[ts:A2]},S{}>,key_write:Q<Q<>,Q<>>]",
+    "R[client_state:F(Ac1>A\"aborted\",Ac2>A\"init\",Ac3>A\"prewriting\"),key_data:Q<S{R[ts:A1],R[ts:A2]},S{}>,key_write:Q<Q<>,Q<>>]",
+    "R[client_state:F(Ac1>A\"aborted\",Ac2>A\"aborted\",Ac3>A\"working\"),key_data:Q<S{R[ts:A1],R[ts:A2]},S{}>,key_write:Q<Q<>,Q<>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Percolator",
+   "op": "ROR(=\u2192/=)",
+   "line": "246",
+   "idx": "37",
+   "label": "SAFE-liveness-only",
+   "e10_mut": 7726,
+   "e10_new": 7092,
+   "e10_missing": 60184,
+   "outcome": "SURVIVED",
+   "distinct": 7726,
+   "raw_new_nosym": 7092,
+   "new_outcomes": 3,
+   "states_with_new_outcome": 271,
+   "examples": [
+    "R[client_state:F(Ac1>A\"committing\",Ac2>A\"init\",Ac3>A\"init\"),key_data:Q<S{},S{}>,key_write:Q<Q<>,Q<>>]",
+    "R[client_state:F(Ac1>A\"committing\",Ac2>A\"committing\",Ac3>A\"init\"),key_data:Q<S{},S{}>,key_write:Q<Q<>,Q<>>]",
+    "R[client_state:F(Ac1>A\"committing\",Ac2>A\"committing\",Ac3>A\"committing\"),key_data:Q<S{},S{}>,key_write:Q<Q<>,Q<>>]"
+   ],
+   "valid": true
+  }
+ ]
+}

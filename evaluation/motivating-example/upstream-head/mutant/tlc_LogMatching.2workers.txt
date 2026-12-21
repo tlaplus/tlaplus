@@ -1,0 +1,82 @@
+TLC2 Version 2026.11.02.033000 (rev: ${git.shortRevision})
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 0 and seed 7893916967583093040 with 2 workers on 10 cores with 3072MB heap and 64MB offheap memory [pid: 47761] (Mac OS X 26.6.1 aarch64, Amazon.com Inc. 11.0.22 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/berkay/.copilot/session-state/7ba73a5f-aff6-46fb-9ffa-f76fd40f68b5/files/motivating/head/mut/RaftMongo.tla
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-13600067635389933460/Naturals.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-13600067635389933460/FiniteSets.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-13600067635389933460/Sequences.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/zz0q12z51bz_qqwd9bv8qhz80000gn/T/tlc-13600067635389933460/TLC.tla (jar:file:/Users/berkay/Documents/Research/tlaplus-spec-transformer.worktrees/repo-status-check-doc-review/tlatools/org.lamport.tlatools/dist/mutation-tools.jar!/tla2sany/StandardModules/TLC.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module RaftMongo
+Linting of module RaftMongo
+Starting... (2026-12-17 08:01:34)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-17 08:01:35.
+Error: Invariant LogMatching is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ globalCurrentTerm = 0
+/\ log = (s1 :> <<>> @@ s2 :> <<>> @@ s3 :> <<>>)
+/\ state = (s1 :> Follower @@ s2 :> Follower @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+State 2: <BecomePrimaryByMagic(s1) line 134, col 8 to line 137, col 44 of module RaftMongo>
+/\ globalCurrentTerm = 1
+/\ log = (s1 :> <<>> @@ s2 :> <<>> @@ s3 :> <<>>)
+/\ state = (s1 :> Leader @@ s2 :> Follower @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+State 3: <ClientWrite(s1) line 142, col 5 to line 146, col 31 of module RaftMongo>
+/\ globalCurrentTerm = 1
+/\ log = (s1 :> <<[term |-> 1]>> @@ s2 :> <<>> @@ s3 :> <<>>)
+/\ state = (s1 :> Leader @@ s2 :> Follower @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+State 4: <BecomePrimaryByMagic(s2) line 134, col 8 to line 137, col 44 of module RaftMongo>
+/\ globalCurrentTerm = 2
+/\ log = (s1 :> <<[term |-> 1]>> @@ s2 :> <<>> @@ s3 :> <<>>)
+/\ state = (s1 :> Follower @@ s2 :> Leader @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+State 5: <ClientWrite(s2) line 142, col 5 to line 146, col 31 of module RaftMongo>
+/\ globalCurrentTerm = 2
+/\ log = (s1 :> <<[term |-> 1]>> @@ s2 :> <<[term |-> 2]>> @@ s3 :> <<>>)
+/\ state = (s1 :> Follower @@ s2 :> Leader @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+State 6: <ClientWrite(s2) line 142, col 5 to line 146, col 31 of module RaftMongo>
+/\ globalCurrentTerm = 2
+/\ log = (s1 :> <<[term |-> 1]>> @@ s2 :> <<[term |-> 2], [term |-> 2]>> @@ s3 :> <<>>)
+/\ state = (s1 :> Follower @@ s2 :> Leader @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+State 7: <AppendOplog(s1,s2) line 79, col 5 to line 82, col 31 of module RaftMongo>
+/\ globalCurrentTerm = 2
+/\ log = ( s1 :> <<[term |-> 1], [term |-> 2]>> @@
+  s2 :> <<[term |-> 2], [term |-> 2]>> @@
+  s3 :> <<>> )
+/\ state = (s1 :> Follower @@ s2 :> Leader @@ s3 :> Follower)
+/\ commitPoint = ( s1 :> [index |-> 0, term |-> 0] @@
+  s2 :> [index |-> 0, term |-> 0] @@
+  s3 :> [index |-> 0, term |-> 0] )
+
+442 states generated, 220 distinct states found, 106 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-17 08:01:35)
+wall=1s

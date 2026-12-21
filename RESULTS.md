@@ -26,7 +26,7 @@ data, logs and metadata: `results/2026-11-02_eval/` (git-ignored, regenerate the
 | killed (safety 1,529 + deadlock 71 + assert 99) | 1,699 | 12.7% |
 | ASSUME false at start-up (`assumption`, excluded from strict scores) | 139 | 1.0% |
 | survived | 3,707 | 27.6% |
-| timeout (after re-running 166 timeouts at 300 s: 102 resolved) | 120 | 0.9% |
+| timeout (222 at 60 s; 147 re-run at 300 s within the per-spec budget, 102 resolved) | 120 | 0.9% |
 | runtime evaluation error | 7,582 | 56.5% |
 | config error | 174 | 1.3% |
 | stillborn / crash | 0 / 0 | 0% |
@@ -78,9 +78,9 @@ Raft 19.1, Ewd998ChanID 12.7, VSR 10.7, AcpSb 9.5 (full table in `report.md` §2
 | expanding | 496 | 13.4% | reaches new states without violating an invariant → oracle-gap candidates |
 | unclassified | 59 | 1.6% | follow-up run timed out |
 
-- **Only 13% of survivors are genuine oracle-gap candidates.** 75% are dead, config, state-equivalent or
-  restricting — survivors that no invariant could kill, which a raw mutation score silently counts
-  against the specification.
+- **Only 13% of survivors are genuine oracle-gap candidates.** 75% are dead code (38%) or state-equivalent
+  and restricting (38%): survivors that no state invariant could kill, which a raw mutation score silently
+  counts against the specification (80% with the config-region survivors).
 - **Progress witnesses** (35 specs): 505 survivors cannot reach at least one protocol goal (decision,
   commit, termination, …) and 383 cannot reach any. These mutants disable the protocol; safety-only
   oracles cannot observe it (Hoskote et al. 1999; Kupferman 2006).
@@ -245,7 +245,8 @@ removal, so a slot-exclusivity invariant must exempt tasks being removed.
 ## 7. Threats and limitations
 
 - **Machine load.** Five campaigns plus follow-ups ran in parallel (load 9–19 on 10 cores), so 60 s
-  timeouts fired more often than on an idle machine; 166 timeouts were re-run at 300 s (102 resolved), and
+  timeouts fired more often than on an idle machine; of 222 timeouts, 147 were re-run at 300 s (75 were
+  not reached within the 30-min per-spec budget) and 102 resolved, and
   the remaining 120 are reported as score bounds.
 - **Budgets.** Kill vectors cover 1,619/1,699 killed mutants (random sample under a 30-min/spec budget);
   larger-bound rechecks and timeout re-runs were budgeted per spec (`*.budget.json`).

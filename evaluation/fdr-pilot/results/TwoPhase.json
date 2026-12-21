@@ -1,0 +1,192 @@
+{
+ "spec": "TwoPhase",
+ "orig_states": 288,
+ "orig_outcomes": 34,
+ "mutants": [
+  {
+   "spec": "TwoPhase",
+   "op": "ROR(\\in\u2192\\notin)",
+   "line": "80",
+   "idx": "1",
+   "label": "GENUINE-safety",
+   "e10_mut": 853,
+   "e10_new": 565,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 853,
+   "raw_new_nosym": 565,
+   "new_outcomes": 30,
+   "states_with_new_outcome": 72,
+   "examples": [
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"working\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"committed\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"working\",Ar3>A\"committed\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "COI(P\u2192~P)",
+   "line": "80",
+   "idx": "38",
+   "label": "GENUINE-safety",
+   "e10_mut": 853,
+   "e10_new": 565,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 853,
+   "raw_new_nosym": 565,
+   "new_outcomes": 30,
+   "states_with_new_outcome": 72,
+   "examples": [
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"working\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"committed\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"working\",Ar3>A\"committed\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "ROR(=\u2192/=)",
+   "line": "89",
+   "idx": "10",
+   "label": "GENUINE-safety",
+   "e10_mut": 307,
+   "e10_new": 27,
+   "e10_missing": 8,
+   "outcome": "SURVIVED",
+   "distinct": 307,
+   "raw_new_nosym": 27,
+   "new_outcomes": 12,
+   "states_with_new_outcome": 12,
+   "examples": [
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"aborted\",Ar3>A\"aborted\")]",
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"committed\",Ar3>A\"aborted\")]",
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"aborted\",Ar3>A\"committed\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "COI(P\u2192~P)",
+   "line": "89",
+   "idx": "20",
+   "label": "GENUINE-safety",
+   "e10_mut": 307,
+   "e10_new": 27,
+   "e10_missing": 8,
+   "outcome": "SURVIVED",
+   "distinct": 307,
+   "raw_new_nosym": 27,
+   "new_outcomes": 12,
+   "states_with_new_outcome": 12,
+   "examples": [
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"aborted\",Ar3>A\"aborted\")]",
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"committed\",Ar3>A\"aborted\")]",
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"aborted\",Ar3>A\"committed\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "ROR(=\u2192/=)",
+   "line": "90",
+   "idx": "11",
+   "label": "GENUINE-safety",
+   "e10_mut": 615,
+   "e10_new": 335,
+   "e10_missing": 8,
+   "outcome": "SURVIVED",
+   "distinct": 615,
+   "raw_new_nosym": 335,
+   "new_outcomes": 30,
+   "states_with_new_outcome": 162,
+   "examples": [
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"working\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"committed\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"working\",Ar3>A\"committed\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "COI(P\u2192~P)",
+   "line": "90",
+   "idx": "21",
+   "label": "GENUINE-safety",
+   "e10_mut": 615,
+   "e10_new": 335,
+   "e10_missing": 8,
+   "outcome": "SURVIVED",
+   "distinct": 615,
+   "raw_new_nosym": 335,
+   "new_outcomes": 30,
+   "states_with_new_outcome": 162,
+   "examples": [
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"working\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"committed\",Ar3>A\"working\")]",
+    "R[rmState:F(Ar1>A\"working\",Ar2>A\"working\",Ar3>A\"committed\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "ROR(=\u2192/=)",
+   "line": "118",
+   "idx": "1",
+   "label": "GENUINE-safety",
+   "e10_mut": 368,
+   "e10_new": 117,
+   "e10_missing": 37,
+   "outcome": "SURVIVED",
+   "distinct": 368,
+   "raw_new_nosym": 117,
+   "new_outcomes": 12,
+   "states_with_new_outcome": 12,
+   "examples": [
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"aborted\",Ar3>A\"committed\")]",
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"committed\",Ar3>A\"aborted\")]",
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"aborted\",Ar3>A\"aborted\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "COI(P\u2192~P)",
+   "line": "118",
+   "idx": "3",
+   "label": "GENUINE-safety",
+   "e10_mut": 368,
+   "e10_new": 117,
+   "e10_missing": 37,
+   "outcome": "SURVIVED",
+   "distinct": 368,
+   "raw_new_nosym": 117,
+   "new_outcomes": 12,
+   "states_with_new_outcome": 12,
+   "examples": [
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"aborted\",Ar3>A\"committed\")]",
+    "R[rmState:F(Ar1>A\"aborted\",Ar2>A\"committed\",Ar3>A\"aborted\")]",
+    "R[rmState:F(Ar1>A\"committed\",Ar2>A\"aborted\",Ar3>A\"aborted\")]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "TwoPhase",
+   "op": "SOR(\\union\u2192\\)",
+   "line": "110",
+   "idx": "1",
+   "label": "SAFE-liveness-only",
+   "e10_mut": 54,
+   "e10_new": 38,
+   "e10_missing": 272,
+   "outcome": "SURVIVED",
+   "distinct": 54,
+   "raw_new_nosym": 38,
+   "new_outcomes": 0,
+   "states_with_new_outcome": 0,
+   "examples": [],
+   "valid": true
+  }
+ ]
+}

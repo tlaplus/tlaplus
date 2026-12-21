@@ -1,0 +1,167 @@
+{
+ "spec": "VSR",
+ "orig_states": 79879,
+ "orig_outcomes": 132,
+ "mutants": [
+  {
+   "spec": "VSR",
+   "op": "COI(P\u2192~P)",
+   "line": "372",
+   "idx": "165",
+   "label": "GENUINE-safety",
+   "e10_mut": 36603,
+   "e10_new": 35237,
+   "e10_missing": 78513,
+   "outcome": "SURVIVED",
+   "distinct": 36603,
+   "raw_new_nosym": 35237,
+   "new_outcomes": 38,
+   "states_with_new_outcome": 15325,
+   "examples": [
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>>]",
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2]>,Q<>,Q<>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "ROR(=\u2192/=)",
+   "line": "729",
+   "idx": "71",
+   "label": "GENUINE-safety",
+   "e10_mut": 62669,
+   "e10_new": 17538,
+   "e10_missing": 34748,
+   "outcome": "SURVIVED",
+   "distinct": 62669,
+   "raw_new_nosym": 17538,
+   "new_outcomes": 0,
+   "states_with_new_outcome": 0,
+   "examples": [],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "ROR(=\u2192/=)",
+   "line": "413",
+   "idx": "94",
+   "label": "SAFE-RELAX",
+   "e10_mut": 7768,
+   "e10_new": 1020,
+   "e10_missing": 73131,
+   "outcome": "SURVIVED",
+   "distinct": 7768,
+   "raw_new_nosym": 1020,
+   "new_outcomes": 5,
+   "states_with_new_outcome": 492,
+   "examples": [
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>>]",
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "COI(P\u2192~P)",
+   "line": "413",
+   "idx": "177",
+   "label": "SAFE-RELAX",
+   "e10_mut": 7768,
+   "e10_new": 1020,
+   "e10_missing": 73131,
+   "outcome": "SURVIVED",
+   "distinct": 7768,
+   "raw_new_nosym": 1020,
+   "new_outcomes": 5,
+   "states_with_new_outcome": 492,
+   "examples": [
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>>]",
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A1]>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "LVR(FALSE\u2192TRUE)",
+   "line": "388",
+   "idx": "7",
+   "label": "SAFE-RELAX",
+   "e10_mut": 157622,
+   "e10_new": 134410,
+   "e10_missing": 56667,
+   "outcome": "SURVIVED",
+   "distinct": 157622,
+   "raw_new_nosym": 134410,
+   "new_outcomes": 61,
+   "states_with_new_outcome": 71220,
+   "examples": [
+    "R[aux_client_acked:F(Av1>AFALSE,Av2>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<>,Q<>,Q<>>]",
+    "R[aux_client_acked:F(Av1>AFALSE,Av2>ATRUE),rep_commit_number:Q<A0,A1,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1]>,Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>ATRUE,Av2>ATRUE),rep_commit_number:Q<A0,A2,A0>,rep_log:Q<Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2],R[client_id:A1,operation:Av2,request_number:A2,view_number:A2]>,Q<>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "ROR(\\leq\u2192\\geq)",
+   "line": "423",
+   "idx": "1",
+   "label": "SAFE-RELAX",
+   "e10_mut": 83635,
+   "e10_new": 74416,
+   "e10_missing": 70660,
+   "outcome": "SURVIVED",
+   "distinct": 83635,
+   "raw_new_nosym": 74416,
+   "new_outcomes": 30,
+   "states_with_new_outcome": 2818,
+   "examples": [
+    "R[aux_client_acked:F(Av1>AFALSE,Av2>ATRUE),rep_commit_number:Q<A1,A0,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1]>,Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1],R[client_id:A1,operation:Av1,request_number:A2,view_number:A2]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>AFALSE,Av2>ATRUE),rep_commit_number:Q<A1,A1,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1]>,Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1],R[client_id:A1,operation:Av1,request_number:A2,view_number:A2]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>AFALSE,Av2>ATRUE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1]>,Q<R[client_id:A1,operation:Av2,request_number:A1,view_number:A1],R[client_id:A1,operation:Av1,request_number:A2,view_number:A2]>,Q<>>]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "AOR(+\u2192-)",
+   "line": "288",
+   "idx": "0",
+   "label": "SAFE-RELAX",
+   "e10_mut": 16605,
+   "e10_new": 13160,
+   "e10_missing": 76434,
+   "outcome": "SURVIVED",
+   "distinct": 16605,
+   "raw_new_nosym": 13160,
+   "new_outcomes": 0,
+   "states_with_new_outcome": 0,
+   "examples": [],
+   "valid": true
+  },
+  {
+   "spec": "VSR",
+   "op": "AOR(%\u2192\\div)",
+   "line": "288",
+   "idx": "0",
+   "label": "SAFE-RELAX",
+   "e10_mut": 77571,
+   "e10_new": 74126,
+   "e10_missing": 76434,
+   "outcome": "SURVIVED",
+   "distinct": 77571,
+   "raw_new_nosym": 74126,
+   "new_outcomes": 59,
+   "states_with_new_outcome": 9730,
+   "examples": [
+    "R[aux_client_acked:F(Av1>AFALSE),rep_commit_number:Q<A0,A0,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2]>,Q<>,Q<>>]",
+    "R[aux_client_acked:F(Av1>ATRUE),rep_commit_number:Q<A1,A0,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2]>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2]>,Q<>>]",
+    "R[aux_client_acked:F(Av1>ATRUE),rep_commit_number:Q<A1,A0,A0>,rep_log:Q<Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2]>,Q<>,Q<R[client_id:A1,operation:Av1,request_number:A1,view_number:A2]>>]"
+   ],
+   "valid": true
+  }
+ ]
+}

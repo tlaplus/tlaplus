@@ -1,0 +1,490 @@
+{
+ "spec": "SwarmKit",
+ "orig_states": 5190,
+ "orig_outcomes": 5190,
+ "mutants": [
+  {
+   "spec": "SwarmKit",
+   "op": "COD(~\u2192drop)",
+   "line": "317",
+   "idx": "3",
+   "label": "GENUINE-safety",
+   "e10_mut": 7590,
+   "e10_new": 2400,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 7590,
+   "raw_new_nosym": 2400,
+   "new_outcomes": 2400,
+   "states_with_new_outcome": 2400,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"running\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "316",
+   "idx": "60",
+   "label": "GENUINE-safety",
+   "e10_mut": 7590,
+   "e10_new": 2400,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 7590,
+   "raw_new_nosym": 2400,
+   "new_outcomes": 2400,
+   "states_with_new_outcome": 2400,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"running\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COD(~\u2192drop)",
+   "line": "376",
+   "idx": "4",
+   "label": "GENUINE-safety",
+   "e10_mut": 5862,
+   "e10_new": 672,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 5862,
+   "raw_new_nosym": 672,
+   "new_outcomes": 672,
+   "states_with_new_outcome": 672,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"running\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"shutdown\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"shutdown\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"running\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"shutdown\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "375",
+   "idx": "76",
+   "label": "GENUINE-safety",
+   "e10_mut": 5862,
+   "e10_new": 672,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 5862,
+   "raw_new_nosym": 672,
+   "new_outcomes": 672,
+   "states_with_new_outcome": 672,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"running\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"shutdown\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"shutdown\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"running\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"shutdown\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(=\u2192/=)",
+   "line": "433",
+   "idx": "27",
+   "label": "GENUINE-safety",
+   "e10_mut": 10362,
+   "e10_new": 5172,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 10362,
+   "raw_new_nosym": 5172,
+   "new_outcomes": 5172,
+   "states_with_new_outcome": 5172,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "433",
+   "idx": "91",
+   "label": "GENUINE-safety",
+   "e10_mut": 10362,
+   "e10_new": 5172,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 10362,
+   "raw_new_nosym": 5172,
+   "new_outcomes": 5172,
+   "states_with_new_outcome": 5172,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(=\u2192/=)",
+   "line": "230",
+   "idx": "6",
+   "label": "GENUINE-liveness",
+   "e10_mut": 6576,
+   "e10_new": 3180,
+   "e10_missing": 1794,
+   "outcome": "SURVIVED",
+   "distinct": 6576,
+   "raw_new_nosym": 3180,
+   "new_outcomes": 3180,
+   "states_with_new_outcome": 3180,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "LVR(FALSE\u2192TRUE)",
+   "line": "230",
+   "idx": "2",
+   "label": "GENUINE-liveness",
+   "e10_mut": 6576,
+   "e10_new": 3180,
+   "e10_missing": 1794,
+   "outcome": "SURVIVED",
+   "distinct": 6576,
+   "raw_new_nosym": 3180,
+   "new_outcomes": 3180,
+   "states_with_new_outcome": 3180,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "230",
+   "idx": "21",
+   "label": "GENUINE-liveness",
+   "e10_mut": 6576,
+   "e10_new": 3180,
+   "e10_missing": 1794,
+   "outcome": "SURVIVED",
+   "distinct": 6576,
+   "raw_new_nosym": 3180,
+   "new_outcomes": 3180,
+   "states_with_new_outcome": 3180,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COD(~\u2192drop)",
+   "line": "294",
+   "idx": "2",
+   "label": "GENUINE-liveness",
+   "e10_mut": 2914,
+   "e10_new": 2120,
+   "e10_missing": 4396,
+   "outcome": "SURVIVED",
+   "distinct": 2914,
+   "raw_new_nosym": 2120,
+   "new_outcomes": 2120,
+   "states_with_new_outcome": 2120,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "294",
+   "idx": "45",
+   "label": "GENUINE-liveness",
+   "e10_mut": 2914,
+   "e10_new": 2120,
+   "e10_missing": 4396,
+   "outcome": "SURVIVED",
+   "distinct": 2914,
+   "raw_new_nosym": 2120,
+   "new_outcomes": 2120,
+   "states_with_new_outcome": 2120,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"running\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(=\u2192/=)",
+   "line": "373",
+   "idx": "21",
+   "label": "GENUINE-liveness",
+   "e10_mut": 8830,
+   "e10_new": 3640,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 8830,
+   "raw_new_nosym": 3640,
+   "new_outcomes": 3640,
+   "states_with_new_outcome": 3640,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(/=\u2192=)",
+   "line": "319",
+   "idx": "0",
+   "label": "GENUINE-liveness",
+   "e10_mut": 7434,
+   "e10_new": 3264,
+   "e10_missing": 1020,
+   "outcome": "SURVIVED",
+   "distinct": 7434,
+   "raw_new_nosym": 3264,
+   "new_outcomes": 3264,
+   "states_with_new_outcome": 3264,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(\\in\u2192\\notin)",
+   "line": "342",
+   "idx": "1",
+   "label": "GENUINE-liveness",
+   "e10_mut": 8930,
+   "e10_new": 3740,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 8930,
+   "raw_new_nosym": 3740,
+   "new_outcomes": 3740,
+   "states_with_new_outcome": 3740,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "359",
+   "idx": "35",
+   "label": "GENUINE-liveness",
+   "e10_mut": 7538,
+   "e10_new": 3180,
+   "e10_missing": 832,
+   "outcome": "SURVIVED",
+   "distinct": 7538,
+   "raw_new_nosym": 3180,
+   "new_outcomes": 3180,
+   "states_with_new_outcome": 3180,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "373",
+   "idx": "74",
+   "label": "GENUINE-liveness",
+   "e10_mut": 8830,
+   "e10_new": 3640,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 8830,
+   "raw_new_nosym": 3640,
+   "new_outcomes": 3640,
+   "states_with_new_outcome": 3640,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:ATRUE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(=\u2192/=)",
+   "line": "229",
+   "idx": "5",
+   "label": "SAFE-RELAX",
+   "e10_mut": 4474,
+   "e10_new": 344,
+   "e10_missing": 1060,
+   "outcome": "SURVIVED",
+   "distinct": 4474,
+   "raw_new_nosym": 344,
+   "new_outcomes": 344,
+   "states_with_new_outcome": 344,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "ROR(>\u2192\\geq)",
+   "line": "344",
+   "idx": "1",
+   "label": "SAFE-RELAX",
+   "e10_mut": 6018,
+   "e10_new": 828,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 6018,
+   "raw_new_nosym": 828,
+   "new_outcomes": 828,
+   "states_with_new_outcome": 828,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"rejected\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"rejected\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"rejected\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "LVR(TRUE\u2192FALSE)",
+   "line": "246",
+   "idx": "0",
+   "label": "SAFE-RELAX",
+   "e10_mut": 4358,
+   "e10_new": 344,
+   "e10_missing": 1176,
+   "outcome": "SURVIVED",
+   "distinct": 4358,
+   "raw_new_nosym": 344,
+   "new_outcomes": 344,
+   "states_with_new_outcome": 344,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "LVR(FALSE\u2192TRUE)",
+   "line": "229",
+   "idx": "1",
+   "label": "SAFE-RELAX",
+   "e10_mut": 4474,
+   "e10_new": 344,
+   "e10_missing": 1060,
+   "outcome": "SURVIVED",
+   "distinct": 4474,
+   "raw_new_nosym": 344,
+   "new_outcomes": 344,
+   "states_with_new_outcome": 344,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "229",
+   "idx": "20",
+   "label": "SAFE-RELAX",
+   "e10_mut": 4474,
+   "e10_new": 344,
+   "e10_missing": 1060,
+   "outcome": "SURVIVED",
+   "distinct": 4474,
+   "raw_new_nosym": 344,
+   "new_outcomes": 344,
+   "states_with_new_outcome": 344,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]",
+    "R[nodes:F(An1>A\"down\"),services:F(As1>R[remove:AFALSE,replicas:Aglobal]),tasks:S{R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:Aglobal,status:R[state:A\"new\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "358",
+   "idx": "34",
+   "label": "SAFE-RELAX",
+   "e10_mut": 3452,
+   "e10_new": 288,
+   "e10_missing": 2026,
+   "outcome": "SURVIVED",
+   "distinct": 3452,
+   "raw_new_nosym": 288,
+   "new_outcomes": 288,
+   "states_with_new_outcome": 288,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"shutdown\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"failed\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"shutdown\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"failed\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"shutdown\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"failed\"]]}]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "SwarmKit",
+   "op": "COI(P\u2192~P)",
+   "line": "344",
+   "idx": "70",
+   "label": "SAFE-RELAX",
+   "e10_mut": 5904,
+   "e10_new": 828,
+   "e10_missing": 114,
+   "outcome": "SURVIVED",
+   "distinct": 5904,
+   "raw_new_nosym": 828,
+   "new_outcomes": 828,
+   "states_with_new_outcome": 828,
+   "examples": [
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"rejected\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A1]),tasks:S{R[desired_state:A\"ready\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"remove\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"rejected\"]]}]",
+    "R[nodes:F(An1>A\"up\"),services:F(As1>R[remove:AFALSE,replicas:A0]),tasks:S{R[desired_state:A\"ready\",id:At1,node:An1,service:As1,slot:A1,status:R[state:A\"ready\"]],R[desired_state:A\"remove\",id:At2,node:An1,service:As1,slot:A1,status:R[state:A\"rejected\"]]}]"
+   ],
+   "valid": true
+  }
+ ]
+}

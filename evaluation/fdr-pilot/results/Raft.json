@@ -1,0 +1,133 @@
+{
+ "spec": "Raft",
+ "orig_states": 2041,
+ "orig_outcomes": 1425,
+ "mutants": [
+  {
+   "spec": "Raft",
+   "op": "ROR(=\u2192/=)",
+   "line": "79",
+   "idx": "13",
+   "label": "GENUINE-safety",
+   "e10_mut": 313,
+   "e10_new": 132,
+   "e10_missing": 1860,
+   "outcome": "SURVIVED",
+   "distinct": 313,
+   "raw_new_nosym": 132,
+   "new_outcomes": 132,
+   "states_with_new_outcome": 132,
+   "examples": [
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As2>Q<R[term:A3,value:Av1],R[term:A3,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As2>Q<>,As3>Q<R[term:A3,value:Av1],R[term:A3,value:Av1]>)]",
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A2,value:Av1]>,As2>Q<R[term:A3,value:Av1],R[term:A2,value:Av1]>,As3>Q<>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Raft",
+   "op": "COI(P\u2192~P)",
+   "line": "79",
+   "idx": "32",
+   "label": "GENUINE-safety",
+   "e10_mut": 313,
+   "e10_new": 132,
+   "e10_missing": 1860,
+   "outcome": "SURVIVED",
+   "distinct": 313,
+   "raw_new_nosym": 132,
+   "new_outcomes": 132,
+   "states_with_new_outcome": 132,
+   "examples": [
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As2>Q<R[term:A3,value:Av1],R[term:A3,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As2>Q<>,As3>Q<R[term:A3,value:Av1],R[term:A3,value:Av1]>)]",
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A2,value:Av1]>,As2>Q<R[term:A3,value:Av1],R[term:A2,value:Av1]>,As3>Q<>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Raft",
+   "op": "COI(P\u2192~P)",
+   "line": "94",
+   "idx": "28",
+   "label": "GENUINE-safety",
+   "e10_mut": 9763,
+   "e10_new": 7722,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 9763,
+   "raw_new_nosym": 7722,
+   "new_outcomes": 1950,
+   "states_with_new_outcome": 5112,
+   "examples": [
+    "R[log:F(As1>Q<R[term:A3,value:Av1]>,As2>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As2>Q<R[term:A3,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<R[term:A3,value:Av1]>,As2>Q<>,As3>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Raft",
+   "op": "ROR(=\u2192/=)",
+   "line": "133",
+   "idx": "8",
+   "label": "GENUINE-safety",
+   "e10_mut": 5383,
+   "e10_new": 5382,
+   "e10_missing": 2040,
+   "outcome": "SURVIVED",
+   "distinct": 5383,
+   "raw_new_nosym": 5382,
+   "new_outcomes": 1650,
+   "states_with_new_outcome": 1932,
+   "examples": [
+    "R[log:F(As1>Q<>,As2>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As3>Q<R[term:A3,value:Av1]>)]",
+    "R[log:F(As1>Q<R[term:A3,value:Av1]>,As2>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<>,As2>Q<R[term:A3,value:Av1]>,As3>Q<R[term:A2,value:Av1],R[term:A3,value:Av1]>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Raft",
+   "op": "ROR(=\u2192/=)",
+   "line": "139",
+   "idx": "10",
+   "label": "GENUINE-safety",
+   "e10_mut": 63248,
+   "e10_new": 62407,
+   "e10_missing": 1200,
+   "outcome": "SURVIVED",
+   "distinct": 63248,
+   "raw_new_nosym": 62407,
+   "new_outcomes": 34760,
+   "states_with_new_outcome": 59797,
+   "examples": [
+    "R[log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<>,As3>Q<>)]",
+    "R[log:F(As1>Q<>,As2>Q<R[term:A1,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<>,As2>Q<>,As3>Q<R[term:A1,value:Av1]>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "Raft",
+   "op": "COI(P\u2192~P)",
+   "line": "139",
+   "idx": "25",
+   "label": "GENUINE-safety",
+   "e10_mut": 63248,
+   "e10_new": 62407,
+   "e10_missing": 1200,
+   "outcome": "SURVIVED",
+   "distinct": 63248,
+   "raw_new_nosym": 62407,
+   "new_outcomes": 34760,
+   "states_with_new_outcome": 59797,
+   "examples": [
+    "R[log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<>,As3>Q<>)]",
+    "R[log:F(As1>Q<>,As2>Q<R[term:A1,value:Av1]>,As3>Q<>)]",
+    "R[log:F(As1>Q<>,As2>Q<>,As3>Q<R[term:A1,value:Av1]>)]"
+   ],
+   "valid": true
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "spec": "RaftMongo",
+ "orig_states": 38107,
+ "orig_outcomes": 20123,
+ "mutants": [
+  {
+   "spec": "RaftMongo",
+   "op": "ROR(=\u2192/=)",
+   "line": "87",
+   "idx": "8",
+   "label": "GENUINE-safety",
+   "e10_mut": 1327,
+   "e10_new": 720,
+   "e10_missing": 37500,
+   "outcome": "SURVIVED",
+   "distinct": 1327,
+   "raw_new_nosym": 720,
+   "new_outcomes": 528,
+   "states_with_new_outcome": 720,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A2,value:Av1]>,As2>Q<R[term:A2,value:Av1],R[term:A2,value:Av1]>,As3>Q<>)]",
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A2,value:Av1]>,As2>Q<>,As3>Q<R[term:A2,value:Av1],R[term:A2,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A2,value:Av1],R[term:A1,value:Av1]>,As3>Q<>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "COI(P\u2192~P)",
+   "line": "87",
+   "idx": "16",
+   "label": "GENUINE-safety",
+   "e10_mut": 1327,
+   "e10_new": 720,
+   "e10_missing": 37500,
+   "outcome": "SURVIVED",
+   "distinct": 1327,
+   "raw_new_nosym": 720,
+   "new_outcomes": 528,
+   "states_with_new_outcome": 720,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A2,value:Av1]>,As2>Q<R[term:A2,value:Av1],R[term:A2,value:Av1]>,As3>Q<>)]",
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A2,value:Av1]>,As2>Q<>,As3>Q<R[term:A2,value:Av1],R[term:A2,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A2,value:Av1],R[term:A1,value:Av1]>,As3>Q<>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "ROR(=\u2192/=)",
+   "line": "159",
+   "idx": "19",
+   "label": "GENUINE-safety",
+   "e10_mut": 40984,
+   "e10_new": 10365,
+   "e10_missing": 7488,
+   "outcome": "SURVIVED",
+   "distinct": 40984,
+   "raw_new_nosym": 10365,
+   "new_outcomes": 2358,
+   "states_with_new_outcome": 4770,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A1,term:A1],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1]>,As3>Q<>)]",
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<>,As3>Q<R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "COI(P\u2192~P)",
+   "line": "159",
+   "idx": "53",
+   "label": "GENUINE-safety",
+   "e10_mut": 40984,
+   "e10_new": 10365,
+   "e10_missing": 7488,
+   "outcome": "SURVIVED",
+   "distinct": 40984,
+   "raw_new_nosym": 10365,
+   "new_outcomes": 2358,
+   "states_with_new_outcome": 4770,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A1,term:A1],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1]>,As3>Q<>)]",
+    "R[commitPoint:F(As1>R[index:A0,term:A0],As2>R[index:A0,term:A0],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<>,As3>Q<R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A0,term:A0],As3>R[index:A0,term:A0]),log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "ROR(<\u2192\\leq)",
+   "line": "166",
+   "idx": "0",
+   "label": "GENUINE-safety",
+   "e10_mut": 39298,
+   "e10_new": 1191,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 39298,
+   "raw_new_nosym": 1191,
+   "new_outcomes": 264,
+   "states_with_new_outcome": 756,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A1,term:A1],As3>R[index:A2,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A2,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A2,term:A1],As2>R[index:A1,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "COI(P\u2192~P)",
+   "line": "167",
+   "idx": "12",
+   "label": "SAFE-RELAX",
+   "e10_mut": 38989,
+   "e10_new": 882,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 38989,
+   "raw_new_nosym": 882,
+   "new_outcomes": 219,
+   "states_with_new_outcome": 636,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A1,term:A1],As3>R[index:A2,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A2,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A2,term:A1],As2>R[index:A1,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "ROR(<\u2192>)",
+   "line": "168",
+   "idx": "1",
+   "label": "GENUINE-safety",
+   "e10_mut": 38989,
+   "e10_new": 882,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 38989,
+   "raw_new_nosym": 882,
+   "new_outcomes": 219,
+   "states_with_new_outcome": 636,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A1,term:A1],As3>R[index:A2,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A2,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A2,term:A1],As2>R[index:A1,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]"
+   ],
+   "valid": true
+  },
+  {
+   "spec": "RaftMongo",
+   "op": "COI(P\u2192~P)",
+   "line": "168",
+   "idx": "14",
+   "label": "GENUINE-safety",
+   "e10_mut": 38989,
+   "e10_new": 882,
+   "e10_missing": 0,
+   "outcome": "SURVIVED",
+   "distinct": 38989,
+   "raw_new_nosym": 882,
+   "new_outcomes": 219,
+   "states_with_new_outcome": 636,
+   "examples": [
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A1,term:A1],As3>R[index:A2,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A1,term:A1],As2>R[index:A2,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]",
+    "R[commitPoint:F(As1>R[index:A2,term:A1],As2>R[index:A1,term:A1],As3>R[index:A1,term:A1]),log:F(As1>Q<R[term:A1,value:Av1]>,As2>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>,As3>Q<R[term:A1,value:Av1],R[term:A1,value:Av1]>)]"
+   ],
+   "valid": true
+  }
+ ]
+}

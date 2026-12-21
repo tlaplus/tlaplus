@@ -1,0 +1,106 @@
+mutants 219 valid 219
+secondary check (no-symmetry specs): raw new == E10 new for 135 of 135
+behaviours 151 inconsistent groups 0
+
+== definition: primary
+  mutant level     n=219 true=130 false=89 | flags=122 false_flags=30 FDR=0.246 CP95_upper=0.318 | recall=0.708 FPR=0.337
+  behaviour level  n=151 true=85 false=66 | flags=80 false_flags=22 FDR=0.275 CP95_upper=0.369 | recall=0.682 FPR=0.333
+  spec-cluster bootstrap 95th pct of FDR (mutant level): 0.359
+
+== definition: strict (liveness gaps = false)
+  mutant level     n=219 true=99 false=120 | flags=122 false_flags=55 FDR=0.451 CP95_upper=0.529 | recall=0.677 FPR=0.458
+  behaviour level  n=151 true=68 false=83 | flags=80 false_flags=35 FDR=0.438 CP95_upper=0.536 | recall=0.662 FPR=0.422
+  spec-cluster bootstrap 95th pct of FDR (mutant level): 0.607
+
+per spec (primary): spec n flags false_flags missed_true
+  AcpSb               29  15   2   0
+  DijkstraMutex       17   9   0   6
+  FastPaxos            6   0   0   2
+  KRaft               13   2   0   7
+  KVsnap               4   0   0   0
+  KafkaReplication    14   3   3   3
+  MongoDynamicRaft    10   7   2   0
+  MongoStaticRaft      7   4   2   0
+  MultiPaxos          15  12   4   2
+  NbacgGuer01         22  15   0   5
+  Paxos                3   0   0   2
+  Percolator           3   3   3   0
+  Raft                 6   6   0   0
+  RaftMongo            8   8   1   0
+  StandardRaft        13   0   0   8
+  SwarmKit            23  23   7   0
+  TwoPhase             9   8   0   0
+  VSR                  8   6   5   1
+  ZenWithTerms         9   1   1   2
+
+false flags (primary):
+  AcpSb            SAFE-RELAX         COI(P→~P)              L265  new_outcomes=7 states=217
+  AcpSb            EQUIV              LVR(TRUE→FALSE)        L197  new_outcomes=26 states=98
+  KafkaReplication SAFE-RELAX         AOR(+→-)               L321  new_outcomes=383 states=50519
+  KafkaReplication SAFE-RELAX         ROR(=→/=)              L311  new_outcomes=2 states=54
+  KafkaReplication SAFE-RELAX         COI(P→~P)              L311  new_outcomes=2 states=54
+  MongoDynamicRaft SAFE-RELAX         ROR(/=→=)              L130  new_outcomes=1 states=1
+  MongoDynamicRaft SAFE-RELAX         COI(P→~P)              L130  new_outcomes=1 states=1
+  MongoStaticRaft  SAFE-RELAX         ROR(\in→\notin)        L123  new_outcomes=400 states=11511
+  MongoStaticRaft  SAFE-RELAX         COI(P→~P)              L123  new_outcomes=400 states=11511
+  MultiPaxos       SAFE-RELAX         ROR(=→/=)              L443  new_outcomes=130 states=635
+  MultiPaxos       SAFE-RELAX         COI(P→~P)              L443  new_outcomes=130 states=635
+  MultiPaxos       SAFE-RELAX         ROR(>→\geq)            L525  new_outcomes=1803 states=26197
+  MultiPaxos       SAFE-RELAX         COI(P→~P)              L534  new_outcomes=25 states=476
+  Percolator       SAFE-liveness-only SOR(\union→\intersect) L184  new_outcomes=376 states=20584
+  Percolator       SAFE-liveness-only SOR(\union→\)          L184  new_outcomes=376 states=20584
+  Percolator       SAFE-liveness-only ROR(=→/=)              L246  new_outcomes=3 states=271
+  RaftMongo        SAFE-RELAX         COI(P→~P)              L167  new_outcomes=219 states=636
+  SwarmKit         SAFE-RELAX         ROR(=→/=)              L229  new_outcomes=344 states=344
+  SwarmKit         SAFE-RELAX         ROR(>→\geq)            L344  new_outcomes=828 states=828
+  SwarmKit         SAFE-RELAX         LVR(TRUE→FALSE)        L246  new_outcomes=344 states=344
+  SwarmKit         SAFE-RELAX         LVR(FALSE→TRUE)        L229  new_outcomes=344 states=344
+  SwarmKit         SAFE-RELAX         COI(P→~P)              L229  new_outcomes=344 states=344
+  SwarmKit         SAFE-RELAX         COI(P→~P)              L358  new_outcomes=288 states=288
+  SwarmKit         SAFE-RELAX         COI(P→~P)              L344  new_outcomes=828 states=828
+  VSR              SAFE-RELAX         ROR(=→/=)              L413  new_outcomes=5 states=492
+  VSR              SAFE-RELAX         COI(P→~P)              L413  new_outcomes=5 states=492
+  VSR              SAFE-RELAX         LVR(FALSE→TRUE)        L388  new_outcomes=61 states=71220
+  VSR              SAFE-RELAX         ROR(\leq→\geq)         L423  new_outcomes=30 states=2818
+  VSR              SAFE-RELAX         AOR(%→\div)            L288  new_outcomes=59 states=9730
+  ZenWithTerms     SAFE-liveness-only SOR(\union→\intersect) L210  new_outcomes=68 states=14944
+
+missed true (primary):
+  DijkstraMutex    GENUINE-liveness   LVR(TRUE→FALSE)        L124
+  DijkstraMutex    GENUINE-liveness   ROR(=→/=)              L173
+  DijkstraMutex    GENUINE-liveness   COI(P→~P)              L173
+  DijkstraMutex    GENUINE-liveness   ROR(/=→=)              L118
+  DijkstraMutex    MODEL-ARTEFACT     LVR(TRUE→FALSE)        L174
+  DijkstraMutex    MODEL-ARTEFACT     LVR(TRUE→FALSE)        L179
+  FastPaxos        MODEL-ARTEFACT     ROR(=→/=)              L103
+  FastPaxos        MODEL-ARTEFACT     COI(P→~P)              L103
+  KRaft            GENUINE-safety     ROR(=→/=)              L310
+  KRaft            GENUINE-safety     COI(P→~P)              L310
+  KRaft            MODEL-ARTEFACT     ROR(\leq→<)            L309
+  KRaft            MODEL-ARTEFACT     ROR(\leq→\geq)         L309
+  KRaft            MODEL-ARTEFACT     COI(P→~P)              L309
+  KRaft            MODEL-ARTEFACT     LVR(TRUE→FALSE)        L375
+  KRaft            MODEL-ARTEFACT     ROR(>→\geq)            L248
+  KafkaReplication GENUINE-safety     SOR(\union→\intersect) L385
+  KafkaReplication MODEL-ARTEFACT     ROR(=→/=)              L412
+  KafkaReplication MODEL-ARTEFACT     COI(P→~P)              L412
+  MultiPaxos       MODEL-ARTEFACT     ROR(=→/=)              L491
+  MultiPaxos       MODEL-ARTEFACT     COI(P→~P)              L491
+  NbacgGuer01      GENUINE-safety     ROR(=→/=)              L117
+  NbacgGuer01      GENUINE-safety     LVR(TRUE→FALSE)        L117
+  NbacgGuer01      GENUINE-safety     COI(P→~P)              L117
+  NbacgGuer01      GENUINE-liveness   ROR(=→/=)              L90
+  NbacgGuer01      GENUINE-liveness   COI(P→~P)              L90
+  Paxos            MODEL-ARTEFACT     ROR(=→/=)              L123
+  Paxos            MODEL-ARTEFACT     COI(P→~P)              L146
+  StandardRaft     MODEL-ARTEFACT     ROR(=→/=)              L185
+  StandardRaft     MODEL-ARTEFACT     COI(P→~P)              L184
+  StandardRaft     MODEL-ARTEFACT     COI(P→~P)              L185
+  StandardRaft     MODEL-ARTEFACT     COI(P→~P)              L350
+  StandardRaft     MODEL-ARTEFACT     ROR(>→\geq)            L365
+  StandardRaft     MODEL-ARTEFACT     ROR(=→/=)              L410
+  StandardRaft     MODEL-ARTEFACT     COI(P→~P)              L408
+  StandardRaft     MODEL-ARTEFACT     COI(P→~P)              L410
+  VSR              GENUINE-safety     ROR(=→/=)              L729
+  ZenWithTerms     MODEL-ARTEFACT     ROR(=→/=)              L136
+  ZenWithTerms     MODEL-ARTEFACT     COI(P→~P)              L136

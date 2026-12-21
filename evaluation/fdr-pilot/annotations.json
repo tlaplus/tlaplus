@@ -1,0 +1,23 @@
+{
+ "_rule": "Outcome = interface with the environment: inputs (client requests, votes, failures, desired services/configs) and outputs (decisions, committed/replicated data, commit markers, client acks, applied state). Bookkeeping = everything else (messages, terms/ballots/epochs, roles, vote tallies, flags, counters, program counters unless pc encodes the decision/critical section). Patterns: dot-separated path, '*' = any function key; a pattern keeps the whole subtree below it.",
+ "_frozen": "2026-12-20, written before any projection was computed in this pilot. Annotator had seen the case-study labels in earlier work (not blind).",
+ "TwoPhase": ["rmState"],
+ "AcpSb": ["participant.*.vote", "participant.*.faulty", "participant.*.decision", "coordinator.faulty"],
+ "Raft": ["log"],
+ "RaftMongo": ["log", "commitPoint"],
+ "MongoStaticRaft": ["log", "committed"],
+ "MongoDynamicRaft": ["config", "configVersion", "configTerm"],
+ "StandardRaft": ["log", "commitIndex", "acked"],
+ "KRaft": ["log", "highWatermark", "acked"],
+ "KafkaReplication": ["replicaLog", "replicaState.*.hw"],
+ "VSR": ["rep_log", "rep_commit_number", "aux_client_acked"],
+ "Paxos": ["decision"],
+ "FastPaxos": ["decision"],
+ "MultiPaxos": ["observed", "node.*.kvalue", "node.*.commitUpTo", "node.*.insts.*.status", "node.*.insts.*.cmd"],
+ "KVsnap": ["store", "ops"],
+ "Percolator": ["key_data", "key_write", "client_state"],
+ "ZenWithTerms": ["lastCommittedConfiguration", "lastAcceptedTerm", "lastAcceptedVersion", "lastAcceptedValue", "lastAcceptedConfiguration"],
+ "SwarmKit": ["tasks", "services", "nodes"],
+ "DijkstraMutex": ["pc"],
+ "NbacgGuer01": ["pc", "someFail"]
+}
