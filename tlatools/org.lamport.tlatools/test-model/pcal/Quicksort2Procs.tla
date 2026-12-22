@@ -58,7 +58,7 @@ PermsOf(Arr) ==
   end algorithm
 *)
                     
-\* BEGIN TRANSLATION (chksum(pcal) = "2fcba02e" /\ chksum(tla) = "fd344bfd")
+\* BEGIN TRANSLATION (chksum(pcal) = "2fcba02e" /\ chksum(tla) = "4e7e5f19")
 VARIABLES pc, A, returnVal, stack, lo, hi, qlo, qhi, pivot, qlo2, qhi2, 
           pivot2
 
@@ -139,7 +139,9 @@ qs3 == /\ pc = "qs3"
 
 qs4 == /\ pc = "qs4"
        /\ /\ pivot' = Head(stack).pivot
+          /\ qhi' = Head(stack).qhi
           /\ qhi2' = qhi
+          /\ qlo' = Head(stack).qlo
           /\ qlo2' = pivot +1
           /\ stack' = << [ procedure |->  "QS2",
                            pc        |->  Head(stack).pc,
@@ -149,7 +151,7 @@ qs4 == /\ pc = "qs4"
                        \o Tail(stack)
        /\ pivot2' = 99
        /\ pc' = "2qs1"
-       /\ UNCHANGED << A, returnVal, lo, hi, qlo, qhi >>
+       /\ UNCHANGED << A, returnVal, lo, hi >>
 
 QS == qs1 \/ qs2 \/ qs3 \/ qs4
 
@@ -194,7 +196,9 @@ QS == qs1 \/ qs2 \/ qs3 \/ qs4
 2qs4 == /\ pc = "2qs4"
         /\ /\ pivot2' = Head(stack).pivot2
            /\ qhi' = qhi2
+           /\ qhi2' = Head(stack).qhi2
            /\ qlo' = pivot2 +1
+           /\ qlo2' = Head(stack).qlo2
            /\ stack' = << [ procedure |->  "QS",
                             pc        |->  Head(stack).pc,
                             pivot     |->  pivot,
@@ -203,7 +207,7 @@ QS == qs1 \/ qs2 \/ qs3 \/ qs4
                         \o Tail(stack)
         /\ pivot' = 99
         /\ pc' = "qs1"
-        /\ UNCHANGED << A, returnVal, lo, hi, qlo2, qhi2 >>
+        /\ UNCHANGED << A, returnVal, lo, hi >>
 
 QS2 == 2qs1 \/ 2qs2 \/ 2qs3 \/ 2qs4
 

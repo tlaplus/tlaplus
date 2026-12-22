@@ -32,7 +32,7 @@ Factorial Algorithm with 2 procedures
   end algorithm
 ***************************************************************************)
 
-\* BEGIN TRANSLATION (chksum(pcal) = "d9439ef1" /\ chksum(tla) = "a3f16e6a")
+\* BEGIN TRANSLATION (chksum(pcal) = "79e6285a" /\ chksum(tla) = "d8ec10ed")
 VARIABLES pc, result, stack, arg1, u, arg2, u2
 
 vars == << pc, result, stack, arg1, u, arg2, u2 >>
@@ -84,6 +84,7 @@ p12 == /\ pc = "p12"
                   /\ UNCHANGED << result, arg1, u >>
              ELSE /\ result' = result * arg2
                   /\ /\ arg1' = arg2 - 1
+                     /\ arg2' = Head(stack).arg2
                      /\ stack' = << [ procedure |->  "FactProc",
                                       pc        |->  Head(stack).pc,
                                       u         |->  u,
@@ -92,7 +93,6 @@ p12 == /\ pc = "p12"
                      /\ u2' = Head(stack).u2
                   /\ u' = 1
                   /\ pc' = "p1"
-                  /\ arg2' = arg2
 
 FactProc2 == p12
 
