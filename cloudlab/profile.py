@@ -77,7 +77,7 @@ pc.defineParameter("image", "Disk image", portal.ParameterType.IMAGE,
                    "urn:publicid:IDN+emulab.net+image+emulab-ops//UBUNTU22-64-STD")
 pc.defineParameter("repo", "Git repository (public, HTTPS)", portal.ParameterType.STRING,
                    "https://github.com/forselab/tlaplus-spec-transformer.git")
-pc.defineParameter("ref", "Branch, tag or commit to evaluate", portal.ParameterType.STRING, "eval-2027-frozen")
+pc.defineParameter("ref", "Branch, tag or commit to evaluate", portal.ParameterType.STRING, "transformer-develop")
 pc.defineParameter("slots", "TLC processes per worker (0 = one per core)", portal.ParameterType.INTEGER, 0)
 pc.defineParameter("heap", "Java heap per TLC process (MB)", portal.ParameterType.INTEGER, 1024,
                    longDescription="Measured need: at most 256 MB heap / 389 MB RSS (CrdbParallelCommits "

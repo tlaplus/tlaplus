@@ -48,11 +48,12 @@ the results, merges them per spec and writes the report. Files: [`cloudlab/profi
 
 ### 1. Prepare the code
 
-The cluster evaluates a pushed branch, tag or commit of this (public) repository:
+The cluster evaluates a pushed branch, tag or commit of this (public) repository; the profile's default is the
+`transformer-develop` branch. To pin a run to an exact commit, push a tag and set the profile's `ref` to it:
 
 ```bash
 git tag eval-2027-frozen          # the commit to evaluate
-git push origin <branch> eval-2027-frozen
+git push origin eval-2027-frozen
 ```
 
 ### 2. Create the experiment
@@ -65,7 +66,7 @@ git push origin <branch> eval-2027-frozen
    | workers | 4 | number of worker nodes *n* (the experiment has *n*+1 nodes) |
    | hwtype | `r6615` | node type for all nodes (Clemson, 32 cores, 192 GB; fallback `c6525-25g` at Utah). Use one type: timeouts are wall-clock |
    | image | Ubuntu 22.04 | disk image |
-   | repo, ref | this repository, `eval-2027-frozen` | what the master clones and evaluates |
+   | repo, ref | this repository, `transformer-develop` | what the master clones and evaluates (branch, tag or commit) |
    | slots | 0 | TLC processes per worker; 0 = one per core |
    | heap | 1024 | Java heap per TLC process in MB (measured need ≤ 256 MB) |
    | disk | 100 | scratch space per node at `/mydata`, GB |
