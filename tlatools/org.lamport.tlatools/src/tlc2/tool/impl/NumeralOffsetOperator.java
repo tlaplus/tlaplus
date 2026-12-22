@@ -1,7 +1,6 @@
 package tlc2.tool.impl;
 
 import java.lang.reflect.Field;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Hashtable;
@@ -76,11 +75,11 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
     public List<Mutation> enumerate(ModuleNode rootModule) {
         List<NumeralNode> sites = findMatchingSites(rootModule);
         if (sites.isEmpty()) return Collections.emptyList();
+        int[] ordinals = SiteOrder.lineOrdinals(sites, n -> n.getTreeNode().getLocation());
         List<Mutation> mutations = new ArrayList<>(sites.size());
         for (int i = 0; i < sites.size(); i++) {
             NumeralNode site = sites.get(i);
-            Location loc = site.getTreeNode() != null ? site.getTreeNode().getLocation() : null;
-            mutations.add(new NumeralMutation(i, site.val(), delta, loc));
+            mutations.add(new NumeralMutation(i, ordinals[i], site.val(), delta, site.getTreeNode().getLocation()));
         }
         return mutations;
     }
@@ -120,12 +119,15 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
                     if (nn.getTreeNode() == null) return;
                     Location loc = nn.getTreeNode().getLocation();
                     if (loc == null || !rootName.equals(loc.source())) return;
-                    if (delta > 0 || nn.val() != 0) {
-                        sites.add(nn);
-                    }
+                    // Skip literals SANY stores as BigInteger (val() is then not the value)
+                    // and offsets that would leave the int range.
+                    if (!nn.useVal()) return;
+                    if (delta > 0 ? nn.val() == Integer.MAX_VALUE : nn.val() == 0) return;
+                    sites.add(nn);
                 }
             }
         });
+        SiteOrder.sortBySource(sites, n -> n.getTreeNode().getLocation());
         return sites;
     }
 
@@ -139,7 +141,9 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
         int newValue = node.val() + delta;
         try {
             VALUE_FIELD.setInt(node, newValue);
-            BIG_VALUE_FIELD.set(node, BigInteger.valueOf(newValue));
+            // bigValue must stay null for int-range numerals: SANY/TLC treat a
+            // non-null bigValue as "too big for an int" (TLC_INTEGER_TOO_BIG).
+            BIG_VALUE_FIELD.set(node, null);
         } catch (IllegalAccessException e) {
             throw new RuntimeException("Cannot mutate NumeralNode via reflection: " + e.getMessage(), e);
         }
@@ -156,12 +160,16 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
      */
     final class NumeralMutation implements Mutation {
 
+        /** Position in the source-sorted site list of the same file; used to re-find the node. */
+        private final int listIndex;
+        /** Ordinal among this operator's sites on the same line; the reported key index. */
         private final int siteIndex;
         private final int originalValue;
         private final int delta;
         private final Location location;
 
-        NumeralMutation(int siteIndex, int originalValue, int delta, Location location) {
+        NumeralMutation(int listIndex, int siteIndex, int originalValue, int delta, Location location) {
+            this.listIndex = listIndex;
             this.siteIndex = siteIndex;
             this.originalValue = originalValue;
             this.delta = delta;
@@ -171,12 +179,12 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
         @Override
         public void apply(ModuleNode rootModule) {
             List<NumeralNode> sites = findMatchingSites(rootModule);
-            if (siteIndex >= sites.size()) {
+            if (listIndex >= sites.size()) {
                 throw new IllegalStateException(
-                        "Site index " + siteIndex + " out of range; fresh parse found "
+                        "Site " + listIndex + " out of range; fresh parse found "
                         + sites.size() + " site(s) for " + name());
             }
-            applyOffset(sites.get(siteIndex), delta);
+            applyOffset(sites.get(listIndex), delta);
         }
 
         @Override
@@ -197,6 +205,11 @@ public class NumeralOffsetOperator implements MutationOperator, SpecTransformer 
         @Override
         public int siteIndex() {
             return siteIndex;
+        }
+
+        @Override
+        public Location location() {
+            return location;
         }
     }
 }

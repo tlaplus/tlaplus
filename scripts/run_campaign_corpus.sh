@@ -209,9 +209,9 @@ PY
 if $FOLLOW_UP; then
   echo
   echo "Follow-up passes (EVALUATION.md): timeout re-runs, survivor state diff / witnesses / larger bound, kill vectors"
-  python3 scripts/evaluate.py --corpus "$CORPUS" timeouts "$RUN_DIR" ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"}
   ONLY_ARGS=()
   [[ -n "$ONLY" ]] && ONLY_ARGS=(--only "$ONLY")
+  python3 scripts/evaluate.py --corpus "$CORPUS" timeouts "$RUN_DIR" ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"}
   python3 scripts/evaluate.py --corpus "$CORPUS" survivors "$RUN_DIR" ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"}
   python3 scripts/evaluate.py --corpus "$CORPUS" killvec "$RUN_DIR" ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"}
   python3 scripts/evaluate.py --corpus "$CORPUS" report "$RUN_DIR" ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"}

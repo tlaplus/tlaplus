@@ -113,7 +113,7 @@ THEOREM Spec => Live
 
 StateConstraint ==
     \* Prevent the weights from halving towards infinity.
-    \A p \in Procs : weight[p].den <= 7
+    \A p \in Procs : weight[p].den <= 8
 
 Alias ==
     [
@@ -124,6 +124,12 @@ Alias ==
         msgs |-> [p \in { q \in Procs: msgs[q] # <<>>} 
                         |-> [ i \in 1..Len(msgs[p]) |-> PrettyPrint(msgs[p][i])]]
     ]
+
+
+\* --- Added for the mutation-testing corpus (see SOURCE.md) ---
+\* Corpus bound: upstream StateConstraint allows denominators <= 8 (29,016 states);
+\* the corpus model keeps the earlier bound <= 7 (308 states). Huang_large.cfg uses StateConstraint.
+CorpusStateConstraint == \A p \in Procs : weight[p].den <= 7
 
 ===============================================================================
 \* Modification History

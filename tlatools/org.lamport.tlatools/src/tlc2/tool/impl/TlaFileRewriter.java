@@ -38,6 +38,8 @@ public class TlaFileRewriter {
      */
     public static void rewrite(String tlaFilePath, String outputPath,
                                List<SpecTransformer> transformers) throws Exception {
+        // Accept the spec as TLC does: with or without the .tla suffix.
+        if (!tlaFilePath.endsWith(".tla")) tlaFilePath = tlaFilePath + ".tla";
         Path specPath = Paths.get(tlaFilePath).toAbsolutePath();
         String fileName = specPath.getFileName().toString();
         String moduleName = fileName.endsWith(".tla") ? fileName.substring(0, fileName.length() - 4) : fileName;
@@ -80,7 +82,9 @@ public class TlaFileRewriter {
                     + line.substring(edit.column + edit.oldText.length()));
         }
 
-        // Write the output file.
-        Files.write(Paths.get(outputPath), lines);
+        // Write the output file, creating its directory if needed.
+        Path out = Paths.get(outputPath).toAbsolutePath();
+        Files.createDirectories(out.getParent());
+        Files.write(out, lines);
     }
 }

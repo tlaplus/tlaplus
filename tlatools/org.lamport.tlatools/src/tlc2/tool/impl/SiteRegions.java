@@ -54,6 +54,11 @@ public final class SiteRegions {
     private final List<int[]> oracle = new ArrayList<>();
     private final List<int[]> config = new ArrayList<>();
     private final List<int[]> dead = new ArrayList<>();
+    /**
+     * Definitions reachable from both the behaviour roots and the judging side (checked
+     * properties, CONSTRAINT/ACTION_CONSTRAINT, SYMMETRY, VIEW).
+     */
+    private final List<int[]> shared = new ArrayList<>();
 
     public SiteRegions(ModuleNode rootModule, ModelConfig cfg) {
         final String rootName = rootModule.getName().toString();
@@ -65,11 +70,13 @@ public final class SiteRegions {
         List<SemanticNode> assumes = new ArrayList<>();
         for (AssumeNode a : rootModule.getAssumptions()) assumes.add(a);
         Set<OpDefNode> conf = closure(rootModule, confNames, assumes);
+        Set<OpDefNode> judging = judgingClosure(rootModule, cfg);
 
         for (OpDefNode d : rootModule.getOpDefs()) {
             Location loc = locOf(d);
             if (loc == null || !rootName.equals(loc.source())) continue;
             int[] r = range(loc);
+            if (beh.contains(d) && judging.contains(d)) shared.add(r);
             if (beh.contains(d)) behaviour.add(r);
             else if (orc.contains(d)) oracle.add(r);
             else if (conf.contains(d)) config.add(r);
@@ -101,12 +108,34 @@ public final class SiteRegions {
 
     // -------------------------------------------------------------------------
 
+    /**
+     * True if a mutation at the line lies in a definition used by both the behaviour and
+     * the judging side, so it would change the system and the oracle at the same time
+     * (see {@link OracleFreezer}).
+     */
+    public boolean isShared(int line) {
+        return in(shared, line);
+    }
+
     private static boolean in(List<int[]> ranges, int line) {
         for (int[] r : ranges) if (line >= r[0] && line <= r[1]) return true;
         return false;
     }
 
-    private static Set<OpDefNode> closure(ModuleNode root, Set<String> rootNames, List<SemanticNode> extraRoots) {
+    /** Names of the config's judging roots: checked properties and model-bounding operators. */
+    static Set<String> judgingRootNames(ModelConfig cfg) {
+        Set<String> n = vectNames(cfg.getInvariants(), cfg.getProperties(), cfg.getConstraints(),
+                cfg.getActionConstraints());
+        n.addAll(names(cfg.getSymmetry(), cfg.getView()));
+        return n;
+    }
+
+    /** Definitions reachable from the judging roots (any module). */
+    static Set<OpDefNode> judgingClosure(ModuleNode root, ModelConfig cfg) {
+        return closure(root, judgingRootNames(cfg), null);
+    }
+
+    static Set<OpDefNode> closure(ModuleNode root, Set<String> rootNames, List<SemanticNode> extraRoots) {
         Set<OpDefNode> reach = new HashSet<>();
         ArrayDeque<OpDefNode> work = new ArrayDeque<>();
         for (String n : rootNames) {

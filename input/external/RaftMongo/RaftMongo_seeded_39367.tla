@@ -1,17 +1,10 @@
 --------------------------------- MODULE RaftMongo_seeded_39367 ---------------------------------
 \* This is the formal specification for the Raft consensus algorithm in MongoDB
-\* Imported for the mutation-testing corpus from github.com/visualzhou/mongo-repl-tla
-\* RaftMongo.tla @ f40449bb2838c989e5836c45b2b7db95bf4d9599 ("Add
-\* LearnCommitPointWithTermCheck", the SERVER-39367 fix). Only addition: a bounding
-\* StateConstraint at the bottom (see SOURCE.md).
 
 EXTENDS Naturals, FiniteSets, Sequences, TLC
 
 \* The set of server IDs
 CONSTANTS Server
-
-\* The set of requests that can go into the log
-CONSTANTS Value
 
 \* Server states.
 \* Candidate is not used, but this is fine.
@@ -145,10 +138,9 @@ BecomePrimaryByMagic(i) ==
 
 \* ACTION
 \* Leader i receives a client request to add v to the log.
-ClientWrite(i, v) ==
+ClientWrite(i) ==
     /\ state[i] = Leader
-    /\ LET entry == [term  |-> globalCurrentTerm,
-                     value |-> v]
+    /\ LET entry == [term  |-> globalCurrentTerm]
            newLog == Append(log[i], entry)
        IN  log' = [log EXCEPT ![i] = newLog]
     /\ UNCHANGED <<serverVars>>
@@ -182,9 +174,22 @@ LearnCommitPointWithTermCheck(i, j) ==
 
 \* ACTION
 LearnCommitPointFromSyncSource(i, j) ==
-    /\ Len(log[i]) < Len(log[j])
-    /\ LastTerm(log[i]) = LogTerm(j, Len(log[i]))
+    /\ ENABLED AppendOplog(i, j)
     /\ LearnCommitPoint(i, j)
+
+\* ACTION
+LearnCommitPointFromSyncSourceNeverBeyondLastApplied(i, j) ==
+    \* From sync source
+    /\ ENABLED AppendOplog(i, j)
+    /\ CommitPointLessThan(i, j)
+    \* Never beyond last applied
+    /\ LET myCommitPoint ==
+            \* If they have the same term, commit point can be ahead.
+            IF commitPoint[j].term <= LastTerm(log[i])
+            THEN commitPoint[j]
+            ELSE [term |-> LastTerm(log[i]), index |-> Len(log[i])]
+       IN commitPoint' = [commitPoint EXCEPT ![i] = myCommitPoint]
+    /\ UNCHANGED <<electionVars, logVars>>
 
 \* ACTION
 AppendEntryAndLearnCommitPointFromSyncSource(i, j) ==
@@ -197,38 +202,98 @@ AppendEntryAndLearnCommitPointFromSyncSource(i, j) ==
     /\ commitPoint' = [commitPoint EXCEPT ![i] = commitPoint[j]]
     /\ UNCHANGED <<electionVars>>
 
+----
+AppendOplogAction ==
+    \E i,j \in Server : AppendOplog(i, j)
+
+RollbackOplogAction ==
+    \E i,j \in Server : RollbackOplog(i, j)
+
+BecomePrimaryByMagicAction ==
+    \E i \in Server : BecomePrimaryByMagic(i)
+
+ClientWriteAction ==
+    \E i \in Server : ClientWrite(i)
+
+LearnCommitPointAction ==
+    \E i, j \in Server : LearnCommitPoint(i, j)
+
+LearnCommitPointWithTermCheckAction ==
+    \E i, j \in Server : LearnCommitPointWithTermCheck(i, j)
+
+LearnCommitPointFromSyncSourceAction ==
+    \E i, j \in Server : LearnCommitPointFromSyncSource(i, j)
+
+LearnCommitPointFromSyncSourceNeverBeyondLastAppliedAction ==
+    \E i, j \in Server : LearnCommitPointFromSyncSourceNeverBeyondLastApplied(i, j)
+
+AppendEntryAndLearnCommitPointFromSyncSourceAction ==
+    \E i, j \in Server : AppendEntryAndLearnCommitPointFromSyncSource(i, j)
+
+----
+\* Properties to check
+
 RollbackBeforeCommitPoint(i) ==
     /\ \E j \in Server:
         /\ CanRollbackOplog(i, j)
     /\ \/ LastTerm(log[i]) < commitPoint[i].term
        \/ /\ LastTerm(log[i]) = commitPoint[i].term
           /\ Len(log[i]) <= commitPoint[i].index
+\* todo: clean up
 
 NeverRollbackBeforeCommitPoint == \A i \in Server: ~RollbackBeforeCommitPoint(i)
 
+\* Liveness check
+
+\* This isn't accurate for any infinite behavior specified by Spec, but it's fine
+\* for any finite behavior with the liveness we can check with the model checker.
+\* This is to check at any time, if two nodes' commit points are not the same, they
+\* will be the same eventually.
+\* This is checked after all possible rollback is done.
+CommitPointEventuallyPropagates ==
+    /\ \A i, j \in Server:
+        [](commitPoint[i] # commitPoint[j] ~>
+               <>(~ENABLED RollbackOplogAction => commitPoint[i] = commitPoint[j]))
+
 ----
 \* Defines how the variables may transition.
-Next == /\
-           \/ \E i,j \in Server : AppendOplog(i, j)
-           \/ \E i,j \in Server : RollbackOplog(i, j)
-           \/ \E i \in Server : BecomePrimaryByMagic(i)
-           \/ \E i \in Server, v \in Value : ClientWrite(i, v)
-           \/ AdvanceCommitPoint
-           \/ \E i, j \in Server : LearnCommitPoint(i, j)
-           \* \/ \E i, j \in Server : LearnCommitPointFromSyncSource(i, j)
-           \* \/ \E i, j \in Server : AppendEntryAndLearnCommitPointFromSyncSource(i, j)
-           \* \/ \E i, j \in Server : LearnCommitPointWithTermCheck(i, j)
+Next ==
+    \* --- Replication protocol
+    \/ AppendOplogAction
+    \/ RollbackOplogAction
+    \/ BecomePrimaryByMagicAction
+    \/ ClientWriteAction
+    \*
+    \* --- Commit point learning protocol
+    \/ AdvanceCommitPoint
+    \/ LearnCommitPointAction
+    \* \/ LearnCommitPointFromSyncSourceAction
+    \* \/ AppendEntryAndLearnCommitPointFromSyncSourceAction
+    \* \/ LearnCommitPointWithTermCheckAction
+    \* \/ LearnCommitPointFromSyncSourceNeverBeyondLastAppliedAction
 
-
-\* State constraint to bound the search (term and log length), added for the
-\* corpus so TLC terminates without an MC wrapper (README model: term <= 3;
-\* log length tightened from the README's 10 to 3 for mutation-run tractability).
-StateConstraint ==
-    /\ globalCurrentTerm <= 3
-    /\ \A i \in Server : Len(log[i]) <= 3
+Liveness ==
+    /\ SF_vars(AppendOplogAction)
+    /\ SF_vars(RollbackOplogAction)
+    \* A new primary should eventually write one entry.
+    /\ WF_vars(\E i \in Server : LastTerm(log[i]) # globalCurrentTerm /\ ClientWrite(i))
+    \* /\ WF_vars(ClientWriteAction)
+    \*
+    \* --- Commit point learning protocol
+    /\ WF_vars(AdvanceCommitPoint)
+    \* /\ WF_vars(LearnCommitPointAction)
+    /\ SF_vars(LearnCommitPointFromSyncSourceAction)
+    \* /\ SF_vars(AppendEntryAndLearnCommitPointFromSyncSourceAction)
+    \* /\ SF_vars(LearnCommitPointWithTermCheckAction)
+    \* /\ SF_vars(LearnCommitPointFromSyncSourceNeverBeyondLastAppliedAction)
 
 \* The specification must start with the initial state and transition according
 \* to Next.
-Spec == Init /\ [][Next]_vars
+Spec == Init /\ [][Next]_vars /\ Liveness
+
+
+\* --- Added for the mutation-testing corpus (see SOURCE.md) ---
+\* Bounds terms and log lengths (README model: terms <= 3, logs <= 10; logs tightened to 3).
+StateConstraint == globalCurrentTerm <= 3 /\ \A i \in Server : Len(log[i]) <= 3
 
 ===============================================================================

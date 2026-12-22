@@ -86,11 +86,10 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
     @Override
     public List<Mutation> enumerate(ModuleNode rootModule) {
         List<OpApplNode> sites = findMatchingSites(rootModule);
+        int[] ordinals = SiteOrder.lineOrdinals(sites, n -> n.getTreeNode().getLocation());
         List<Mutation> mutations = new ArrayList<>(sites.size());
         for (int i = 0; i < sites.size(); i++) {
-            OpApplNode site = sites.get(i);
-            Location loc = site.getTreeNode() != null ? site.getTreeNode().getLocation() : null;
-            mutations.add(new LorLandSwapMutation(i, loc));
+            mutations.add(new LorLandSwapMutation(i, ordinals[i], sites.get(i).getTreeNode().getLocation()));
         }
         return mutations;
     }
@@ -131,6 +130,7 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
                 }
             }
         });
+        SiteOrder.sortBySource(sites, n -> n.getTreeNode().getLocation());
         return sites;
     }
 
@@ -211,20 +211,23 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
      */
     private class LorLandSwapMutation implements Mutation {
 
-        /** Zero-based index in the list returned by {@link #findMatchingSites}. */
+        /** Position in the source-sorted site list of the same file; used to re-find the node. */
+        private final int listIndex;
+        /** Ordinal among this operator's sites on the same line; the reported key index. */
         private final int siteIndex;
 
         /** Location at enumeration time, used for {@link #describe()}. */
         private final Location location;
 
-        LorLandSwapMutation(int siteIndex, Location location) {
+        LorLandSwapMutation(int listIndex, int siteIndex, Location location) {
+            this.listIndex = listIndex;
             this.siteIndex = siteIndex;
             this.location  = location;
         }
 
         /**
          * Re-enumerates matching sites in the freshly parsed {@code rootModule}
-         * and applies the operator swap to the site at {@link #siteIndex}.
+         * and applies the operator swap to the site at {@link #listIndex}.
          *
          * <p>Re-enumeration is necessary because this instance was created from
          * an earlier parse; the {@code rootModule} passed here is a new object
@@ -233,19 +236,19 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
         @Override
         public void apply(ModuleNode rootModule) {
             List<OpApplNode> sites = findMatchingSites(rootModule);
-            if (siteIndex >= sites.size()) {
+            if (listIndex >= sites.size()) {
                 throw new IllegalStateException(
-                        "Site index " + siteIndex + " out of range; fresh parse found "
+                        "Site " + listIndex + " out of range; fresh parse found "
                         + sites.size() + " site(s) for " + name());
             }
-            sites.get(siteIndex).resetOperator(lookupTargetOp());
+            sites.get(listIndex).resetOperator(lookupTargetOp());
         }
 
         @Override
         public List<SpecTransformer.TextEdit> collectEdits(ModuleNode rootModule, List<String> lines) {
             List<OpApplNode> sites = findMatchingSites(rootModule);
-            if (siteIndex >= sites.size()) return Collections.emptyList();
-            return collectEditsForNode(sites.get(siteIndex), lines);
+            if (listIndex >= sites.size()) return Collections.emptyList();
+            return collectEditsForNode(sites.get(listIndex), lines);
         }
 
         @Override
@@ -265,6 +268,11 @@ public class LorLandSwapOperator implements SpecTransformer, MutationOperator {
         @Override
         public int siteIndex() {
             return siteIndex;
+        }
+
+        @Override
+        public Location location() {
+            return location;
         }
     }
 }

@@ -49,15 +49,14 @@ Flags:
 Swap all `\lor` → `\land` at once, model-check, and write the mutated spec to a file:
 
 ```bash
-mkdir -p output
 java -cp tlatools/org.lamport.tlatools/dist/tla2tools.jar tlc2.tool.TransformingTLC \
   --swap-op '\lor' '\land' \
-  --dump-transformed output/TwoPhase_mutated.tla \
-  -config input/TwoPhase.cfg input/TwoPhase
+  --dump-transformed /tmp/TwoPhase_mutated.tla \
+  -config input/TwoPhase.cfg input/TwoPhase.tla
 ```
 
 - `--dump-transformed <path>` — write the text-transformed spec to a `.tla` file
-- The `output/` directory must exist before running (not created automatically)
+- The spec argument may be given with or without `.tla`; missing parent directories of `<path>` are created
 
 ## Model check original spec
 

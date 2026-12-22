@@ -1,33 +1,30 @@
-# RaftMongo — provenance
+# RaftMongo: source
 
-NOT a corpus spec (new fixed spec created as the base of the SERVER-39367 seeded pair,
-because the corpus `input/external/Raft/Raft.tla` — the 2016 RaftMongo without
-commit points — contains no commit-point learning).
-
-- Original spec: https://github.com/visualzhou/mongo-repl-tla/blob/f40449bb2838c989e5836c45b2b7db95bf4d9599/RaftMongo.tla
-- Pinned commit: `f40449bb2838c989e5836c45b2b7db95bf4d9599` ("Add LearnCommitPointWithTermCheck",
-  2019-02-26) — the fix for SERVER-39367.
-- Buggy commit: `1b2f2b03e79ff01d4756da91e24ab95ec50bbdcf` ("Add NeverRollbackBeforeCommitPoint
-  (SERVER-39367)"), whose `Next` contains `LearnCommitPoint(i, j)` (no term check).
-- Author: Siyuan Zhou (visualzhou). License: no LICENSE file in the repository (GitHub API
-  reports none); included for research use with attribution.
-- Vendored modules: none (EXTENDS Naturals, FiniteSets, Sequences, TLC only).
+- **Upstream:** https://github.com/visualzhou/mongo-repl-tla/blob/7ea53f733112267522f7a72290bdc709fed09b35/RaftMongo.tla
+  (repository HEAD `7ea53f7`, 2019-11-23; the file was last changed in `5fd666d`, 2019-03-04).
+  Author: Siyuan Zhou (MongoDB). The repository has no LICENSE file; imported for research use, attributed.
+- **Imported:** 2026-12-21, replacing the earlier corpus copy pinned at `f40449b` (2019-02-26, "Add
+  LearnCommitPointWithTermCheck", the SERVER-39367 fix). Changes from that pin to HEAD: the `Value`
+  constant and the log-entry payload were removed, `LearnCommitPointFromSyncSource` (and a new
+  `...NeverBeyondLastApplied` variant) are written with `ENABLED AppendOplog(i, j)`, per-action wrappers
+  were added, and a liveness section (`CommitPointEventuallyPropagates`, `Liveness`) was added to `Spec`.
+  The checked safety properties (`NeverRollbackCommitted`, `NeverRollbackBeforeCommitPoint`) are unchanged.
+- **Related corpus spec:** `input/external/Raft/` is an older, simplified copy of the same model (see its
+  `SOURCE.md`).
 
 ## Modifications
 
-- Module name unchanged (`RaftMongo`; the corpus copy of the older version is named `Raft`).
-- Added a header comment and, at the bottom, `StateConstraint ==
-  globalCurrentTerm <= 3 /\ \A i \in Server : Len(log[i]) <= 3` (README model: 3 nodes,
-  term <= 3, logs <= 10; log length tightened to 3: 38,107 distinct states, ~5 s with
-  `-workers 1`; with <= 4 it is 177,334 states / ~30 s).
-- Everything else, including the commented-out alternative actions in `Next`, is verbatim.
-- Config `RaftMongo.cfg`: `Server = {s1, s2, s3}`, `Value = {v1}`, model values for
-  Follower/Candidate/Leader/Nil; `INVARIANT NeverRollbackCommitted`,
-  `INVARIANT NeverRollbackBeforeCommitPoint`; `CONSTRAINT StateConstraint`;
-  `CHECK_DEADLOCK FALSE`.
+- `RaftMongo.tla`: appended, before the closing `====`,
+  `StateConstraint == globalCurrentTerm <= 3 /\ \A i \in Server : Len(log[i]) <= 3`
+  (README model: 3 nodes, terms <= 3, logs <= 10; log length tightened to 3). Everything else is verbatim.
+- `RaftMongo.cfg` (corpus config): `Server = {s1, s2, s3}`, model values for Follower/Candidate/Leader/Nil;
+  `INVARIANT NeverRollbackCommitted`, `INVARIANT NeverRollbackBeforeCommitPoint`; `CONSTRAINT StateConstraint`;
+  `CHECK_DEADLOCK FALSE`. `Value` was removed (no longer a constant upstream). The liveness conjunct of
+  `Spec` is not checked (invariant-only oracle).
 
-## Seeded variant
+Baseline (TLC, corpus config): pass, 42,034 distinct states (the `f40449b` copy: 38,107).
 
-- `RaftMongo_seeded_39367.tla` / `.cfg`: in `Next`, `LearnCommitPoint(i, j)` is
-  re-enabled and `LearnCommitPointWithTermCheck(i, j)` commented out (the inverse of the
-  1b2f2b03 -> f40449bb change to `Next`).
+## Seeded bug
+
+The SERVER-39367 bug (`RaftMongo-39367`) was seeded into the `f40449b` version; its record and diff are in
+`input/SEEDED_BUGS.md`. It is re-seeded into this version where applicable.

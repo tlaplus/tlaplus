@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 
 import tla2sany.semantic.ModuleNode;
+import tla2sany.st.Location;
 
 /**
  * A single, targeted mutation of a parsed TLA+ specification.
@@ -67,5 +68,10 @@ public interface Mutation {
      */
     default int siteIndex() {
         return -1;
+    }
+
+    /** Source location of this mutation site, or {@code null} if unknown. */
+    default Location location() {
+        return null;
     }
 }

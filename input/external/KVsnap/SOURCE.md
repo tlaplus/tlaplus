@@ -1,42 +1,26 @@
-# KVsnap (snapshot-isolation key-value store, PlusCal)
+# KVsnap: source
 
-## Origin
+- **Upstream:** https://github.com/tlaplus/Examples/blob/59fd4c8af32d7e4d6787a5547a8955a0e0aa893e/specifications/KeyValueStore/KVsnap.tla (tlaplus/Examples @ `59fd4c8af`, 2026-12-14).
+- **Imported:** 2026-12-21 (re-import replacing the earlier copy from tlaplus/tlaplus `test-model` / `general/performance`).
+- **License:** tlaplus/Examples: MIT. Vendored CommunityModules: MIT. Vendored tlaplus/tlapm library modules: see the tlapm `LICENSE`.
 
-- Root spec: https://github.com/tlaplus/Examples/blob/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/KeyValueStore/KVsnap.tla
-- Model wrapper: https://github.com/tlaplus/Examples/blob/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/KeyValueStore/MCKVsnap.tla
-  and https://github.com/tlaplus/Examples/blob/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/KeyValueStore/MCKVsnap.cfg
-- Helper modules (vendored, unmodified):
-  - `Util.tla`, `ClientCentric.tla` from
-    https://github.com/tlaplus/Examples/tree/0e32a039a4286cc3e1b0f70c00eaff3178d49f85/specifications/KeyValueStore
-  - `Functions.tla`, `Folds.tla` (needed by `Util.tla`) from
-    https://github.com/tlaplus/CommunityModules/tree/1805e9d5e1cef05d74806309fb87788e69b48f26/modules
-    (byte-identical to the copies already vendored in `input/external/Huang/`).
-- Repository: `tlaplus/Examples`, branch `master`, pinned commit
-  `0e32a039a4286cc3e1b0f70c00eaff3178d49f85`. Authors: Murat Demirbas,
-  Andrew Helwer; `ClientCentric`/`Util` by Tim Soethout (adapted).
+## Files
 
-## License
+| module | source |
+|---|---|
+| `ClientCentric.tla` | tlaplus/Examples@59fd4c8 specifications/KeyValueStore/ClientCentric.tla |
+| `Folds.tla` | tlaplus/CommunityModules@1208ecf modules/Folds.tla |
+| `Functions.tla` | tlaplus/CommunityModules@1208ecf modules/Functions.tla |
+| `KVsnap.tla` | tlaplus/Examples@59fd4c8 specifications/KeyValueStore/KVsnap.tla |
+| `Util.tla` | tlaplus/Examples@59fd4c8 specifications/KeyValueStore/Util.tla |
 
-MIT License (`tlaplus/Examples` `LICENSE.md`: "All these TLA+ examples are
-licensed under the MIT License"). CommunityModules: MIT License. Imported for
-research use only.
+All files are byte-identical to the source unless listed under Modifications.
 
 ## Modifications
 
-- `KVsnap.tla` (PlusCal source and translation otherwise unchanged; not
-  re-translated):
-  - Removed the PlusCal-generated `Termination` liveness definition and the
-    unchecked `Serialization` definition (expected to fail due to write skew;
-    commented out in the upstream cfg). Neither is checked by the
-    invariant-only oracle.
-- `KVsnap.cfg` replaces `MCKVsnap.cfg` (the `MCKVsnap` wrapper is no longer
-  used; it only added `TxIdSymmetric` and the debug-only `BaitInv`):
-  - `Key = {k1, k2}`, `TxId = {t1, t2}` (upstream 3 transactions),
-    `NoVal = NoVal`.
-  - Invariants `TypeOK`, `SnapshotIsolation` (unchanged). Dropped
-    `PROPERTIES Termination` and `BaitInv`.
-  - Dropped `SYMMETRY TxIdSymmetric`: not needed at 2 transactions
-    (2,098 distinct states, ~1 s single-worker). Upstream bounds with symmetry:
-    32,293 distinct states, ~12-19 s single-worker (~140 s without symmetry);
-    the 3-transaction model killed exactly the same ROR mutants.
-  - Added `CHECK_DEADLOCK FALSE` and a header comment.
+Root module `KVsnap.tla`:
+- None.
+
+Corpus config `input/external/KVsnap/KVsnap.cfg` (and `input/external/KVsnap/KVsnap_large.cfg`): written for the corpus (invariant-only oracle, model bounds); unchanged by the re-import.
+
+Baseline (TLC, corpus config): pass, 2098 distinct states; large config: pass, 60418 distinct states.

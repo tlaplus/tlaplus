@@ -403,7 +403,10 @@ def cmd_survivors(a):
         out = os.path.join(d, "survivors.csv")
         if a.force or not os.path.exists(out):
             print(f"[{name}] state diff on {len(surv)} survivor(s)")
-            run_engine(spec["tla"], spec["cfg"], out, select=sel, extra=["--state-diff"],
+            extra = ["--state-diff"]
+            if spec.get("observables"):
+                extra += ["--observables", ";".join(spec["observables"])]
+            run_engine(spec["tla"], spec["cfg"], out, select=sel, extra=extra,
                        timeout=timeout, workdir=d, log=os.path.join(d, "survivors.log"))
 
         if spec.get("witnesses"):
@@ -458,7 +461,7 @@ def cmd_survivors(a):
                 dp = os.path.join(d, "survivors.csv")
                 diff = {key(r): r for r in read_csv(dp)} if os.path.exists(dp) else {}
                 cand = [r for r in surv if (r.get("region") or "behaviour") == "behaviour"
-                        and survivor_class(r, diff, None, None) in ("expanding", "state_equivalent", "unclassified")]
+                        and survivor_class(r, diff, None, None) in EXPANDING + ("state_equivalent", "unclassified")]
                 lsel = os.path.join(d, "large.select.csv")
                 write_csv(lsel, cand)
                 print(f"[{name}] larger bound {spec['cfg_large']} for {len(cand)} survivor(s)")
@@ -573,7 +576,18 @@ def survivor_class(r, diff, witness, large):
         return "state_equivalent"
     if new == 0:
         return "restricting"
+    # With an outcome annotation (corpus `observables`), split by whether the mutant
+    # reaches a projected outcome the original never reaches (EVALUATION.md, section 4).
+    outcomes = int_or(d.get("outcomes_new"))
+    if outcomes > 0:
+        return "expanding_outcome"
+    if outcomes == 0:
+        return "expanding_bookkeeping"
     return "expanding"
+
+
+# Survivor classes that reach new states (gap candidates before outcome triage).
+EXPANDING = ("expanding", "expanding_outcome", "expanding_bookkeeping")
 
 
 LADDER = [
@@ -623,7 +637,55 @@ def pct(n, d):
     return 100.0 * n / d if d else float("nan")
 
 
-def analyse_spec(name, d):
+# Type invariants by naming convention (TypeOK, PaxosTypeOK, TypeInv, TypeInvariant(s));
+# a corpus entry can list them explicitly in `type_invariants`.
+TYPE_INVARIANT = re.compile(r"Type(OK|Ok|Inv|Invariants?)$")
+
+
+def type_invariants(name, corpus):
+    spec = (corpus or {}).get(name) or {}
+    if "type_invariants" in spec:
+        return set(spec["type_invariants"])
+    return {i for i in spec.get("invariants", []) if TYPE_INVARIANT.search(i)}
+
+
+def type_kill_counts(rows, matrix, types):
+    """Safety kills attributed to type invariants (EVALUATION.md, section 3).
+
+    `type_only`: the full kill vector (-continue pass) contains only type invariants.
+    `type_first`: TLC's first reported violation is a type invariant (an upper bound on
+    type-only kills where no kill vector was computed)."""
+    c = Counter()
+    for r in rows:
+        if kind_of(r) != "safety":
+            continue
+        c["safety"] += 1
+        if (r.get("violated") or "") in types:
+            c["type_first"] += 1
+        vec = matrix.get(key(r)) if matrix else None
+        if vec:
+            c["vector"] += 1
+            if vec <= types:
+                c["type_only"] += 1
+    return dict(c)
+
+
+def freeze_counts(rows, meta):
+    """Oracle-freezing summary (EVALUATION.md, section 4): shared mutants and how they ran."""
+    c = Counter()
+    for r in rows:
+        if r.get("shared") != "true":
+            continue
+        c["shared"] += 1
+        if r.get("frozen") == "true":
+            c["frozen"] += 1
+            k = kind_of(r)
+            c["killed" if k in KILL_KINDS else "survived" if r["outcome"] == "SURVIVED" else "other"] += 1
+    status = (meta.get("oracle_freeze") or {}).get("status", "n/a (pre-freezing run)")
+    return {"status": status, **dict(c)}
+
+
+def analyse_spec(name, d, corpus=None):
     rows = effective_rows(d)
     meta_p = os.path.join(d, "campaign.csv.meta.json")
     meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {}
@@ -672,6 +734,7 @@ def analyse_spec(name, d):
 
     matrix = kill_matrix(d)
     sub = subsumption(matrix) if matrix else None
+    types = type_invariants(name, corpus)
     ladder = ladder_from(counts)
     per_op = defaultdict(Counter)
     for r in rows:
@@ -693,6 +756,8 @@ def analyse_spec(name, d):
         "followups": {"state_diff": diff is not None, "witness": witness is not None,
                       "large": large is not None, "killvec": matrix is not None},
         "subsumption": sub, "per_operator": {k: dict(v) for k, v in per_op.items()},
+        "type_invariants": sorted(types), "type_kills": type_kill_counts(rows, matrix, types),
+        "oracle_freeze": freeze_counts(rows, meta),
     }
 
 
@@ -701,7 +766,8 @@ def fmt(x):
 
 
 def cmd_report(a):
-    specs = [analyse_spec(n, d) for n, d in spec_dirs(a.run_dir, a.only)]
+    corpus = load_corpus(a.corpus)
+    specs = [analyse_spec(n, d, corpus) for n, d in spec_dirs(a.run_dir, a.only)]
     if not specs:
         sys.exit("no campaign.csv found under " + a.run_dir)
     L = []
@@ -737,7 +803,7 @@ def cmd_report(a):
 
     L.append("## 3. Survivor taxonomy\n")
     classes = ["dead", "config", "oracle_slack", "state_equivalent", "restricting", "small_scope",
-               "expanding", "unclassified"]
+               "expanding", "expanding_outcome", "expanding_bookkeeping", "unclassified"]
     L.append("| spec | survived | " + " | ".join(classes) + " | lost ≥1 goal | lost all goals |")
     L.append("|---|---:|" + "---:|" * len(classes) + "---:|---:|")
     totc = Counter()
@@ -751,9 +817,13 @@ def cmd_report(a):
              "a survivor that can no longer reach one has lost protocol behaviour that no safety "
              "invariant can observe.\n")
     L.append("`state_equivalent` and `restricting` survivors cannot be killed by any state invariant "
-             "(their reachable states are a subset of the original's); `expanding` survivors reach new "
-             "states without violating an invariant and are the candidates for manual equivalence "
-             "classification (`sample`). `unclassified` = follow-up pass not run or timed out.\n")
+             "(their reachable states are a subset of the original's); `expanding*` survivors reach new "
+             "states without violating an invariant. For specs with an outcome annotation (corpus "
+             "`observables`) they are split: `expanding_outcome` reaches a projected outcome the original "
+             "never reaches (oracle-gap candidate), `expanding_bookkeeping` changes only bookkeeping state "
+             "(likely a safe relaxation); without an annotation they stay `expanding`. These are the "
+             "candidates for manual classification (`sample`). `unclassified` = follow-up pass not run "
+             "or timed out.\n")
 
     L.append("## 4. Deduplication and subsumption (per-invariant kill vectors)\n")
     L.append("| spec | killed | kill vectors computed | killable | distinct kill vectors | subsuming | per-invariant subsuming score |")
@@ -787,7 +857,38 @@ def cmd_report(a):
                  + f" | {fmt(pct(c['killed'], c['killed'] + c['survived']))} |")
     L.append("\n(`killed` = violation kills only; `dead_region` mutants are also counted in their outcome column.)\n")
 
-    L.append("## 6. Follow-up passes present\n")
+    L.append("## 6. Kills by type invariants\n")
+    L.append("| spec | type invariants | safety kills | first violation a type invariant | kill vectors | type-only (vector) | type-only share of vectors |")
+    L.append("|---|---|---:|---:|---:|---:|---:|")
+    tk = Counter()
+    for s in specs:
+        t = s["type_kills"]
+        tk.update(t)
+        L.append(f"| {s['spec']} | {', '.join(s['type_invariants']) or '—'} | {t.get('safety', 0)} | {t.get('type_first', 0)} | "
+                 f"{t.get('vector', 0)} | {t.get('type_only', 0)} | {fmt(pct(t.get('type_only', 0), t.get('vector', 0)))} |")
+    L.append(f"| **total** | | {tk['safety']} | {tk['type_first']} | {tk['vector']} | {tk['type_only']} | "
+             f"{fmt(pct(tk['type_only'], tk['vector']))} |\n")
+    L.append("A type-only kill violates no invariant other than the type invariant(s): a genuine but weak "
+             "kill (e.g. a domain constant widened beyond the declared type). `type-only` uses the full kill "
+             "vector of the `-continue` pass; `first violation` is an upper bound for mutants without one. "
+             "Type invariants are matched by name (`Type(OK|Inv|Invariant(s))`) unless the corpus entry lists "
+             "`type_invariants`.\n")
+
+    L.append("## 7. Oracle freezing (shared definitions)\n")
+    L.append("| spec | status | shared mutants | run frozen | killed | survived | other |")
+    L.append("|---|---|---:|---:|---:|---:|---:|")
+    fz = Counter()
+    for s in specs:
+        f = s["oracle_freeze"]
+        fz.update({k: v for k, v in f.items() if k != "status"})
+        L.append(f"| {s['spec']} | {f['status']} | {f.get('shared', 0)} | {f.get('frozen', 0)} | {f.get('killed', 0)} | "
+                 f"{f.get('survived', 0)} | {f.get('other', 0)} |")
+    L.append(f"| **total** | | {fz['shared']} | {fz['frozen']} | {fz['killed']} | {fz['survived']} | {fz['other']} |\n")
+    L.append("Mutants in definitions used by both the behaviour and the judging side are checked against "
+             "a frozen copy of the original oracle (`EVALUATION.md` section 4, `DECISIONS.md`). `shared` "
+             "mutants not run frozen mean freezing was off or unsupported (see status).\n")
+
+    L.append("## 8. Follow-up passes present\n")
     L.append("| spec | state diff | witness | larger bound | kill vectors | symmetry |")
     L.append("|---|---|---|---|---|---|")
     for s in specs:
@@ -1209,18 +1310,19 @@ def main():
     p = sub.add_parser("report", help="score ladder, taxonomy, subsumption, per-operator")
     p.add_argument("run_dir"); p.add_argument("--only", nargs="*")
     p.add_argument("--out"); p.add_argument("--print", action="store_true")
+    p.add_argument("--corpus", default=os.path.join(REPO, "configs/corpus.json"))
     p.set_defaults(fn=cmd_report)
 
     p = sub.add_parser("sample", help="stratified survivor sample for manual equivalence labels")
     p.add_argument("run_dir"); p.add_argument("--only", nargs="*")
     p.add_argument("--n", type=int, default=100); p.add_argument("--seed", type=int, default=20261102)
-    p.add_argument("--classes", nargs="*", default=["expanding", "unclassified"])
+    p.add_argument("--classes", nargs="*", default=list(EXPANDING) + ["unclassified"])
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_sample)
 
     p = sub.add_parser("agreement", help="Cohen's kappa, Wilson CI, equivalent-adjusted score")
     p.add_argument("labels"); p.add_argument("--run")
-    p.add_argument("--classes", nargs="*", default=["expanding", "unclassified"])
+    p.add_argument("--classes", nargs="*", default=list(EXPANDING) + ["unclassified"])
     p.set_defaults(fn=cmd_agreement)
 
     p = sub.add_parser("determinism", help="re-run a sample of mutants and compare verdicts")
@@ -1241,7 +1343,7 @@ def main():
 
     p = sub.add_parser("inspect", help="markdown listing of survivors for qualitative analysis")
     p.add_argument("run_dir"); p.add_argument("--only", nargs="*"); p.add_argument("--out")
-    p.add_argument("--classes", nargs="*", default=["expanding", "small_scope", "oracle_slack"])
+    p.add_argument("--classes", nargs="*", default=list(EXPANDING) + ["small_scope", "oracle_slack"])
     p.set_defaults(fn=cmd_inspect)
 
     p = sub.add_parser("stats", help="statistical tests over a per-spec score table")

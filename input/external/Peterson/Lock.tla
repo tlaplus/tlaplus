@@ -5,7 +5,7 @@
 (* The proof for mutual exclusion is also detailed.                          *)
 (*****************************************************************************)
 
-EXTENDS Integers
+EXTENDS Integers, TLAPS
 
 (*
 --algorithm Lock{
@@ -81,6 +81,39 @@ LockInv ==
 
 -------------------------------------------------------------------------------
 
-WaitingLeadsToCS == (pc[1] = "l1") ~> (pc[1] = "cs")
+LEMMA Typing == Spec => []TypeOK
+  <1>1. Init => TypeOK
+    BY DEF Init, TypeOK
+  <1>2. [Next]_vars /\ TypeOK => TypeOK'
+    BY DEF TypeOK, vars, Next, proc, l0, l1, cs, l2
+  <1>3. QED 
+    BY <1>1, <1>2, PTL DEF Spec
+
+THEOREM MutualExclusion == Spec => []LockInv
+  <1> USE DEF LockInv, lockcs
+  <1>1. Init => LockInv
+    BY DEF Init, ProcSet
+  <1>2. [Next]_vars /\ TypeOK /\ LockInv => LockInv'
+    <2> SUFFICES ASSUME [Next]_vars /\ TypeOK /\ LockInv
+                 PROVE LockInv'
+      OBVIOUS
+    <2>1. ASSUME NEW self \in 1..2, l0(self)
+          PROVE LockInv'
+      BY <2>1 DEF l0, ProcSet, TypeOK
+    <2>2. ASSUME NEW self \in 1..2, l1(self)
+          PROVE LockInv'
+      BY <2>2 DEF l1, ProcSet, TypeOK
+    <2>3. ASSUME NEW self \in 1..2, cs(self)
+          PROVE LockInv'
+      BY <2>3 DEF cs, ProcSet, TypeOK
+    <2>4. ASSUME NEW self \in 1..2, l2(self)
+          PROVE LockInv'
+      BY <2>4 DEF l2, ProcSet, TypeOK
+    <2>5. CASE UNCHANGED vars 
+      BY <2>5 DEF vars
+    <2>6. QED
+      BY <2>1, <2>2, <2>3, <2>4, <2>5 DEF Next, vars, proc
+  <1>3. QED
+    BY <1>1, <1>2, Typing, PTL DEF Spec
 
 ===============================================================================

@@ -162,12 +162,6 @@ THEOREM TPSpec => []TPTypeOK
 (***************************************************************************)
 TC == INSTANCE TCommit 
 
-\* Local aliases so a TLC .cfg can name the instance-qualified refinement
-\* properties (TLC config files cannot reference TC!Name directly). Used by the
-\* E1 monotonicity ladder (configs/e1_monotonicity/).
-TCConsistentInv == TC!TCConsistent
-TCSpecProp == TC!TCSpec
-
 THEOREM TPSpec => TC!TCSpec
   (*************************************************************************)
   (* This theorem asserts that the specification TPSpec of the Two-Phase   *)
@@ -179,4 +173,11 @@ THEOREM TPSpec => TC!TCSpec
 (* RMs, a configuration with 50816 reachable states, in a little over a    *)
 (* minute on a 1 GHz PC.                                                   *)
 (***************************************************************************)
+
+\* --- Added for the mutation-testing corpus (see SOURCE.md) ---
+\* Local aliases so a TLC .cfg can name the instance-qualified refinement properties
+\* (TLC config files cannot reference TC!Name directly). Used by configs/e1_monotonicity/.
+TCConsistentInv == TC!TCConsistent
+TCSpecProp == TC!TCSpec
+
 =============================================================================

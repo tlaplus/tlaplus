@@ -1,6 +1,6 @@
 {
  "version": 1,
- "description": "Real-fault ground truth: historical TLA+ specification bugs re-introduced into copies of the current corpus specs (<Module>_seeded[_tag].tla, one fault per file, otherwise identical to the fixed spec). 'fixed' = the corpus spec + corpus cfg; 'seeded' = the buggy copy + a discovery cfg that reproduces how the bug was found (module-agnostic, so it also runs against the fixed spec). fault_class 'model' = bug in the system behaviour, 'oracle' = bug in the checked property. evidence A = buggy and fixing commits retrievable; B = buggy design shipped/documented upstream; C = reconstructed from a description. 'expected' overrides the default expected discovery verdicts (fixed: pass). 'expensive' = discovery run exceeds the default budget. Evaluated by scripts/evaluate.py faults (EVALUATION.md section 6).",
+ "description": "Real-fault ground truth: historical TLA+ specification bugs re-introduced into copies of the current corpus specs (<Module>_seeded[_tag].tla, one fault per file, otherwise identical to the fixed spec). 'fixed' = the corpus spec + corpus cfg; 'seeded' = the buggy copy + a discovery cfg that reproduces how the bug was found (module-agnostic, so it also runs against the fixed spec). fault_class 'model' = bug in the system behaviour, 'oracle' = bug in the checked property. evidence A = buggy and fixing commits retrievable; B = buggy design shipped/documented upstream; C = reconstructed from a description. 'expected' overrides the default expected discovery verdicts (fixed: pass). 'expensive' = discovery run exceeds the default budget. Evaluated by scripts/evaluate.py faults (EVALUATION.md section 6). Re-seeded 2026-12-21 after the corpus specs were updated to their latest upstream versions; see reseeding_2026_12_21 per fault and input/SEEDED_BUGS.md.",
  "faults": [
   {
    "id": "Huang-idleldr",
@@ -25,16 +25,26 @@
    "description": "IdleLdr has no guard active[Leader], so it is always enabled (a stutter step once the leader is idle)",
    "discovery": "Merz, 'Deadlock upon termination': with deadlock checking on (upstream cfg default at the time), termination should show up as a deadlock but did not",
    "diff_summary": "IdleLdr: removed conjunct '/\\ active[Leader]'",
-   "verification": {
+   "notes": "Reversed signal: in the fixed spec, termination is a deadlock state (the intended behaviour), and the seeded spec hides it. There is no liveness difference, because WF_vars(IdleLdr) needs a change to vars. Seeded cfg = corpus cfg + CHECK_DEADLOCK TRUE. Upstream later added CHECK_DEADLOCK FALSE. Detection signal is inverted: under the discovery cfg the FIXED spec deadlocks at termination (intended) and the seeded spec does not; evaluate.py treats a verdict that differs from the fixed spec's as detection.",
+   "expected": {
+    "fixed_seeded_cfg": "deadlock",
+    "seeded_seeded_cfg": "pass"
+   },
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 308 distinct, 0.8s",
     "seeded_corpus_cfg": "pass, 308 distinct (2587 generated vs 2433), 0.8s",
     "fixed_seeded_cfg": "deadlock (Init -> IdleLdr; trace length 2), 0.6s",
     "seeded_seeded_cfg": "pass, 308 distinct, 0.8s"
    },
-   "notes": "Reversed signal: in the fixed spec, termination is a deadlock state (the intended behaviour), and the seeded spec hides it. There is no liveness difference, because WF_vars(IdleLdr) needs a change to vars. Seeded cfg = corpus cfg + CHECK_DEADLOCK TRUE. Upstream later added CHECK_DEADLOCK FALSE. Detection signal is inverted: under the discovery cfg the FIXED spec deadlocks at termination (intended) and the seeded spec does not; evaluate.py treats a verdict that differs from the fixed spec's as detection.",
-   "expected": {
-    "fixed_seeded_cfg": "deadlock",
-    "seeded_seeded_cfg": "pass"
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec diff applied cleanly; cfg rebuilt from the new corpus cfg)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 308 distinct",
+     "seeded_corpus_cfg": "pass, 308 distinct",
+     "fixed_seeded_cfg": "deadlock, 29 distinct",
+     "seeded_seeded_cfg": "pass, 308 distinct"
+    },
+    "note": "Verdicts match the original seeding."
    }
   },
   {
@@ -60,13 +70,23 @@
    "description": "Terminated ignores the leader (its active flag and inbox), so Safe is too weak",
    "discovery": "Merz, while aligning the spec with the EWD termination-detection specs (code review)",
    "diff_summary": "Terminated: '\\A p \\in Procs :' -> '\\A p \\in Procs \\ {Leader} :'",
-   "verification": {
+   "notes": "Only Terminated is ported. Safe/Live are kept in our current form; reconstructing the old invariant Safe was not needed. Oracle demo: mutant M1 = Idle(p) guard '/\\ active[p]' -> '/\\ TRUE' (an idle process sends a zero-weight message to the leader). It needs an extra bound Len(msgs[p])<=3; 1382 states. Corpus TypeOK: pass. Fixed oracle: Safe violated (lasso of 5 states). Seeded oracle, Safe only: pass (missed). Full seeded cfg: Live violated, because a weaker Terminated makes Live stronger. So the fault is masked in Safe but not across the whole cfg.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 308 distinct, 0.9s",
     "seeded_corpus_cfg": "pass, 308 distinct, 0.9s",
     "fixed_seeded_cfg": "pass (TypeOK, Safe, Live), 308 distinct, 1.0s",
     "seeded_seeded_cfg": "pass, 308 distinct, 1.0s"
    },
-   "notes": "Only Terminated is ported. Safe/Live are kept in our current form; reconstructing the old invariant Safe was not needed. Oracle demo: mutant M1 = Idle(p) guard '/\\ active[p]' -> '/\\ TRUE' (an idle process sends a zero-weight message to the leader). It needs an extra bound Len(msgs[p])<=3; 1382 states. Corpus TypeOK: pass. Fixed oracle: Safe violated (lasso of 5 states). Seeded oracle, Safe only: pass (missed). Full seeded cfg: Live violated, because a weaker Terminated makes Live stronger. So the fault is masked in Safe but not across the whole cfg."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec diff applied cleanly; cfg rebuilt from the new corpus cfg)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 308 distinct",
+     "seeded_corpus_cfg": "pass, 308 distinct",
+     "fixed_seeded_cfg": "pass, 308 distinct",
+     "seeded_seeded_cfg": "pass, 308 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "Huang-vacuous",
@@ -91,13 +111,23 @@
    "description": "Safe stated as []TerminationDetected => []Terminated, which is vacuous because TerminationDetected is false initially",
    "discovery": "Merz, 'Strengthen Safe' (review right after fb420b8)",
    "diff_summary": "Safe: '[](TerminationDetected => []Terminated)' -> '[]TerminationDetected => []Terminated'",
-   "verification": {
+   "notes": "Oracle demo with the same mutant M1: fixed oracle -> Safe violated (lasso of 5 states). Seeded oracle -> pass under both Safe-only and Safe+Live (1382 states). Corpus TypeOK also misses M1.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 308 distinct, 1.0s",
     "seeded_corpus_cfg": "pass, 308 distinct, 0.9s",
     "fixed_seeded_cfg": "pass (TypeOK, Safe, Live), 308 distinct, 1.0s",
     "seeded_seeded_cfg": "pass, 308 distinct, 1.2s"
    },
-   "notes": "Oracle demo with the same mutant M1: fixed oracle -> Safe violated (lasso of 5 states). Seeded oracle -> pass under both Safe-only and Safe+Live (1382 states). Corpus TypeOK also misses M1."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec diff applied cleanly; cfg rebuilt from the new corpus cfg)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 308 distinct",
+     "seeded_corpus_cfg": "pass, 308 distinct",
+     "fixed_seeded_cfg": "pass, 308 distinct",
+     "seeded_seeded_cfg": "pass, 308 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "AbaAsynByz-guard",
@@ -122,13 +152,23 @@
    "description": "BecomeByzantine is enabled in any pc (EC/RD/AC), so a sender that turns Byzantine is counted twice (nSnt* + nByz)",
    "discovery": "Manual review by J. Widder while answering a modelling question in issue #80 (fix in PR #81). No failing check is mentioned.",
    "diff_summary": "BecomeByzantine: removed conjunct '/\\ \\/ pc[i] = \"V1\" \\/ pc[i] = \"V0\"'; comment reverted to the pre-fix one-liner",
-   "verification": {
+   "notes": "No property in the module exposes it: Unforg needs a correct sender first, and Corr/Agreement still hold. TypeOK's ranges are relative to nSnt*+nByz. Exposing it needs a counting-abstraction invariant (e.g. nSntE = |{i: pc[i] in {EC,RD,AC}}|), which is not in the module and could not be added. Extra unbounded runs: seeded TypeOK-only pass, 50,807,401 states (8 min, 4 workers); fixed under the full upstream liveness cfg pass, 5,843,977 states. The seeded full liveness run was killed by memory pressure at 9.09M states (~25 min); its 5 periodic liveness checks found nothing. PostCondition line numbers shift by 4 (PostCondition is unused).",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 13633 distinct, 2.3s",
     "seeded_corpus_cfg": "pass, 19821 distinct, 2.7s",
     "fixed_seeded_cfg": "pass (TypeOK + Unforg_Ltl, StateConstraint), 13633 distinct, 1.7s",
     "seeded_seeded_cfg": "pass, 19821 distinct, 1.9s"
    },
-   "notes": "No property in the module exposes it: Unforg needs a correct sender first, and Corr/Agreement still hold. TypeOK's ranges are relative to nSnt*+nByz. Exposing it needs a counting-abstraction invariant (e.g. nSntE = |{i: pc[i] in {EC,RD,AC}}|), which is not in the module and could not be added. Extra unbounded runs: seeded TypeOK-only pass, 50,807,401 states (8 min, 4 workers); fixed under the full upstream liveness cfg pass, 5,843,977 states. The seeded full liveness run was killed by memory pressure at 9.09M states (~25 min); its 5 periodic liveness checks found nothing. PostCondition line numbers shift by 4 (PostCondition is unused)."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec and cfg diffs applied cleanly)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 13633 distinct",
+     "seeded_corpus_cfg": "pass, 19821 distinct",
+     "fixed_seeded_cfg": "pass, 13633 distinct",
+     "seeded_seeded_cfg": "pass, 19821 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "AbaAsynByz-fairness",
@@ -153,14 +193,24 @@
    "description": "Weak fairness includes receiving Byzantine messages, which forces Byzantine processes to cooperate (fairness too strong)",
    "discovery": "A. Tonkikh, review of the liveness setup ('Fix liveness checking')",
    "diff_summary": "Spec and Spec0 WF: 'Receive(self, FALSE)' -> 'Receive(self, TRUE)'",
-   "verification": {
+   "notes": "Too slow for <=60s: N=4,T=1,F=1 is the smallest legal model, and a constraint would make the liveness check vacuous. Spec0 was buggy in the same way before the fix (7a6aa9c2 completed it), so both were reverted. Masking demo: mutant Decide 'nRcvdR[i] >= guardR2' -> '>'. Fixed fairness: Corr_Ltl violated (37 states + stuttering, 3,603,049 states, 12 min). Seeded fairness: pass (3,603,049 states, 11.6 min).",
+   "expensive": true,
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 13633 distinct, 2.3s",
     "seeded_corpus_cfg": "pass, 13633 distinct, 1.9s",
     "fixed_seeded_cfg": "pass (TypeOK, Unforg_Ltl, Corr_Ltl, Agreement_Ltl; no constraint), 5,843,977 distinct, 14m54s (-workers 4)",
     "seeded_seeded_cfg": "pass, 5,843,977 distinct, 14m35s (-workers 4)"
    },
-   "notes": "Too slow for <=60s: N=4,T=1,F=1 is the smallest legal model, and a constraint would make the liveness check vacuous. Spec0 was buggy in the same way before the fix (7a6aa9c2 completed it), so both were reverted. Masking demo: mutant Decide 'nRcvdR[i] >= guardR2' -> '>'. Fixed fairness: Corr_Ltl violated (37 states + stuttering, 3,603,049 states, 12 min). Seeded fairness: pass (3,603,049 states, 11.6 min).",
-   "expensive": true
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec and cfg diffs applied cleanly)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 13633 distinct",
+     "seeded_corpus_cfg": "pass, 13633 distinct",
+     "fixed_seeded_cfg": "pass, 5,843,977 distinct, 21m43s (-workers 4, 2026-12-21)",
+     "seeded_seeded_cfg": "pass, 5,843,977 distinct, 20m07s (-workers 4, 2026-12-21)"
+    },
+    "note": "Discovery cfg run to completion on 2026-12-21; all four verdicts and state counts match the original seeding."
+   }
   },
   {
    "id": "BcastByz-fairness",
@@ -185,13 +235,23 @@
    "description": "Weak fairness in Spec covers receipt from any sender, including Byzantine ones",
    "discovery": "A. Tonkikh, same review as the AbaAsynByz fairness fix",
    "diff_summary": "Spec WF: 'ReceiveFromCorrectSender(self)' -> 'ReceiveFromAnySender(self)'",
-   "verification": {
+   "notes": "The corpus cfg uses SpecNoBcast, which has no fairness, so the fault cannot show there. Masking demo: mutant UponAcceptSentBefore '>= N - T' -> '> N - T'. Fixed fairness: CorrLtl and RelayLtl violated (5 states + stuttering, 4s). Seeded fairness: pass (4288 states, 5.6s). Corpus cfg: pass.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 45 distinct, 1.0s",
     "seeded_corpus_cfg": "pass, 45 distinct, 1.0s",
     "fixed_seeded_cfg": "pass (upstream bcastByz.cfg: N=4,T=1,F=1, Spec, TypeOK, FCConstraints, CorrLtl, RelayLtl, UnforgLtl), 14424 distinct, 38s",
     "seeded_seeded_cfg": "pass, 14424 distinct, 40s"
    },
-   "notes": "The corpus cfg uses SpecNoBcast, which has no fairness, so the fault cannot show there. Masking demo: mutant UponAcceptSentBefore '>= N - T' -> '> N - T'. Fixed fairness: CorrLtl and RelayLtl violated (5 states + stuttering, 4s). Seeded fairness: pass (4288 states, 5.6s). Corpus cfg: pass."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec and cfg diffs applied cleanly)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 45 distinct",
+     "seeded_corpus_cfg": "pass, 45 distinct",
+     "fixed_seeded_cfg": "pass, 14424 distinct",
+     "seeded_seeded_cfg": "pass, 14424 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "KVsnap-emptywk",
@@ -216,13 +276,23 @@
    "description": "'SUBSET Key \\ {}' removes nothing, so empty write sets are allowed",
    "discovery": "Author review (Demirbas); no failing check",
    "diff_summary": "wk domain 'SUBSET Key \\ { {} }' -> 'SUBSET Key \\ {}' in both the PlusCal comment (l.49) and the translation (l.105)",
-   "verification": {
+   "notes": "No invariant difference, but behaviour does change (state counts above). 3 txns (upstream bounds, no symmetry, 4 workers): fixed 189,664 vs seeded 367,711 states, both pass. The seeded cfg has the same content as the corpus cfg. a73562a changed rk, not wk, so it was not ported.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 2098 distinct, 2.5s",
     "seeded_corpus_cfg": "pass, 3400 distinct, 3.1s",
     "fixed_seeded_cfg": "pass, 2098 distinct, 2.1s",
     "seeded_seeded_cfg": "pass, 3400 distinct, 2.6s"
    },
-   "notes": "No invariant difference, but behaviour does change (state counts above). 3 txns (upstream bounds, no symmetry, 4 workers): fixed 189,664 vs seeded 367,711 states, both pass. The seeded cfg has the same content as the corpus cfg. a73562a changed rk, not wk, so it was not ported."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 by hand: upstream now writes (SUBSET Key) \\ { {} }; seeded wk domain (SUBSET Key) \\ {} at the same two places",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 2098 distinct",
+     "seeded_corpus_cfg": "pass, 3400 distinct",
+     "fixed_seeded_cfg": "pass, 2098 distinct",
+     "seeded_seeded_cfg": "pass, 3400 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "SimpleAllocator-fairness",
@@ -247,13 +317,23 @@
    "description": "Client return fairness is too weak: resources must be returned only after the whole request is satisfied",
    "discovery": "Documented in the spec (Merz): SimpleAllocator2 => ClientsWillObtain / InfOftenSatisfied 'do not hold'",
    "diff_summary": "SimpleAllocator: 'WF_vars(Return(c, alloc[c]))' -> 'WF_vars(unsat[c] = {} /\\ Return(c, alloc[c]))'",
-   "verification": {
+   "notes": "Seeded Spec equals SimpleAllocator2, which is left unchanged. No SYMMETRY, because it is unsound with liveness.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 400 distinct, 1.0s",
     "seeded_corpus_cfg": "pass, 400 distinct, 1.0s",
     "fixed_seeded_cfg": "pass (TypeInvariant, ResourceMutex, ClientsWillReturn, ClientsWillObtain, InfOftenSatisfied), 400 distinct, 2.1s",
     "seeded_seeded_cfg": "property violated: ClientsWillObtain and InfOftenSatisfied; 6 states + stuttering; 400 distinct, 2.6s"
    },
-   "notes": "Seeded Spec equals SimpleAllocator2, which is left unchanged. No SYMMETRY, because it is unsound with liveness."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to tlaplus/Examples@59fd4c8 (spec diff applied cleanly; cfg rebuilt from the new corpus cfg)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 400 distinct",
+     "seeded_corpus_cfg": "pass, 400 distinct",
+     "fixed_seeded_cfg": "pass, 400 distinct",
+     "seeded_seeded_cfg": "property ClientsWillObtain and InfOftenSatisfied, 400 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "CrdbParallelCommits-54130",
@@ -278,13 +358,23 @@
    "description": "Pipelined-write check loop never shrinks to_check (\\union instead of \\), so the committer cannot leave StageWritesAndRecordLoop by itself",
    "discovery": "Found by chance (issue #54130) in a modified model (fair committer, no 'unsuccessful consensus' skip, no preventers): TLC reported a violation of liveness ImplicitCommitLeadsToExplicitCommit via a QueryPipelinedWrite/StageWritesAndRecordLoop infinite loop",
    "diff_summary": "QueryPipelinedWrite (PlusCal line 231 and translation line 615): to_check \\ {key} -> to_check \\union {key} (translation: (to_check \\union {key}))",
-   "verification": {
+   "notes": "The seeded cfg keeps the corpus oracle (TypeInvariants, AckImpliesCommit, PlusCal asserts) and adds CHECK_DEADLOCK TRUE, as in the upstream Toolbox model. The discovery check can't go in a module-agnostic cfg: ImplicitCommitLeadsToExplicitCommit was removed on import, the committer is not fair, and PREVENTERS must be non-empty. Out-of-band wrapper (scratch dir session-state/files/seedwork/pcwrap, EXTENDS each module, 1 worker except as noted): (a) committer-only Next + WF(committer): seeded VIOLATES ImplicitCommitLeadsToExplicitCommit and <>(pc[committer]=\"Done\") (11-state lasso, back to state 10; 536 distinct); fixed passes (810 distinct). (b) Corpus Spec + WF(committer), properties Termination and ImplicitCommitLeadsToExplicitCommit, no symmetry, 4 workers: both PASS (fixed 1,252,240 distinct, 78s; seeded 828,662 distinct, 101s). Fair preventers always finalise the record and resolve the intents, which masks the bug. The only observable effect under the corpus model is a smaller reachable state space (427,880 vs 645,391). PCal/TLA hash comments left unchanged.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 645,391 distinct, 8s",
     "seeded_corpus_cfg": "pass, 427,880 distinct, 6s (NOT detected)",
     "fixed_seeded_cfg": "pass, 645,391 distinct, 8s",
     "seeded_seeded_cfg": "pass, 427,880 distinct, 6s (NOT detected)"
    },
-   "notes": "The seeded cfg keeps the corpus oracle (TypeInvariants, AckImpliesCommit, PlusCal asserts) and adds CHECK_DEADLOCK TRUE, as in the upstream Toolbox model. The discovery check can't go in a module-agnostic cfg: ImplicitCommitLeadsToExplicitCommit was removed on import, the committer is not fair, and PREVENTERS must be non-empty. Out-of-band wrapper (scratch dir session-state/files/seedwork/pcwrap, EXTENDS each module, 1 worker except as noted): (a) committer-only Next + WF(committer): seeded VIOLATES ImplicitCommitLeadsToExplicitCommit and <>(pc[committer]=\"Done\") (11-state lasso, back to state 10; 536 distinct); fixed passes (810 distinct). (b) Corpus Spec + WF(committer), properties Termination and ImplicitCommitLeadsToExplicitCommit, no symmetry, 4 workers: both PASS (fixed 1,252,240 distinct, 78s; seeded 828,662 distinct, 101s). Fair preventers always finalise the record and resolve the intents, which masks the bug. The only observable effect under the corpus model is a smaller reachable state space (427,880 vs 645,391). PCal/TLA hash comments left unchanged."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 645391 distinct",
+     "seeded_corpus_cfg": "pass, 427880 distinct",
+     "fixed_seeded_cfg": "pass, 645391 distinct",
+     "seeded_seeded_cfg": "pass, 427880 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "CrdbParallelCommits-37866",
@@ -309,13 +399,23 @@
    "description": "When a pre-commit QueryIntent misses an intent that recovery already resolved, the committer restarts unconditionally instead of first checking the txn record (QueryTxn), and later finds the record unexpectedly COMMITTED",
    "discovery": "Upstream modelled pipelined writes plus concurrent intent resolution (74c36e5); running the Toolbox model fired a PlusCal assertion (StageRecord: record already committed); fixed in 8dc06b6",
    "diff_summary": "QueryPipelinedWrite intent-missing branch: 'if record.status \\in {pending,staging} then attempt+1; goto BeginTxnEpoch elsif aborted goto EndCommitter elsif committed goto AckClient end if' -> 'attempt := attempt + 1; goto BeginTxnEpoch' (PlusCal comment, padded with 14 '\\*' lines so assert line numbers stay valid; TLA+ ELSE branch -> /\\ attempt' = attempt + 1 /\\ pc' = [pc EXCEPT ![\"committer\"] = \"BeginTxnEpoch\"])",
-   "verification": {
+   "notes": "Trace: implicit commit -> preventer p1 recovers, commits and resolves intents -> committer QueryIntent misses -> new epoch -> StageRecord asserts. Matches the upstream commit message. The seeded cfg equals the corpus bounds plus CHECK_DEADLOCK TRUE (the upstream model had deadlock checking on).",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 645,391 distinct, 8s",
     "seeded_corpus_cfg": "assertion failure 'Failure of assertion at line 303, column 15.' (StageRecord, record committed), 109,905 distinct at stop, 2s, trace 23 states",
     "fixed_seeded_cfg": "pass, 645,391 distinct, 8s",
     "seeded_seeded_cfg": "assertion failure line 303, 109,905 distinct, 2s, trace 23 states"
    },
-   "notes": "Trace: implicit commit -> preventer p1 recovers, commits and resolves intents -> committer QueryIntent misses -> new epoch -> StageRecord asserts. Matches the upstream commit message. The seeded cfg equals the corpus bounds plus CHECK_DEADLOCK TRUE (the upstream model had deadlock checking on)."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 645391 distinct",
+     "seeded_corpus_cfg": "assert, 109905 distinct",
+     "fixed_seeded_cfg": "pass, 645391 distinct",
+     "seeded_seeded_cfg": "assert, 109905 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "ZenWithTerms-34",
@@ -340,13 +440,23 @@
    "description": "Leader may apply a Commit between sending its next PublishRequest and its own PublishResponse, so that request carries a stale commConf and is committed without a quorum of it",
    "discovery": "TLC counterexample to the new invariant CommitHasQuorumVsPreviousCommittedConfiguration on the Toolbox model (3 nodes, term 1, version 2), reported in PR #34",
    "diff_summary": "HandleCommit: removed conjunct /\\ (electionWon[n] => lastAcceptedVersion[n] = lastPublishedVersion[n])",
-   "verification": {
+   "notes": "The counterexample needs ~13 messages. The seeded cfg drops the CONSTRAINT and overrides Terms = {0, 1} instead (cfg definition override); 2 nodes suffice (initialConfiguration {n1}, reconfig to {n2}, version 2 committed with only n2's response). All ten corpus invariants checked; 1 worker. 3 nodes not needed (not tried). For scale: Terms {0,1,2} with no constraint is 2,341,095 distinct (fixed, 8 workers, 164s).",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 128,831 distinct, 24s",
     "seeded_corpus_cfg": "pass, 128,831 distinct (790,938 vs 790,906 generated), 24s (NOT detected: the <=8-message bound is too tight)",
     "fixed_seeded_cfg": "pass, 40,173 distinct, 8s",
     "seeded_seeded_cfg": "invariant CommitHasQuorumVsPreviousCommittedConfiguration violated, 23,823 distinct at stop, 4s, trace 15 states"
    },
-   "notes": "The counterexample needs ~13 messages. The seeded cfg drops the CONSTRAINT and overrides Terms = {0, 1} instead (cfg definition override); 2 nodes suffice (initialConfiguration {n1}, reconfig to {n2}, version 2 committed with only n2's response). All ten corpus invariants checked; 1 worker. 3 nodes not needed (not tried). For scale: Terms {0,1,2} with no constraint is 2,341,095 distinct (fixed, 8 workers, 164s)."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 128831 distinct",
+     "seeded_corpus_cfg": "pass, 128831 distinct",
+     "fixed_seeded_cfg": "pass, 40173 distinct",
+     "seeded_seeded_cfg": "invariant CommitHasQuorumVsPreviousCommittedConfiguration, 23823 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "ZenWithTerms-32",
@@ -371,13 +481,23 @@
    "description": "HandlePublishResponse without the electionWon[n] guard (could in principle run on a non-leader after a reboot)",
    "discovery": "Conceptual hardening (commit message: 'might still happen on a non-leader if the leader was just rebooted'); no counterexample reported",
    "diff_summary": "HandlePublishResponse: removed conjunct /\\ electionWon[n]",
-   "verification": {
+   "notes": "NO OBSERVABLE DIFFERENCE. A non-leader always has lastPublishedVersion = 0 (reset on StartJoin/Restart; SingleNodeInvariant), while every PublishResponse has version >= 1, so m.version = lastPublishedVersion[n] already implies electionWon[n]. The same holds upstream at the buggy commit. Extra run with Terms {0,1,2}, no constraint, 8 workers: fixed and seeded both 13,297,454 generated / 2,341,095 distinct (164s / 263s). The seeded cfg uses the same widened bounds as #34.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 128,831 distinct, 24s",
     "seeded_corpus_cfg": "pass, 128,831 distinct, 790,906 generated (identical), 25s",
     "fixed_seeded_cfg": "pass, 40,173 distinct, 7s",
     "seeded_seeded_cfg": "pass, 40,173 distinct, 229,818 generated (identical), 8s"
    },
-   "notes": "NO OBSERVABLE DIFFERENCE. A non-leader always has lastPublishedVersion = 0 (reset on StartJoin/Restart; SingleNodeInvariant), while every PublishResponse has version >= 1, so m.version = lastPublishedVersion[n] already implies electionWon[n]. The same holds upstream at the buggy commit. Extra run with Terms {0,1,2}, no constraint, 8 workers: fixed and seeded both 13,297,454 generated / 2,341,095 distinct (164s / 263s). The seeded cfg uses the same widened bounds as #34."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 128831 distinct",
+     "seeded_corpus_cfg": "pass, 128831 distinct",
+     "fixed_seeded_cfg": "pass, 40173 distinct",
+     "seeded_seeded_cfg": "pass, 40173 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "FPaxos-decided",
@@ -402,13 +522,23 @@
    "description": "Decided(v) quantifies universally over ballots, so Safety (at most one decided value) is nearly vacuous",
    "discovery": "Our own finding during corpus analysis; never reported or fixed upstream (main still has \\A)",
    "diff_summary": "Decided(v): \\E b \\in Ballot: Agreed(v,b) (fixed, corpus corrected) -> \\A b \\in Ballot: Agreed(v,b) (seeded = upstream)",
-   "verification": {
+   "notes": "Corpus FPaxos.tla edited to the \\E form (as instructed); SOURCE.md updated. Seeded cfg checks Safety and TypeOK (SafeValue doesn't depend on Decided). Oracle-fault demo (mutants in scratch session-state/files/seedwork/fpmut): Phase2a '~ \\E m \\in 2aMsgs : m.bal = b' -> 'm.bal # b'. Under the corrected oracle: Safety violated, 10-state trace, <1s (both cfgs). Under the seeded oracle: pass, 156,655 distinct, 10s with the corpus cfg (including SafeValue) and 8s with the seeded cfg. Evidence grade C chosen because this is our own, unreported finding.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 39,937 distinct, 2s",
     "seeded_corpus_cfg": "pass, 39,937 distinct, 2s",
     "fixed_seeded_cfg": "pass, 39,937 distinct, 1s",
     "seeded_seeded_cfg": "pass, 39,937 distinct, 1s"
    },
-   "notes": "Corpus FPaxos.tla edited to the \\E form (as instructed); SOURCE.md updated. Seeded cfg checks Safety and TypeOK (SafeValue doesn't depend on Decided). Oracle-fault demo (mutants in scratch session-state/files/seedwork/fpmut): Phase2a '~ \\E m \\in 2aMsgs : m.bal = b' -> 'm.bal # b'. Under the corrected oracle: Safety violated, 10-state trace, <1s (both cfgs). Under the seeded oracle: pass, 156,655 distinct, 10s with the corpus cfg (including SafeValue) and 8s with the seeded cfg. Evidence grade C chosen because this is our own, unreported finding."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 39937 distinct",
+     "seeded_corpus_cfg": "pass, 39937 distinct",
+     "fixed_seeded_cfg": "pass, 39937 distinct",
+     "seeded_seeded_cfg": "pass, 39937 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "Raft-22136",
@@ -433,13 +563,23 @@
    "description": "An entry counts as committed once a majority holds it, without requiring that it is from the current term, so an old primary's majority-replicated entry is later rolled back.",
    "discovery": "Author reasoning plus TLC (3 nodes); README gives a 3-step counterexample.",
    "diff_summary": "RollbackCommitted/IsCommitted: conjunct '/\\ LogTerm(me, logIndex) = globalCurrentTerm' commented out.",
-   "verification": {
+   "notes": "Trace matches the README: s1 leader in term 2 writes; s2 elected in term 3 and writes; s3 copies the term-2 entry. Seeded cfg = corpus constants; our log<=4 bound suffices (README used log<=10). The changed conjunct lives in the invariant's helper but encodes the system's commit rule, so it is classed as model.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 2041 states, 0.95s",
     "seeded_corpus_cfg": "invariant NeverRollbackCommitted violated, 109 states, 0.54s, trace 6",
     "fixed_seeded_cfg": "pass, 2041 states, 0.81s",
     "seeded_seeded_cfg": "invariant NeverRollbackCommitted violated, 109 states, 0.54s, trace 6"
    },
-   "notes": "Trace matches the README: s1 leader in term 2 writes; s2 elected in term 3 and writes; s3 copies the term-2 entry. Seeded cfg = corpus constants; our log<=4 bound suffices (README used log<=10). The changed conjunct lives in the invariant's helper but encodes the system's commit rule, so it is classed as model."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 2041 distinct",
+     "seeded_corpus_cfg": "invariant NeverRollbackCommitted, 109 distinct",
+     "fixed_seeded_cfg": "pass, 2041 distinct",
+     "seeded_seeded_cfg": "invariant NeverRollbackCommitted, 109 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "RaftMongo-39367",
@@ -464,13 +604,23 @@
    "description": "A node learns the commit point by heartbeat without checking that its last log term equals the commit point's term, then rolls back entries at or below its learned commit point.",
    "discovery": "Commit 1b2f2b03 added NeverRollbackBeforeCommitPoint (SERVER-39367) with the unchecked LearnCommitPoint; f40449bb added LearnCommitPointWithTermCheck and commented the buggy action out of Next.",
    "diff_summary": "Next: '\\* \\/ \\E i, j \\in Server : LearnCommitPoint(i, j)' uncommented; '\\/ \\E i, j \\in Server : LearnCommitPointWithTermCheck(i, j)' commented out.",
-   "verification": {
+   "notes": "Our corpus Raft.tla has no commit points, so the pair is based on upstream f40449bb as a new spec. Only change to the fixed file: StateConstraint term<=3, log length<=3. With log<=4 it is 177k states / ~30s. Corpus cfg checks NeverRollbackCommitted and NeverRollbackBeforeCommitPoint; seeded cfg checks only the latter. The match to the Jira text is partly unverified.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 38107 states, 4.96s",
     "seeded_corpus_cfg": "invariant NeverRollbackBeforeCommitPoint violated, 1356 states, 0.67s, trace 8",
     "fixed_seeded_cfg": "pass, 38107 states, 4.44s",
     "seeded_seeded_cfg": "invariant NeverRollbackBeforeCommitPoint violated, 1356 states, 1.40s, trace 8"
    },
-   "notes": "Our corpus Raft.tla has no commit points, so the pair is based on upstream f40449bb as a new spec. Only change to the fixed file: StateConstraint term<=3, log length<=3. With log<=4 it is 177k states / ~30s. Corpus cfg checks NeverRollbackCommitted and NeverRollbackBeforeCommitPoint; seeded cfg checks only the latter. The match to the Jira text is partly unverified."
+   "reseeding_2026_12_21": {
+    "how": "re-applied to mongo-repl-tla HEAD 7ea53f7 by hand: HEAD learns the commit point via LearnCommitPointFromSyncSourceAction (LearnCommitPointWithTermCheck is no longer used); the seeded Next enables the buggy heartbeat action LearnCommitPointAction in its place",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 42034 distinct",
+     "seeded_corpus_cfg": "invariant NeverRollbackBeforeCommitPoint, 1356 distinct",
+     "fixed_seeded_cfg": "pass, 42034 distinct",
+     "seeded_seeded_cfg": "invariant NeverRollbackBeforeCommitPoint, 1356 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "MongoDynamicRaft-cfgterm",
@@ -495,13 +645,23 @@
    "description": "Without rewriting the config term on election, a new primary can reconfigure while a sibling config from an older term is still live. The two sibling configs have no quorum overlap, so they elect two primaries in the same term (Ongaro's single-server reconfiguration bug).",
    "discovery": "Ongaro's raft-dev post (2015); Schultz's notes name the config-term rewrite on election as the MongoDB fix.",
    "diff_summary": "BecomeLeader: deleted '\\* Update config's term on step-up.' and '/\\ configTerm' = [configTerm EXCEPT ![i] = newTerm]'; UNCHANGED <<config, configVersion>> -> <<config, configVersion, configTerm>> (needed so configTerm' stays defined).",
-   "verification": {
+   "notes": "The spec has no log, so the notes' property (committed entries are known to newer leaders) is not expressible; OnePrimaryPerTerm is the target. It misses the bug at corpus bounds (3 servers, MaxTerm=3, MaxConfigVersion=3); MaxTerm=4 is needed. Trace: C={1,2,3}; D={1,3} at term 1; E={1,2} at term 2; D is propagated as newer than C; D-child {3} at term 3; n1 and n3 are both primary in term 4. Ongaro's exact 'two removes' shape (C={1,2,3,4}, D={1,2}, E={3,4}) is found with 4 servers, MaxTerm=3, MaxConfigVersion=2: trace 8, 23s. The fixed spec passes that cfg too, but needs 1,637,659 states and 300s, so it was not used. Times measured standalone; under host load the same runs took 8.0/5.4/31.7/21.5s.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 66259 states, 4.35s",
     "seeded_corpus_cfg": "pass (NOT detected), 38035 states, 3.07s",
     "fixed_seeded_cfg": "pass, 179101 states, 24.29s",
     "seeded_seeded_cfg": "invariant OnePrimaryPerTerm violated, 100797 states, 12.15s, trace 11"
    },
-   "notes": "The spec has no log, so the notes' property (committed entries are known to newer leaders) is not expressible; OnePrimaryPerTerm is the target. It misses the bug at corpus bounds (3 servers, MaxTerm=3, MaxConfigVersion=3); MaxTerm=4 is needed. Trace: C={1,2,3}; D={1,3} at term 1; E={1,2} at term 2; D is propagated as newer than C; D-child {3} at term 3; n1 and n3 are both primary in term 4. Ongaro's exact 'two removes' shape (C={1,2,3,4}, D={1,2}, E={3,4}) is found with 4 servers, MaxTerm=3, MaxConfigVersion=2: trace 8, 23s. The fixed spec passes that cfg too, but needs 1,637,659 states and 300s, so it was not used. Times measured standalone; under host load the same runs took 8.0/5.4/31.7/21.5s."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 66259 distinct",
+     "seeded_corpus_cfg": "pass, 38035 distinct",
+     "fixed_seeded_cfg": "pass, 179101 distinct",
+     "seeded_seeded_cfg": "invariant OnePrimaryPerTerm, 100797 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "KafkaReplication-kip320firsttry",
@@ -526,13 +686,23 @@
    "description": "KIP-320 first try: no truncation on becoming follower, lazy truncation on fetch, and HW increment / ISR expansion do not require the follower to be on the leader's epoch. A follower on an old epoch lets the HW advance, then truncates the committed data.",
    "discovery": "TLC on Kip320FirstTry.tla by the author; the module header describes the StrongIsr counterexample.",
    "diff_summary": "The Kip320 section (IsFollowingLeaderEpoch, FencedFollowerFetch, FencedLeaderIncHighWatermark, FencedLeaderShrinkIsr, FencedLeaderExpandIsr, BecomeFollower helper, FencedBecomeFollowerAndTruncate, Next, Spec) is replaced verbatim by Kip320FirstTry's IsFollowerCaughtUpToLeaderEpoch, FollowerNeedsTruncation, FollowerTruncate, ImprovedLeaderIncHighWatermark, FollowerFetch, LeaderShrinkIsrBetterFencing, LeaderExpandIsrBetterFencing, BecomeFollower, Next and Spec, plus ReplicaIsFollowing. Shared base is identical.",
-   "verification": {
+   "notes": "This is a design-level diff, not a one-liner. The trace matches the header: epochs 0..2 with fast elections; b3 still on epoch 0 lets leader b1 (epoch 2) bump the HW; b3 then follows stale leader b2 (epoch 1) and FollowerTruncate removes committed data. Fairness SF_vars(LeaderExpandIsr) was mapped to LeaderExpandIsrBetterFencing because the base action is not in our root.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 123311 states, 18.2s",
     "seeded_corpus_cfg": "invariant WeakIsr violated, 19539 states, 2.35s, trace 12",
     "fixed_seeded_cfg": "pass, 123311 states, 24.3s",
     "seeded_seeded_cfg": "invariant StrongIsr violated, 31539 states, 6.14s, trace 13"
    },
-   "notes": "This is a design-level diff, not a one-liner. The trace matches the header: epochs 0..2 with fast elections; b3 still on epoch 0 lets leader b1 (epoch 2) bump the HW; b3 then follows stale leader b2 (epoch 1) and FollowerTruncate removes committed data. Fairness SF_vars(LeaderExpandIsr) was mapped to LeaderExpandIsrBetterFencing because the base action is not in our root."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 123311 distinct",
+     "seeded_corpus_cfg": "invariant WeakIsr, 19539 distinct",
+     "fixed_seeded_cfg": "pass, 123311 distinct",
+     "seeded_seeded_cfg": "invariant StrongIsr, 31539 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "KafkaReplication-truncatehw",
@@ -557,13 +727,23 @@
    "description": "On becoming follower a replica truncates to its local (lagging) high watermark, losing committed data that it then lacks as an ISR member or leader.",
    "discovery": "Known Kafka edge case (KIP-101); modelled by the author in KafkaTruncateToHighWatermark.tla.",
    "diff_summary": "FencedBecomeFollowerAndTruncate: 'truncationOffset == FirstNonMatchingOffsetFromTail(leader, replica)' -> 'truncationOffset == replicaState[replica].hw'.",
-   "verification": {
+   "notes": "Kip320's epoch fencing is kept; only the truncation offset is changed.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 123311 states, 37.1s (host load)",
     "seeded_corpus_cfg": "invariant WeakIsr violated, 13816 states, 2.49s, trace 12",
     "fixed_seeded_cfg": "pass, 123311 states, 28.5s",
     "seeded_seeded_cfg": "invariant StrongIsr violated, 13816 states, 2.58s, trace 12"
    },
-   "notes": "Kip320's epoch fencing is kept; only the truncation offset is changed."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 123311 distinct",
+     "seeded_corpus_cfg": "invariant WeakIsr, 13816 distinct",
+     "fixed_seeded_cfg": "pass, 123311 distinct",
+     "seeded_seeded_cfg": "invariant StrongIsr, 13816 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "KafkaReplication-kip101",
@@ -588,13 +768,23 @@
    "description": "KIP-101 truncation (OffsetForLeaderEpoch lookup of only the follower's latest record epoch) leaves divergent entries after consecutive fast leader changes, so ISR members miss committed data.",
    "discovery": "Kafka KIP-279 (log divergence after fast leader failover); modelled in Kip101.tla vs Kip279.tla.",
    "diff_summary": "Added Kip101's OffsetsWithLargerEpochs and LookupOffsetForEpoch. FencedBecomeFollowerAndTruncate: truncationOffset -> 'IF ReplicaLog!IsEmpty(replica) THEN 0 ELSE LookupOffsetForEpoch(leader, replica, ReplicaLog!GetLatestRecord(replica).epoch)'.",
-   "verification": {
+   "notes": "Kip320's fencing is kept. As upstream, TruncateTo is disabled if the lookup offset exceeds the follower's end offset.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 123311 states, 23.9s",
     "seeded_corpus_cfg": "invariant WeakIsr violated, 34432 states, 4.32s, trace 14",
     "fixed_seeded_cfg": "pass, 123311 states, 20.2s",
     "seeded_seeded_cfg": "invariant StrongIsr violated, 34432 states, 3.84s, trace 14"
    },
-   "notes": "Kip320's fencing is kept. As upstream, TruncateTo is disabled if the lookup offset exceeds the follower's end offset."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 123311 distinct",
+     "seeded_corpus_cfg": "invariant WeakIsr, 34432 distinct",
+     "fixed_seeded_cfg": "pass, 123311 distinct",
+     "seeded_seeded_cfg": "invariant StrongIsr, 34432 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   },
   {
    "id": "KafkaReplication-kip279",
@@ -619,13 +809,23 @@
    "description": "Truncation on becoming follower uses a leader that is not yet in the request's epoch (stale state), which later truncates itself, breaking StrongIsr.",
    "discovery": "The Kip320.tla header: replacing the action with BecomeFollowerTruncateKip279 violates the strong ISR property.",
    "diff_summary": "FencedBecomeFollowerAndTruncate: deleted '/\\ ReplicaPresumesLeadership(leader)' and '/\\ replicaState[leader].leaderEpoch = leaderAndIsrRequest.leaderEpoch'.",
-   "verification": {
+   "notes": "Extra variant beyond the request. It is the step that completes the truncation chain truncatehw -> kip101 -> kip279 -> Kip320.",
+   "verification_at_original_seeding": {
     "fixed_corpus_cfg": "pass, 123311 states, 33.3s (host load)",
     "seeded_corpus_cfg": "invariant WeakIsr violated, 34220 states, 13.6s, trace 14",
     "fixed_seeded_cfg": "pass, 123311 states, 30.2s",
     "seeded_seeded_cfg": "invariant StrongIsr violated, 34220 states, 5.23s, trace 14"
    },
-   "notes": "Extra variant beyond the request. It is the step that completes the truncation chain truncatehw -> kip101 -> kip279 -> Kip320."
+   "reseeding_2026_12_21": {
+    "how": "restored verbatim (base spec unchanged)",
+    "verification": {
+     "fixed_corpus_cfg": "pass, 123311 distinct",
+     "seeded_corpus_cfg": "invariant WeakIsr, 34220 distinct",
+     "fixed_seeded_cfg": "pass, 123311 distinct",
+     "seeded_seeded_cfg": "invariant StrongIsr, 34220 distinct"
+    },
+    "note": "Verdicts match the original seeding."
+   }
   }
  ]
 }

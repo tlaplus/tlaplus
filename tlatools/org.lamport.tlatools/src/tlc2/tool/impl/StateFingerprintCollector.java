@@ -36,10 +36,16 @@ import tlc2.util.IStateWriter;
 public final class StateFingerprintCollector implements IStateWriter {
 
     private static volatile Set<Long> current = ConcurrentHashMap.newKeySet();
+    /** Optional projection onto outcome paths; its keys are collected alongside the fingerprints. */
+    private static volatile OutcomeProjection projection = null;
+    private static volatile Set<Long> outcomes = ConcurrentHashMap.newKeySet();
+    private static volatile boolean projectionFailed = false;
 
     /** Discard previously collected fingerprints; call before each TLC run. */
     public static void reset() {
         current = ConcurrentHashMap.newKeySet();
+        outcomes = ConcurrentHashMap.newKeySet();
+        projectionFailed = false;
     }
 
     /** Fingerprints collected since the last {@link #reset()}. */
@@ -47,11 +53,31 @@ public final class StateFingerprintCollector implements IStateWriter {
         return current;
     }
 
+    /** Use {@code p} (or none, if null) for the following runs. */
+    public static void setProjection(OutcomeProjection p) {
+        projection = p;
+    }
+
+    /** Projected outcome keys of the last run, or null if no projection or it failed. */
+    public static Set<Long> collectedOutcomes() {
+        return projection == null || projectionFailed ? null : outcomes;
+    }
+
     public StateFingerprintCollector() {
     }
 
     private static void add(TLCState s) {
-        if (s != null) current.add(s.fingerPrint());
+        if (s == null) return;
+        current.add(s.fingerPrint());
+        OutcomeProjection p = projection;
+        if (p != null && !projectionFailed) {
+            try {
+                outcomes.add(p.key(s));
+            } catch (RuntimeException e) {
+                projectionFailed = true;
+                System.err.println("Outcome projection failed: " + e);
+            }
+        }
     }
 
     private void addSucc(TLCState successor, short flags) {

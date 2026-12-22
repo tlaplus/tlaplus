@@ -1,2 +1,0 @@
-Error: Temporal properties TemporalTxnRecordProperties and ImplicitCommitLeadsToExplicitCommit were violated.
-826007 states generated, 303410 distinct states found, 58176 states left on queue.

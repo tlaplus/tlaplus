@@ -57,9 +57,10 @@ public class NegationInsertOperator implements MutationOperator, SpecTransformer
     public List<Mutation> enumerate(ModuleNode rootModule) {
         List<Site> sites = findSites(rootModule);
         if (sites.isEmpty()) return Collections.emptyList();
+        int[] ordinals = SiteOrder.lineOrdinals(sites, site -> site.location);
         List<Mutation> mutations = new ArrayList<>(sites.size());
         for (int i = 0; i < sites.size(); i++) {
-            mutations.add(new NegationMutation(i, sites.get(i).location));
+            mutations.add(new NegationMutation(i, ordinals[i], sites.get(i).location));
         }
         return mutations;
     }
@@ -81,8 +82,8 @@ public class NegationInsertOperator implements MutationOperator, SpecTransformer
 
     /**
      * Walk the AST and collect every (connective, operand-index) pair whose
-     * operand lives in the root module. Deterministic walk order gives stable
-     * site indices across fresh re-parses.
+     * operand lives in the root module, sorted by source position
+     * (see {@link SiteOrder}).
      */
     List<Site> findSites(ModuleNode rootModule) {
         final String rootName = rootModule.getName().toString();
@@ -105,6 +106,7 @@ public class NegationInsertOperator implements MutationOperator, SpecTransformer
                 }
             }
         });
+        SiteOrder.sortBySource(sites, site -> site.location);
         return sites;
     }
 
@@ -142,10 +144,14 @@ public class NegationInsertOperator implements MutationOperator, SpecTransformer
 
     final class NegationMutation implements Mutation {
 
+        /** Position in the source-sorted site list of the same file; used to re-find the node. */
+        private final int listIndex;
+        /** Ordinal among this operator's sites on the same line; the reported key index. */
         private final int siteIndex;
         private final Location location;
 
-        NegationMutation(int siteIndex, Location location) {
+        NegationMutation(int listIndex, int siteIndex, Location location) {
+            this.listIndex = listIndex;
             this.siteIndex = siteIndex;
             this.location = location;
         }
@@ -153,12 +159,12 @@ public class NegationInsertOperator implements MutationOperator, SpecTransformer
         @Override
         public void apply(ModuleNode rootModule) {
             List<Site> sites = findSites(rootModule);
-            if (siteIndex >= sites.size()) {
+            if (listIndex >= sites.size()) {
                 throw new IllegalStateException(
-                        "Site index " + siteIndex + " out of range; fresh parse found "
+                        "Site " + listIndex + " out of range; fresh parse found "
                         + sites.size() + " site(s) for " + name());
             }
-            wrap(sites.get(siteIndex), rootModule);
+            wrap(sites.get(listIndex), rootModule);
         }
 
         @Override
@@ -177,6 +183,11 @@ public class NegationInsertOperator implements MutationOperator, SpecTransformer
         @Override
         public int siteIndex() {
             return siteIndex;
+        }
+
+        @Override
+        public Location location() {
+            return location;
         }
     }
 }

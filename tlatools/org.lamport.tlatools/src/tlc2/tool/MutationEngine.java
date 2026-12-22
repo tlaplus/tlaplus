@@ -40,7 +40,9 @@ import tlc2.tool.impl.Mutation;
 import tlc2.tool.impl.MutationOperator;
 import tlc2.tool.impl.MutationResult;
 import tlc2.tool.impl.MutationResult.Outcome;
+import tlc2.tool.impl.OracleFreezer;
 import tlc2.tool.impl.OracleScope;
+import tlc2.tool.impl.OutcomeProjection;
 import tlc2.tool.impl.SiteRegions;
 import tlc2.tool.impl.SpecTransformer;
 import tlc2.tool.impl.StateFingerprintCollector;
@@ -98,10 +100,19 @@ public class MutationEngine {
     private Set<String> selectedSites = null;
     /** Record per-mutant reachable-state fingerprint diffs against the baseline. */
     private boolean stateDiff = false;
+    /** Outcome paths (corpus observables) for the projected state diff; null = none. */
+    private List<String> observables = null;
     /** Run the unmutated spec first and record its verdict (default on). */
     private boolean runBaseline = true;
     /** Continue even if the unmutated spec does not pass cleanly. */
     private boolean allowFailingBaseline = false;
+    /** Run shared-definition mutants against a frozen copy of the original oracle (OracleFreezer). */
+    private boolean freezeOracle = true;
+    private OracleFreezer.Result frozen = null;
+    private String[] frozenTlcArgs = null;
+    /** "off", "none" (nothing shared), "ok", or "unsupported: ..."/"baseline-mismatch: ...". */
+    private String freezeStatus = "off";
+    private long frozenBaselineDistinct = -1;
 
     /** Enable/disable the static equivalent-mutant pre-filter (default off). */
     public void setFilterEquivalent(boolean filterEquivalent) {
@@ -122,12 +133,24 @@ public class MutationEngine {
         this.stateDiff = stateDiff;
     }
 
+    /**
+     * Also diff the reachable states projected onto these outcome paths (requires
+     * {@link #setStateDiff}); see {@link OutcomeProjection}.
+     */
+    public void setObservables(List<String> paths) {
+        this.observables = paths == null || paths.isEmpty() ? null : new ArrayList<>(paths);
+    }
+
     /** Enable/disable the baseline run of the unmutated spec (default on). */
     public void setRunBaseline(boolean runBaseline) {
         this.runBaseline = runBaseline;
     }
 
     /** Allow the campaign to proceed when the baseline is not clean (default off). */
+    public void setFreezeOracle(boolean freeze) {
+        this.freezeOracle = freeze;
+    }
+
     public void setAllowFailingBaseline(boolean allow) {
         this.allowFailingBaseline = allow;
     }
@@ -197,6 +220,10 @@ public class MutationEngine {
         final String operator;
         final Mutation mutation;
         String region = "";
+        /** "true"/"false": site in a definition shared by behaviour and oracle; "" if unknown. */
+        String shared = "";
+        /** True if the mutant was checked against the frozen (original) judging side. */
+        boolean frozen = false;
         Site(String operator, Mutation mutation) {
             this.operator = operator;
             this.mutation = mutation;
@@ -220,11 +247,50 @@ public class MutationEngine {
         volatile int traceLength = -1;
         volatile long statesNew = -1;
         volatile long statesMissing = -1;
+        /** Distinct projected outcomes reachable only in the mutant; -1 if not computed. */
+        volatile long outcomesNew = -1;
     }
 
     /** Baseline facts for the unmutated spec (null when the baseline run is disabled). */
     private Observation baseline = null;
     private Set<Long> baselineFingerprints = null;
+    private Set<Long> baselineOutcomes = null;
+
+    /**
+     * Enumerate every mutation site without running TLC and write one CSV row per
+     * site ({@code key,operator,line,index,region,shared}), in campaign order. Used to
+     * split a campaign into batches ({@code --select-sites}) for distributed runs.
+     *
+     * @return the number of sites written
+     */
+    public int writeSiteList(Path out) throws Exception {
+        ModuleNode rootModule = parseSpec();
+        List<Site> sites = new ArrayList<>();
+        for (MutationOperator op : operators) {
+            for (Mutation m : op.enumerate(rootModule)) sites.add(new Site(op.name(), m));
+        }
+        try {
+            ModelConfig cfg = loadConfig();
+            if (cfg != null) {
+                SiteRegions regions = new SiteRegions(rootModule, cfg);
+                for (Site s : sites) {
+                    s.region = regions.regionOf(s.mutation.line()).name().toLowerCase(Locale.ROOT);
+                    s.shared = String.valueOf(regions.isShared(s.mutation.line()));
+                }
+            }
+        } catch (RuntimeException e) {
+            System.out.println("Site-region analysis failed (" + e.getMessage() + "); regions left blank.");
+        }
+        StringBuilder sb = new StringBuilder("key,operator,line,index,region,shared\n");
+        for (Site s : sites) {
+            sb.append(csv(s.key())).append(',').append(csv(s.operator)).append(',')
+              .append(s.mutation.line()).append(',').append(s.mutation.siteIndex()).append(',')
+              .append(s.region).append(',').append(s.shared).append('\n');
+        }
+        if (out.getParent() != null) Files.createDirectories(out.getParent());
+        Files.write(out, sb.toString().getBytes(StandardCharsets.UTF_8));
+        return sites.size();
+    }
 
     /**
      * Run the full campaign: enumerate all mutation sites, run TLC per site,
@@ -258,7 +324,10 @@ public class MutationEngine {
             ModelConfig cfg = loadConfig();
             if (cfg != null) {
                 SiteRegions regions = new SiteRegions(rootModule, cfg);
-                for (Site s : sites) s.region = regions.regionOf(s.mutation.line()).name().toLowerCase(Locale.ROOT);
+                for (Site s : sites) {
+                    s.region = regions.regionOf(s.mutation.line()).name().toLowerCase(Locale.ROOT);
+                    s.shared = String.valueOf(regions.isShared(s.mutation.line()));
+                }
                 symmetry = cfg.getSymmetry() != null && !cfg.getSymmetry().trim().isEmpty();
                 temporalProperties = cfg.getProperties() != null && cfg.getProperties().size() > 0;
             }
@@ -282,6 +351,12 @@ public class MutationEngine {
             sites = kept;
         }
 
+        if (freezeOracle && !targetOracle && sites.stream().anyMatch(s -> "true".equals(s.shared))) {
+            prepareFrozenOracle(rootModule);
+        } else if (freezeOracle && !targetOracle) {
+            freezeStatus = "none";
+        }
+
         if (sites.isEmpty()) {
             System.out.println("No mutation sites found. Aborting campaign.");
             return new ArrayList<>();
@@ -299,13 +374,18 @@ public class MutationEngine {
         if (stateDiff && !runBaseline) {
             System.out.println("Note: --state-diff needs the baseline's reachable states; running the baseline anyway.");
         }
+        StateFingerprintCollector.setProjection(
+                stateDiff && observables != null ? new OutcomeProjection(observables) : null);
         if (runBaseline || stateDiff) {
             System.out.println("[baseline] unmutated spec");
             baseline = new Observation();
             long t0 = System.nanoTime();
-            MutationResult b = runTLC(null, baseline);
+            MutationResult b = runTLC(null, baseline, tlcArgs);
             long ms = (System.nanoTime() - t0) / 1_000_000L;
-            if (stateDiff) baselineFingerprints = StateFingerprintCollector.collected();
+            if (stateDiff) {
+                baselineFingerprints = StateFingerprintCollector.collected();
+                baselineOutcomes = StateFingerprintCollector.collectedOutcomes();
+            }
             System.out.printf("       -> %s  (%s)  distinct=%d  [%d ms]%n",
                     b.outcome == Outcome.SURVIVED ? "CLEAN" : b.outcome, b.details, baseline.distinctStates, ms);
             if (b.outcome != Outcome.SURVIVED) {
@@ -322,6 +402,8 @@ public class MutationEngine {
             baselineResult = b;
             System.out.println();
         }
+        if (frozen != null && baseline != null) validateFrozenBaseline();
+        else if (frozen != null) freezeStatus = "ok (frozen baseline not validated: --no-baseline)";
 
         // --- Run TLC per mutation ---
         List<MutationResult> results = new ArrayList<>();
@@ -333,7 +415,15 @@ public class MutationEngine {
             System.out.printf("[%d/%d] %s%n", i + 1, sites.size(), mutation.describe());
             Observation obs = new Observation();
             long startNanos = System.nanoTime();
-            MutationResult result = runTLC(mutation, obs);
+            boolean useFrozen = frozen != null && "true".equals(site.shared);
+            site.frozen = useFrozen;
+            MutationResult result = runTLC(mutation, obs, useFrozen ? frozenTlcArgs : tlcArgs);
+            if (useFrozen) {
+                obs.violated = frozen.originalName(obs.violated);
+                List<String> all = new ArrayList<>(obs.violatedAll);
+                obs.violatedAll.clear();
+                for (String v : all) obs.violatedAll.add(frozen.originalName(v));
+            }
             long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
             if (stateDiff && baselineFingerprints != null && result.outcome != Outcome.TIMEOUT) {
                 Set<Long> fps = StateFingerprintCollector.collected();
@@ -341,6 +431,12 @@ public class MutationEngine {
                 for (Long fp : fps) if (!baselineFingerprints.contains(fp)) added++;
                 obs.statesNew = added;
                 obs.statesMissing = baselineFingerprints.size() - (fps.size() - added);
+                Set<Long> outs = StateFingerprintCollector.collectedOutcomes();
+                if (baselineOutcomes != null && outs != null) {
+                    long newOutcomes = 0;
+                    for (Long k : outs) if (!baselineOutcomes.contains(k)) newOutcomes++;
+                    obs.outcomesNew = newOutcomes;
+                }
             }
             results.add(result);
             timings.add(elapsedMs);
@@ -464,7 +560,7 @@ public class MutationEngine {
         String spec = specModuleName();
         StringBuilder sb = new StringBuilder();
         sb.append("spec,operator,line,index,outcome,details,time_ms,"
-                + "kind,region,exit_code,violated,distinct_states,trace_length,states_new,states_missing,violated_all\n");
+                + "kind,region,exit_code,violated,distinct_states,trace_length,states_new,states_missing,violated_all,shared,outcomes_new,frozen\n");
         for (int i = 0; i < results.size(); i++) {
             Site site = sites.get(i);
             MutationResult r = results.get(i);
@@ -484,7 +580,10 @@ public class MutationEngine {
               .append(o.traceLength).append(',')
               .append(o.statesNew).append(',')
               .append(o.statesMissing).append(',')
-              .append(csv(String.join(";", new ArrayList<>(o.violatedAll)))).append('\n');
+              .append(csv(String.join(";", new ArrayList<>(o.violatedAll)))).append(',')
+              .append(site.shared).append(',')
+              .append(o.outcomesNew).append(',')
+              .append(site.frozen).append('\n');
         }
         if (csvOut.getParent() != null && !Files.isDirectory(csvOut.getParent())) {
             Files.createDirectories(csvOut.getParent());
@@ -511,7 +610,24 @@ public class MutationEngine {
         sb.append("  \"target_oracle\": ").append(targetOracle).append(",\n");
         sb.append("  \"selected_sites\": ").append(selectedSites == null ? "null" : selectedSites.size()).append(",\n");
         sb.append("  \"state_diff\": ").append(stateDiff).append(",\n");
+        sb.append("  \"observables\": ").append(observables == null ? "null"
+                : "[" + String.join(", ", observables.stream().map(o -> "\"" + o + "\"").toArray(String[]::new)) + "]").append(",\n");
         sb.append("  \"symmetry\": ").append(symmetry).append(",\n");
+        sb.append("  \"oracle_freeze\": {");
+        kv(sb, "status", freezeStatus);
+        sb.append(", \"renames\": ");
+        StringBuilder rn = new StringBuilder("{");
+        if (frozen != null) {
+            int k = 0;
+            for (Map.Entry<String, String> e : frozen.renames.entrySet()) {
+                if (k++ > 0) rn.append(", ");
+                rn.append(jsonString(e.getKey())).append(": ").append(jsonString(e.getValue()));
+            }
+        }
+        sb.append(rn).append('}');
+        sb.append(", \"frozen_baseline_distinct\": ").append(frozenBaselineDistinct);
+        sb.append(", \"mutants_frozen\": ").append(sites.stream().filter(x -> x.frozen).count());
+        sb.append("},\n");
         sb.append("  \"temporal_properties\": ").append(temporalProperties).append(",\n");
         sb.append("  \"enumerated\": ").append(jsonMap(enumerated)).append(",\n");
         sb.append("  \"regions\": ").append(jsonMap(regions)).append(",\n");
@@ -524,6 +640,7 @@ public class MutationEngine {
             sb.append(", \"exit_code\": ").append(baseline.exitCode == Integer.MIN_VALUE ? "null" : baseline.exitCode);
             sb.append(", \"distinct_states\": ").append(baseline.distinctStates);
             sb.append(", \"fingerprints\": ").append(baselineFingerprints == null ? -1 : baselineFingerprints.size());
+            sb.append(", \"outcomes\": ").append(baselineOutcomes == null ? -1 : baselineOutcomes.size());
             sb.append("},\n");
         } else {
             sb.append("  \"baseline\": null,\n");
@@ -667,6 +784,17 @@ public class MutationEngine {
      * {@code <module>.cfg} next to the spec. Returns {@code null} if none exists.
      */
     private ModelConfig loadConfig() {
+        Path cfgPath = configPath();
+        if (cfgPath == null) return null;
+        String cfgDir  = cfgPath.toAbsolutePath().getParent().toString();
+        String cfgName = cfgPath.getFileName().toString();
+        ModelConfig config = new ModelConfig(cfgName, new SimpleFilenameToStream(cfgDir));
+        config.parse();
+        return config;
+    }
+
+    /** The model config file TLC will use, or null if there is none. */
+    private Path configPath() {
         String configArg = null;
         for (int i = 0; i < tlcArgs.length - 1; i++) {
             if ("-config".equals(tlcArgs[i])) { configArg = tlcArgs[i + 1]; break; }
@@ -687,12 +815,90 @@ public class MutationEngine {
             if (base.endsWith(".tla")) base = base.substring(0, base.length() - 4);
             cfgPath = cfgPath.getParent().resolve(base + ".cfg");
         }
-        if (!Files.exists(cfgPath)) return null;
-        String cfgDir  = cfgPath.toAbsolutePath().getParent().toString();
-        String cfgName = cfgPath.getFileName().toString();
-        ModelConfig config = new ModelConfig(cfgName, new SimpleFilenameToStream(cfgDir));
-        config.parse();
-        return config;
+        return Files.exists(cfgPath) ? cfgPath.toAbsolutePath() : null;
+    }
+
+    /**
+     * Build the frozen-oracle variant (see {@link OracleFreezer}) in a temporary
+     * directory and the TLC arguments that check it. On failure, shared mutants run
+     * in place and the reason is recorded in the meta file.
+     */
+    private void prepareFrozenOracle(ModuleNode rootModule) {
+        try {
+            Path cfgPath = configPath();
+            ModelConfig cfg = loadConfig();
+            if (cfgPath == null || cfg == null) { freezeStatus = "unsupported: no config"; return; }
+            Path dir = Files.createTempDirectory("frozen-oracle");
+            deleteOnExit(dir);
+            Path spec = Paths.get(specFile.endsWith(".tla") ? specFile : specFile + ".tla").toAbsolutePath();
+            OracleFreezer.Result r = OracleFreezer.build(rootModule, cfg, spec, cfgPath, dir);
+            if (!r.ok()) {
+                freezeStatus = r.unsupported != null ? "unsupported: " + r.unsupported : "none";
+                System.out.println("Oracle freezing: " + freezeStatus + "; shared mutants run in place.");
+                return;
+            }
+            List<String> a = new ArrayList<>();
+            boolean cfgSet = false;
+            for (int i = 0; i < tlcArgs.length; i++) {
+                if (i == tlcArgs.length - 1) {
+                    if (!cfgSet) { a.add("-config"); a.add(r.cfgFile.toString()); }
+                    String sp = r.specFile.toString();
+                    a.add(tlcArgs[i].endsWith(".tla") ? sp : sp.substring(0, sp.length() - 4));
+                } else if ("-config".equals(tlcArgs[i]) && i + 1 < tlcArgs.length - 1) {
+                    a.add("-config");
+                    a.add(r.cfgFile.toString());
+                    cfgSet = true;
+                    i++;
+                } else {
+                    a.add(tlcArgs[i]);
+                }
+            }
+            frozen = r;
+            frozenTlcArgs = a.toArray(new String[0]);
+            freezeStatus = "ok";
+            System.out.println("Oracle freezing: judging side frozen as " + r.renames + " (" + dir + ").");
+        } catch (Exception e) {
+            freezeStatus = "unsupported: " + e;
+            System.out.println("Oracle freezing failed (" + e + "); shared mutants run in place.");
+        }
+    }
+
+    /**
+     * The unmutated frozen variant must behave exactly like the original: same
+     * verdict and the same reachable states. Otherwise freezing is disabled.
+     */
+    private void validateFrozenBaseline() {
+        System.out.println("[baseline] unmutated spec, frozen oracle");
+        Observation fo = new Observation();
+        Set<Long> origFps = baselineFingerprints;
+        MutationResult fb = runTLC(null, fo, frozenTlcArgs);
+        frozenBaselineDistinct = fo.distinctStates;
+        String mismatch = null;
+        if (baselineResult != null && fb.outcome != baselineResult.outcome) {
+            mismatch = "verdict " + fb.outcome + " vs " + baselineResult.outcome;
+        } else if (fo.distinctStates != baseline.distinctStates) {
+            mismatch = "distinct states " + fo.distinctStates + " vs " + baseline.distinctStates;
+        } else if (stateDiff && origFps != null && !origFps.equals(StateFingerprintCollector.collected())) {
+            mismatch = "reachable-state fingerprints differ";
+        }
+        System.out.printf("       -> %s  (%s)  distinct=%d%s%n%n",
+                fb.outcome == Outcome.SURVIVED ? "CLEAN" : fb.outcome, fb.details, fo.distinctStates,
+                mismatch == null ? "  [identical to the original]" : "  MISMATCH: " + mismatch);
+        if (mismatch != null) {
+            freezeStatus = "baseline-mismatch: " + mismatch;
+            frozen = null;
+            frozenTlcArgs = null;
+        }
+    }
+
+    private static void deleteOnExit(Path dir) {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try (java.util.stream.Stream<Path> w = Files.walk(dir)) {
+                w.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+            } catch (java.io.IOException ignore) {
+                // best effort
+            }
+        }));
     }
 
     /**
@@ -737,11 +943,14 @@ public class MutationEngine {
      * @return {@code SURVIVED} (exit 0), {@code KILLED} (violation),
      *         {@code TIMEOUT} (budget exceeded), or {@code ERROR}.
      */
-    private MutationResult runTLC(Mutation mutation, Observation obs) {
+    private MutationResult runTLC(Mutation mutation, Observation obs, String[] args) {
         PrintStream origOut = System.out;
         PrintStream origErr = System.err;
         PrintStream origToolOut = ToolIO.out;
         PrintStream origToolErr = ToolIO.err;
+        // TLC sets ToolIO's user dir (searched first by module resolvers) for absolute spec
+        // paths only; restore it so a run of the frozen variant cannot leak into the next run.
+        String origUserDir = ToolIO.getUserDir();
         OutputScanner scanner = new OutputScanner(obs, verbose ? origOut : null);
         PrintStream capture = new PrintStream(scanner, true);
         System.setOut(capture);
@@ -753,7 +962,7 @@ public class MutationEngine {
             // The baseline (mutation == null) is never cut short: a timed-out
             // baseline would abort the whole campaign on a merely loaded machine.
             if (timeoutSeconds <= 0 || mutation == null) {
-                return runTLCOnce(mutation, obs);
+                return runTLCOnce(mutation, obs, args);
             }
             ExecutorService exec = Executors.newSingleThreadExecutor(r -> {
                 Thread t = new Thread(r, "tlc-mutant");
@@ -763,7 +972,7 @@ public class MutationEngine {
             Future<MutationResult> future = exec.submit(new Callable<MutationResult>() {
                 @Override
                 public MutationResult call() {
-                    return runTLCOnce(mutation, obs);
+                    return runTLCOnce(mutation, obs, args);
                 }
             });
             try {
@@ -795,6 +1004,7 @@ public class MutationEngine {
             System.setErr(origErr);
             ToolIO.out = origToolOut;
             ToolIO.err = origToolErr;
+            ToolIO.setUserDir(origUserDir);
         }
     }
 
@@ -803,7 +1013,7 @@ public class MutationEngine {
      * {@link SpecTransformer} (no transformer when {@code mutation} is null),
      * without any timeout or output redirection.
      */
-    private MutationResult runTLCOnce(Mutation mutation, Observation obs) {
+    private MutationResult runTLCOnce(Mutation mutation, Observation obs, String[] args) {
         try {
             TLC tlc = new TLC();
 
@@ -823,7 +1033,7 @@ public class MutationEngine {
                         }));
             }
 
-            if (!tlc.handleParameters(effectiveTlcArgs())) {
+            if (!tlc.handleParameters(effectiveTlcArgs(args))) {
                 return new MutationResult(mutation, Outcome.ERROR, "parameter error");
             }
             if (!tlc.checkEnvironment()) {
@@ -852,7 +1062,7 @@ public class MutationEngine {
      * caller chose one) — TLC otherwise picks a random polynomial per run, which
      * would make fingerprints incomparable across runs.
      */
-    private String[] effectiveTlcArgs() {
+    private String[] effectiveTlcArgs(String[] tlcArgs) {
         if (!stateDiff) return tlcArgs;
         boolean hasFp = Arrays.asList(tlcArgs).contains("-fp");
         List<String> a = new ArrayList<>();

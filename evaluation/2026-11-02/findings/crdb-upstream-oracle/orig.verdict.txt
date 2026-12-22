@@ -1,2 +1,0 @@
-Model checking completed. No error has been found.
-3706819 states generated, 1252240 distinct states found, 0 states left on queue.

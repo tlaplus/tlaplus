@@ -32,6 +32,15 @@ public class Defns implements ToolGlobals, Serializable
     private Object[] table;
 
     /**
+     * First slot not yet handed out to any name in this JVM. A name's slot is stored
+     * statically on its {@link UniqueString}, so when several specs with different
+     * names are checked in one JVM (the mutation engine runs TLC in-process), slots
+     * must never be reused for a new name: otherwise two definitions share a slot and
+     * overwrite each other.
+     */
+    private static int highWater = 0;
+
+    /**
      * Constructs the storage of initial size + 32
      */
     // SZ 10.04.2009: changed constructor to accept the initial 
@@ -87,7 +96,12 @@ public class Defns implements ToolGlobals, Serializable
         int loc = key.getDefnLoc();
         if (loc == -1)
         {
-            loc = defnIdx++;
+            synchronized (Defns.class)
+            {
+                loc = Math.max(defnIdx, highWater);
+                highWater = loc + 1;
+            }
+            defnIdx = loc + 1;
             key.setLoc(loc);
         }
         if (loc >= this.table.length)

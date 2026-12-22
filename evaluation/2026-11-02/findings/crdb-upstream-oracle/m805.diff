@@ -1,4 +1,0 @@
-832c832
-<                                          IF record.status = "aborted"
----
->                                          IF record.status # "aborted"

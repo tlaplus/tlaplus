@@ -117,11 +117,10 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
         // Skip entirely if the target operator is not in scope for this spec.
         if (lookupTargetOp(rootModule) == null) return Collections.emptyList();
         List<OpApplNode> sites = findMatchingSites(rootModule);
+        int[] ordinals = SiteOrder.lineOrdinals(sites, n -> n.getTreeNode().getLocation());
         List<Mutation> mutations = new ArrayList<>(sites.size());
         for (int i = 0; i < sites.size(); i++) {
-            OpApplNode site = sites.get(i);
-            Location loc = site.getTreeNode() != null ? site.getTreeNode().getLocation() : null;
-            mutations.add(new GenericMutation(i, loc));
+            mutations.add(new GenericMutation(i, ordinals[i], sites.get(i).getTreeNode().getLocation()));
         }
         return mutations;
     }
@@ -159,6 +158,7 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
                 }
             }
         });
+        SiteOrder.sortBySource(sites, n -> n.getTreeNode().getLocation());
         return sites;
     }
 
@@ -245,15 +245,19 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
 
     /**
      * A single-site mutation that swaps the operator at the site identified
-     * by its stable index in the enumeration order of the enclosing
+     * by its position in the source-sorted site list of the enclosing
      * {@link GenericOpSwapOperator}.
      */
     private class GenericMutation implements Mutation {
 
+        /** Position in {@link #findMatchingSites} of the same file; used to re-find the node. */
+        private final int listIndex;
+        /** Ordinal among this operator's sites on the same line; the reported key index. */
         private final int siteIndex;
         private final Location location;
 
-        GenericMutation(int siteIndex, Location location) {
+        GenericMutation(int listIndex, int siteIndex, Location location) {
+            this.listIndex = listIndex;
             this.siteIndex = siteIndex;
             this.location  = location;
         }
@@ -266,20 +270,20 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
                         "Target operator '" + targetOp + "' not in scope during apply()");
             }
             List<OpApplNode> sites = findMatchingSites(rootModule);
-            if (siteIndex >= sites.size()) {
+            if (listIndex >= sites.size()) {
                 throw new IllegalStateException(
-                        "Site index " + siteIndex + " out of range; fresh parse found "
+                        "Site " + listIndex + " out of range; fresh parse found "
                         + sites.size() + " site(s) for " + name());
             }
-            sites.get(siteIndex).resetOperator(targetOpDef);
+            sites.get(listIndex).resetOperator(targetOpDef);
         }
 
         @Override
         public List<SpecTransformer.TextEdit> collectEdits(ModuleNode rootModule,
                                                            List<String> lines) {
             List<OpApplNode> sites = findMatchingSites(rootModule);
-            if (siteIndex >= sites.size()) return Collections.emptyList();
-            return collectEditsForNode(sites.get(siteIndex), lines);
+            if (listIndex >= sites.size()) return Collections.emptyList();
+            return collectEditsForNode(sites.get(listIndex), lines);
         }
 
         @Override
@@ -298,6 +302,11 @@ public class GenericOpSwapOperator implements SpecTransformer, MutationOperator 
         @Override
         public int siteIndex() {
             return siteIndex;
+        }
+
+        @Override
+        public Location location() {
+            return location;
         }
     }
 }

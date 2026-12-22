@@ -48,6 +48,16 @@ import util.UniqueString;
  *   <li>{@code --state-diff} — collect reachable-state fingerprints and record, per
  *       mutant, how many states it reaches that the unmutated spec does not
  *       ({@code states_new}) and vice versa ({@code states_missing})</li>
+ *   <li>{@code --observables "p1;p2"} — with {@code --state-diff}, also project states onto
+ *       these outcome paths (corpus {@code observables}) and record the number of projected
+ *       outcomes reachable only in the mutant ({@code outcomes_new}); see
+ *       {@link tlc2.tool.impl.OutcomeProjection}</li>
+ *   <li>{@code --no-freeze-oracle} — run mutants in definitions shared by the behaviour and the
+ *       judging side (invariants, properties, constraints, symmetry, view) in place, i.e. against
+ *       the mutated oracle, instead of against a frozen copy of the original oracle (the
+ *       default); see {@link tlc2.tool.impl.OracleFreezer}</li>
+ *   <li>{@code --list-sites FILE} — with {@code --run-campaign}: only enumerate the sites
+ *       and write them as CSV ({@code key,operator,line,index,region,shared}); TLC is not run</li>
  *   <li>{@code --no-baseline} — skip the initial run of the unmutated spec</li>
  *   <li>{@code --allow-failing-baseline} — continue even if the unmutated spec does
  *       not pass (by default the campaign aborts)</li>
@@ -82,9 +92,12 @@ public class TransformingTLC {
         boolean targetOracle = false;
         String csvOut = null;
         long timeoutSeconds = 0L;
+        java.util.List<String> observables = null;
         String selectSites = null;
         boolean stateDiff = false;
         boolean noBaseline = false;
+        boolean freezeOracle = true;
+        String listSites = null;
         boolean allowFailingBaseline = false;
 
         // Parse our custom arguments, collecting everything else for TLC.
@@ -165,6 +178,15 @@ public class TransformingTLC {
             } else if ("--state-diff".equals(args[i])) {
                 stateDiff = true;
                 i++;
+            } else if ("--observables".equals(args[i]) && i + 1 < args.length) {
+                observables = java.util.Arrays.asList(args[i + 1].split(";"));
+                i += 2;
+            } else if ("--list-sites".equals(args[i]) && i + 1 < args.length) {
+                listSites = args[i + 1];
+                i += 2;
+            } else if ("--no-freeze-oracle".equals(args[i])) {
+                freezeOracle = false;
+                i++;
             } else if ("--no-baseline".equals(args[i])) {
                 noBaseline = true;
                 i++;
@@ -201,10 +223,17 @@ public class TransformingTLC {
             engine.setFilterEquivalent(filterEquivalent);
             engine.setTargetOracle(targetOracle);
             engine.setStateDiff(stateDiff);
+            engine.setObservables(observables);
             engine.setRunBaseline(!noBaseline);
+            engine.setFreezeOracle(freezeOracle);
             engine.setAllowFailingBaseline(allowFailingBaseline);
             if (selectSites != null) {
                 engine.setSelectedSites(readSiteKeys(selectSites));
+            }
+            if (listSites != null) {
+                int n = engine.writeSiteList(java.nio.file.Paths.get(listSites));
+                System.out.println("Wrote " + n + " site(s) to " + listSites);
+                return;
             }
             engine.run();
             return;

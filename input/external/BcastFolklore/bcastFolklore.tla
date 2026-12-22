@@ -147,11 +147,10 @@ ReliableChan ==
   []( \E sndr \in 1..N : (<<sndr, "ECHO">> \in sent 
                             => <>[](\A p \in Corr : <<sndr, "ECHO">> \in rcvd[p]))) 
 
-StateConstraint ==
-    TLCGet("level") < 5
 
-CrashCountInfOftenZero ==
-  \E sndr \in 1..N : []<>(\A p \in Corr : <<sndr, "ECHO">> \in rcvd[p])
+\* --- Added for the mutation-testing corpus (see SOURCE.md) ---
+\* State constraint bounding the search depth (mutation corpus).
+StateConstraint == TLCGet("level") < 5
 
 =============================================================================
 \* Modification History

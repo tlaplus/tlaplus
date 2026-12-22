@@ -151,10 +151,10 @@ OneStep0_Ltl ==
 OneStep1_Ltl ==  
   (\A i \in Proc : pc[i] = "V1") => <>(\A i \in Proc : pc[i] # "U0" /\ pc[i] # "U1" /\ pc[i] # "D0")
  
-StateConstraint ==
-    TLCGet("level") < 6
 
-AllDecideOne == \A self \in Proc : <>(pc[self] = "D1")
+\* --- Added for the mutation-testing corpus (see SOURCE.md) ---
+\* State constraint bounding the search depth (mutation corpus).
+StateConstraint == TLCGet("level") < 6
 
 =============================================================================
 \* Modification History
