@@ -157,14 +157,15 @@ public class Integers extends UserObj implements ValueConstants
         {
             throw new EvalException(EC.TLC_MODULE_DIVISION_BY_ZERO);
         }
-        if (x.val == -2147483648 && y.val == -1)
+        if (y.val < 0)
         {
-            throw new EvalException(EC.TLC_MODULE_OVERFLOW, "-2147483648 \\div -1");
+            throw new EvalException(EC.TLC_MODULE_ARGUMENT_ERROR, new String[] { "second", "\\div",
+                    "positive number", y.toString() });
         }
         int n1 = x.val;
         int n2 = y.val;
         int q = n1 / n2;
-        if ((((n1 < 0) && (n2 > 0)) || ((n1 > 0) && (n2 < 0))) && (q * y.val != x.val))
+        if (n1 < 0 && q * n2 != n1)
         {
             q--;
         }

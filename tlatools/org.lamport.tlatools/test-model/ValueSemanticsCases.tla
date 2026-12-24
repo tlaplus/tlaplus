@@ -929,4 +929,24 @@ TupleParamFcnOne       == [x, y \in {1}, <<a, b>> \in {<<3, 4>>} |-> a]
 TupleParamFcnOneForall == ~ \A t \in DOMAIN TupleParamFcnOne : FALSE
 TupleParamFcnOneRange  == {TupleParamFcnOne[t] : t \in DOMAIN TupleParamFcnOne} = {3}
 
+DivZeroDividend     == 0 \div 3 = 0
+DivExact            == 6 \div 3 = 2
+DivSmallDividend    == 2 \div 3 = 0
+DivNegExact         == (-6) \div 3 = -2
+DivSmallNegDividend == (-1) \div 3 = -1
+DivNegOneByTwo      == (-1) \div 2 = -1
+DivNegTwoByThree    == (-2) \div 3 = (-1)
+DivNegThreeByThree  == (-3) \div 3 = (-1)
+DivNegFourByThree   == (-4) \div 3 = (-2)
+DivNegOneByMaxInt   == (-1) \div 2147483647 = (-1)
+
+\* Specifying Systems defines a \div b only for b > 0.
+\* https://github.com/tlaplus/tlaplus/issues/721
+DivNegDivisor == 5 \div (-2) \in Int
+DivZeroDividendNegDivisor == 0 \div (-2) \in Int
+DivNegDividendNegDivisor == (-5) \div (-2) \in Int
+DivMinIntNegDivisor == MinInt \div (-1) \in Int
+DivZeroDivisor == 5 \div 0 \in Int
+DivZeroOverZero == 0 \div 0 \in Int
+
 =============================================================================
