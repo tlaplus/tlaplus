@@ -31,7 +31,7 @@ CONSTANT N
 ----------------------------------------------
 
 
-\* BEGIN TRANSLATION (chksum(pcal) = "b096ae5c" /\ chksum(tla) = "1a7e5b15")
+\* BEGIN TRANSLATION (chksum(pcal) = "9cb4fe6e" /\ chksum(tla) = "3ec5ba76")
 VARIABLES pc, result, stack, xEven, xOdd
 
 vars == << pc, result, stack, xEven, xOdd >>
@@ -56,9 +56,10 @@ Lbl_1 == /\ pc = "Lbl_1"
                                         pc        |->  Head(stack).pc,
                                         xOdd      |->  xOdd ] >>
                                     \o Tail(stack)
+                       /\ xEven' = Head(stack).xEven
                        /\ xOdd' = xEven - 1
                     /\ pc' = "Lbl_2"
-                    /\ UNCHANGED << result, xEven >>
+                    /\ UNCHANGED result
 
 Even == Lbl_1
 

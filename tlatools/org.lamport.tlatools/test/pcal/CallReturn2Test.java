@@ -50,14 +50,15 @@ public class CallReturn2Test extends PCalModelCheckerTestCase {
 		assertUncovered("  line 129, col 10 to line 129, col 15 of module CallReturn2: 0\n" + 
 				"  line 130, col 10 to line 130, col 19 of module CallReturn2: 0\n" + 
 				"  line 131, col 10 to line 131, col 65 of module CallReturn2: 0\n" + 
-				"  line 134, col 13 to line 134, col 18 of module CallReturn2: 0\n" + 
-				"  line 135, col 13 to line 138, col 36 of module CallReturn2: 0\n" + 
-				"  line 139, col 13 to line 139, col 30 of module CallReturn2: 0\n" + 
-				"  line 140, col 10 to line 140, col 19 of module CallReturn2: 0\n" + 
-				"  line 141, col 10 to line 141, col 55 of module CallReturn2: 0\n" + 
-				"  line 147, col 10 to line 147, col 29 of module CallReturn2: 0\n" + 
-				"  line 148, col 10 to line 148, col 27 of module CallReturn2: 0\n" + 
-				"  line 149, col 10 to line 149, col 29 of module CallReturn2: 0\n" + 
-				"  line 150, col 10 to line 150, col 58 of module CallReturn2: 0");
+				"  line 134, col 13 to line 134, col 30 of module CallReturn2: 0\n" + 
+				"  line 135, col 13 to line 135, col 18 of module CallReturn2: 0\n" + 
+				"  line 136, col 13 to line 139, col 36 of module CallReturn2: 0\n" + 
+				"  line 140, col 13 to line 140, col 30 of module CallReturn2: 0\n" + 
+				"  line 141, col 10 to line 141, col 19 of module CallReturn2: 0\n" + 
+				"  line 142, col 10 to line 142, col 52 of module CallReturn2: 0\n" + 
+				"  line 148, col 10 to line 148, col 29 of module CallReturn2: 0\n" + 
+				"  line 149, col 10 to line 149, col 27 of module CallReturn2: 0\n" + 
+				"  line 150, col 10 to line 150, col 29 of module CallReturn2: 0\n" + 
+				"  line 151, col 10 to line 151, col 58 of module CallReturn2: 0");
 	}
 }
