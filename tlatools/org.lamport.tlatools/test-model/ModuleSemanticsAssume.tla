@@ -37,4 +37,13 @@ ASSUME AssertError("Attempted to apply the operator overridden by the Java metho
 \* theorem.
 \* ASSUME RandomSubsetDet
 
+\* ASSUME BagInNegCount
+\* ASSUME BagNotInNegCount
+\* ASSUME BagInZeroCount
+\* ASSUME BagNotInZeroCount
+\* ASSUME BagInNonIntValue
+\* ASSUME BagNotInNonIntValue
+\* ASSUME AssertError("The second argument of BagIn should be a function with a finite domain, but instead it is:\n42",
+\*                    BagInNonFunction)
+
 =============================================================================
