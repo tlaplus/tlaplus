@@ -8,6 +8,14 @@ INSTANCE ModuleSemanticsCases
 ASSUME BagCardPair
 ASSUME BagCupPair
 ASSUME BagUnionPair
+ASSUME BagInNegCount
+ASSUME BagNotInNegCount
+ASSUME BagInZeroCount
+ASSUME BagNotInZeroCount
+ASSUME BagInNonIntValue
+ASSUME BagNotInNonIntValue
+ASSUME AssertError("The second argument of BagIn should be a function with a finite domain, but instead it is:\n42",
+                   BagInNonFunction)
 ASSUME RandomSubsetOne
 ASSUME RandomSubsetBelowMaxOne
 ASSUME RandomSubsetMaxOne
@@ -36,14 +44,5 @@ ASSUME AssertError("Attempted to apply the operator overridden by the Java metho
 \* every evaluation, so the two sides usually differ and TLC rejects this
 \* theorem.
 \* ASSUME RandomSubsetDet
-
-\* ASSUME BagInNegCount
-\* ASSUME BagNotInNegCount
-\* ASSUME BagInZeroCount
-\* ASSUME BagNotInZeroCount
-\* ASSUME BagInNonIntValue
-\* ASSUME BagNotInNonIntValue
-\* ASSUME AssertError("The second argument of BagIn should be a function with a finite domain, but instead it is:\n42",
-\*                    BagInNonFunction)
 
 =============================================================================
