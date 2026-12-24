@@ -118,18 +118,17 @@ public class Bags implements ValueConstants
     public static IBoolValue BagIn(final Value e, final Value b)
     {
         final FcnRcdValue fcn = toFcnRcd(b);
-        final Value[] values = fcn.values;
+        if (fcn == null)
+        {
+            throw new EvalException(EC.TLC_MODULE_ARGUMENT_ERROR, new String[] { "second", "BagIn",
+                    "function with a finite domain", Values.ppr(b.toString()) });
+        }
         final Value[] domain = fcn.getDomainAsValues();
         for (int i = 0; i < domain.length; i++)
         {
             if (e.equals(domain[i]))
             {
-                if (values[i] instanceof IntValue)
-                {
-                    return (((IntValue) values[i]).val > 0) ? BoolValue.ValTrue : BoolValue.ValFalse;
-                }
-                throw new EvalException(EC.TLC_MODULE_ARGUMENT_ERROR, new String[] { "second", "BagIn", "bag",
-                        Values.ppr(b.toString()) });
+                return BoolValue.ValTrue;
             }
         }
         return BoolValue.ValFalse;
