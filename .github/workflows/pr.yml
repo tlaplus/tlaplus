@@ -123,6 +123,7 @@ jobs:
           NormalizationTheorems.tla \
           EmptySetEqCases_proofs.tla \
           KSubsetTheorems.tla \
+          NaturalsSemanticsTheorems.tla \
           ValueSemanticsCases.tla \
           ValueSemanticsTheorems.tla || result=1
         exit "$result"
