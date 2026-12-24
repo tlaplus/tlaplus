@@ -418,14 +418,14 @@ ASSUME DivPos
 ASSUME DivZeroDividend
 ASSUME DivExact
 ASSUME DivSmallDividend
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
-\*                    DivNegDivisor)
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
-\*                    DivZeroDividendNegDivisor)
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
-\*                    DivNegDividendNegDivisor)
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-1",
-\*                    DivMinIntNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
+                   DivNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
+                   DivZeroDividendNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
+                   DivNegDividendNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-1",
+                   DivMinIntNegDivisor)
 ASSUME AssertError("The second argument of \\div is 0.", DivZeroDivisor)
 ASSUME AssertError("The second argument of \\div is 0.", DivZeroOverZero)
 ASSUME ModPos

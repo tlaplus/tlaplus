@@ -11,12 +11,12 @@ ASSUME DivExact
 ASSUME DivSmallDividend
 ASSUME DivByOne
 
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
-\*                    DivNegDivisor)
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
-\*                    DivZeroDividendNegDivisor)
-\* ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
-\*                    DivNegDividendNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
+                   DivNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
+                   DivZeroDividendNegDivisor)
+ASSUME AssertError("The second argument of \\div should be a positive number, but instead it is:\n-2",
+                   DivNegDividendNegDivisor)
 ASSUME AssertError("The second argument of \\div is 0.", DivZeroOverZero)
 
 =============================================================================

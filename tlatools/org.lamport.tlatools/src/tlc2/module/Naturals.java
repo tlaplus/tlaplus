@@ -172,6 +172,11 @@ public class Naturals extends UserObj implements ValueConstants
         {
             throw new EvalException(EC.TLC_MODULE_DIVISION_BY_ZERO);
         }
+        if (n2 < 0)
+        {
+            throw new EvalException(EC.TLC_MODULE_ARGUMENT_ERROR, new String[] { "second", "\\div",
+                    "positive number", y.toString() });
+        }
         int q = n1 / n2;
         if ((q < 0) && (q * n2 != n1))
             q--;
