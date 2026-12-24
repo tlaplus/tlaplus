@@ -8,6 +8,10 @@ DivSmallDividend == 2 \div 3 = 0
 DivByOne         == 2147483647 \div 1 = 2147483647
 
 DivNegOneByTwo == (0 - 1) \div 2 = 0 - 1
+DivNegTwoByThree    == (0 - 2) \div 3 = (0 - 1)
+DivNegThreeByThree  == (0 - 3) \div 3 = (0 - 1)
+DivNegFourByThree   == (0 - 4) \div 3 = (0 - 2)
+DivNegOneByMaxInt   == (0 - 1) \div 2147483647 = (0 - 1)
 
 \* Specifying Systems defines a \div b only for b > 0.
 NegDivisor                == 0 - 2

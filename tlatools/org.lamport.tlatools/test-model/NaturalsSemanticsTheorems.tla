@@ -21,6 +21,22 @@ THEOREM DivByOne == Cases!DivByOne
 THEOREM DivNegOneByTwo == Cases!DivNegOneByTwo
   BY SMT DEF Cases!DivNegOneByTwo
 
+THEOREM DivNegTwoByThree == Cases!DivNegTwoByThree
+  BY SMT DEF Cases!DivNegTwoByThree
+
+THEOREM DivNegThreeByThree == Cases!DivNegThreeByThree
+  BY SMT DEF Cases!DivNegThreeByThree
+
+THEOREM DivNegFourByThree == Cases!DivNegFourByThree
+  BY SMT DEF Cases!DivNegFourByThree
+
+THEOREM DivNegOneByMaxInt == Cases!DivNegOneByMaxInt
+  BY SMT DEF Cases!DivNegOneByMaxInt
+
+THEOREM SmallNegativeDividend ==
+  \A a, b \in Int : -b < a /\ a < 0 => a \div b = -1
+  BY SMT
+
 \* The standard remainder interval is empty for every negative divisor.
 THEOREM NegativeDivisorNoQuotient ==
   \A a \in Nat, b \in Int :

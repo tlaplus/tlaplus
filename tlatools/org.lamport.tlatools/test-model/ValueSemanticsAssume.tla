@@ -445,6 +445,10 @@ ASSUME DivNegDividend
 ASSUME DivNegExact
 ASSUME DivSmallNegDividend
 ASSUME DivNegOneByTwo
+ASSUME DivNegTwoByThree
+ASSUME DivNegThreeByThree
+ASSUME DivNegFourByThree
+ASSUME DivNegOneByMaxInt
 ASSUME ModNegDividend
 ASSUME FiniteNatCapEmpty
 ASSUME FiniteEmptyDiffNat
