@@ -178,8 +178,10 @@ public class Naturals extends UserObj implements ValueConstants
                     "positive number", y.toString() });
         }
         int q = n1 / n2;
-        if ((q < 0) && (q * n2 != n1))
+        if (n1 < 0 && q * n2 != n1)
+        {
             q--;
+        }
         return IntValue.gen(q);
     }
 
