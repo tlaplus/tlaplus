@@ -47,6 +47,7 @@ import util.Assert.TLCRuntimeException;
 public final class SetOfStates {
 
 	private TLCState[] states;
+	private long[] fps;
 	private int count;
 	private int length;
 	private int thresh;
@@ -60,6 +61,7 @@ public final class SetOfStates {
 		this.length = size;
 		this.thresh = length / 2;
 		this.states = new TLCState[length];
+		this.fps = new long[length];
 	}
 
 	public SetOfStates(final StateVec sv, final ITool tool) {
@@ -79,36 +81,21 @@ public final class SetOfStates {
 	public final void clear() {
 		this.count = 0;
 		this.states = new TLCState[length];
-	}
-	
-	private final void grow(final ITool tool) {
-		final TLCState[] old = states;
-		this.count = 0;
-		this.length = (int) Math.min(2L * this.length + 1, Integer.MAX_VALUE);
-		this.thresh = this.length / 2;
-		this.states = new TLCState[this.length];
-		for (int i = 0; i < old.length; i++) {
-			final TLCState s = old[i];
-			// This is where we have to redundantly compute the state's
-			// fingerprint. Thus, try to minimize the number of grow operations.
-			if (s != null) {
-				this.put(s.fingerPrint(tool), s, tool);
-			}
-		}
+		this.iteratorIndex = 0;
 	}
 
 	private final void grow() {
 		final TLCState[] old = states;
+		final long[] oldFPs = fps;
 		this.count = 0;
 		this.length = (int) Math.min(2L * this.length + 1, Integer.MAX_VALUE);
 		this.thresh = this.length / 2;
 		this.states = new TLCState[this.length];
+		this.fps = new long[this.length];
 		for (int i = 0; i < old.length; i++) {
 			final TLCState s = old[i];
-			// This is where we have to redundantly compute the state's
-			// fingerprint. Thus, try to minimize the number of grow operations.
 			if (s != null) {
-				this.put(s.fingerPrint(), s);
+				this.put0(oldFPs[i], s);
 			}
 		}
 	}
@@ -122,10 +109,7 @@ public final class SetOfStates {
 	}
 	
 	public final boolean put(final long fingerprint, final TLCState aState, final ITool tool) {
-		if (count >= thresh) {
-			this.grow(tool);
-		}
-		return put0(fingerprint, aState);
+		return put(fingerprint, aState);
 	}
 	public final boolean put(final long fingerprint, final TLCState aState) {
 		if (count >= thresh) {
@@ -141,6 +125,7 @@ public final class SetOfStates {
 			final TLCState ent = this.states[loc];
 			if (ent == null) {
 				states[loc] = aState;
+				fps[loc] = fingerprint;
 				count++;
 				return false;
 			}
@@ -149,6 +134,10 @@ public final class SetOfStates {
 			// assumption is that we will end up with only doing a few equality
 			// checks because the primary comparison is still the fingerprint
 			// and that the states[] is sparsely populated.
+			if (fps[loc] != fingerprint) {
+				loc = (loc + 1) % this.length;
+				continue;
+			}
 			try {
 				// If this equals check is removed, the following tests will fail:
 				// - pcal.FischerTest
@@ -276,6 +265,15 @@ public final class SetOfStates {
 			// No-op loop
 		}
 		return next;
+	}
+
+	/**
+	 * Returns the fingerprint of the state most recently returned by {@link #next()}.
+	 * Only valid after a call to {@link #next()} and before any subsequent
+	 * {@link #resetNext()}, {@link #clear()}, or structural modification via {@code put}.
+	 */
+	public final long currentFP() {
+		return this.fps[iteratorIndex - 1];
 	}
 
 	public void resetNext() {
