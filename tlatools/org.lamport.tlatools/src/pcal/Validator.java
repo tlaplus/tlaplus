@@ -51,7 +51,7 @@ public class Validator {
 	static final String PCAL_CHECKSUM = "pcalchecksum";
 	static final String TLA_CHECKSUM = "tlachecksum";
 	
-	static final String FAIR = "fair";
+	private static final String FAIR = "fair";
 	
 	static final String CHECKSUM_TEMPLATE_IGNORE = "(chksum(pcal) \\in STRING /\\ chksum(tla) \\in STRING)";
 	static final String CHECKSUM_TEMPLATE = "(chksum(pcal) = \"%s\" /\\ chksum(tla) = \"%s\")";
@@ -256,7 +256,7 @@ public class Validator {
 	    	if (m.find()) {
 	    		if (m.group(Validator.PCAL_CHECKSUM) != null) {
 
-	    			final String chksumPCalAST = Validator.checksum(foundFairBegin ? FAIR : "" + ast.toString());
+	    			final String chksumPCalAST = Validator.checksum(ast, foundFairBegin);
 	    			if (!m.group(Validator.PCAL_CHECKSUM).equals(chksumPCalAST)) {
 	    				// Mismatch between the PlusCal algorithm and its checksum.
 	    				res.add(ValidationResult.PCAL_DIVERGENCE_EXISTS);
@@ -288,6 +288,11 @@ public class Validator {
     	return checksum(sb.toString());
     }
     
+    static String checksum(final AST ast, final boolean isFair) {
+        // --fair algorithm is not reflected in the AST, which is why we prepend it here.
+        return checksum((isFair ? FAIR : "") + ast.toString());
+    }
+
     static String checksum(final String string) {
     	final CRC32 crc32 = new CRC32();
     	crc32.update(string.getBytes());
