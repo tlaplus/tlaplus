@@ -25,12 +25,27 @@
  ******************************************************************************/
 package pcal;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.Test;
 
 import tla2sany.drivers.SANY;
+import tla2sany.drivers.SanyExitCode;
+import tla2sany.drivers.SanySettings;
+import tla2sany.modanalyzer.SpecObj;
+import tla2sany.output.SilentSanyOutput;
+import tla2sany.semantic.ErrorCode;
+import util.SimpleFilenameToStream;
 import util.TestPrintStream;
 import util.ToolIO;
 
@@ -161,7 +176,7 @@ public class DivergenceTest extends PCalTest {
 				"begin\n" +
 				"  skip;\n" +
 				"end algorithm; *)\n" +
-				"\\* BEGIN TRANSLATION (checksum(PlusCal) = \"7c28162a\" /\\ chksum(TLA+) \\in STRING)\n" +
+				"\\* BEGIN TRANSLATION (checksum(PlusCal) = \"dd670dbd\" /\\ chksum(TLA+) \\in STRING)\n" +
 				"\\* END TRANSLATION\n" +
 				"\n=========================");
 		// Parse with SANY and check for errors (collects parse errors into ToolIO.out)
@@ -396,5 +411,252 @@ public class DivergenceTest extends PCalTest {
 		SANY.SANYmain(new String[] { absolutePath });
 		testPrintStream.assertSubstring("Semantic processing of module " + filename);
 		testPrintStream.assertNoSubstring("!! WARNING " + filename);
+	}
+
+	@Test
+	public void divergenceTestFairAlgorithmBodyEdit() throws IOException {
+		// Regression test for https://github.com/tlaplus/tlaplus/issues/1541 (case 1.1).
+		final String filename = "divergenceTestFairBody" + System.currentTimeMillis();
+		final String absolutePath = writeFile(System.getProperty("java.io.tmpdir") + File.separator + filename,
+				"---- MODULE " + filename + " ----\n" +
+				"(* --fair algorithm A {\n" +
+				"variables x = 0;\n" +
+				"  { Check: x := 1; }\n" +
+				"}\n" +
+				"*)\n" +
+				"EventuallyX == <> (x = 1)\n" +
+				"====\n");
+
+		assertEquals(0, trans.runMe(new String[] { "-nocfg", "-noold", absolutePath }));
+
+		// Unmodified translated fair algorithm must not emit a divergence warning.
+		final TestPrintStream cleanOut = new TestPrintStream();
+		ToolIO.out = cleanOut;
+		ToolIO.err = cleanOut;
+		SANY.SANYmain(new String[] { absolutePath });
+		cleanOut.assertSubstring("Semantic processing of module " + filename);
+		cleanOut.assertNoSubstring("has changed since its last translation.");
+
+		// Editing the fair algorithm body without re-translating must emit a warning.
+		final Path path = Paths.get(absolutePath);
+		final String translated = Files.readString(path, StandardCharsets.UTF_8);
+		Files.writeString(path, translated.replace("x := 1;", "x := 2;"), StandardCharsets.UTF_8);
+
+		final TestPrintStream divergedOut = new TestPrintStream();
+		ToolIO.out = divergedOut;
+		ToolIO.err = divergedOut;
+		SANY.SANYmain(new String[] { absolutePath });
+		divergedOut.assertSubstring("Semantic processing of module " + filename);
+		divergedOut.assertSubstring(String.format(
+				"The PlusCal algorithm in module %s has changed since its last translation.",
+				filename));
+	}
+
+	@Test
+	public void divergenceTestFairAlgorithmMigratedChecksum() throws IOException {
+		// Regression test for https://github.com/tlaplus/tlaplus/issues/1541 (case 1.1,
+		// Generate.DO_IT checksum migration branch in trans.performTranslation).
+		final String filename = "divergenceTestFairMigrate" + System.currentTimeMillis();
+		final List<String> lines = Arrays.asList(
+				"---- MODULE " + filename + " ----",
+				"(* --fair algorithm A {",
+				"variables x = 0;",
+				"  { Check: x := 1; }",
+				"}",
+				"*)",
+				"\\* BEGIN TRANSLATION",
+				"\\* END TRANSLATION",
+				"====");
+
+		PcalParams.resetParams();
+		final List<String> translatedLines = trans.performTranslation(lines, new ValidationCallBack() {
+			@Override
+			public boolean shouldCancel() {
+				return false;
+			}
+
+			@Override
+			public Generate shouldGenerate() {
+				return Generate.DO_IT;
+			}
+		});
+		assertNotNull(translatedLines);
+
+		final String content = String.join("\n", translatedLines) + "\n";
+		final String absolutePath = writeFile(System.getProperty("java.io.tmpdir") + File.separator + filename,
+				content);
+
+		// Unmodified migrated translation must validate cleanly.
+		final TestPrintStream cleanOut = new TestPrintStream();
+		ToolIO.out = cleanOut;
+		ToolIO.err = cleanOut;
+		SANY.SANYmain(new String[] { absolutePath });
+		cleanOut.assertSubstring("Semantic processing of module " + filename);
+		cleanOut.assertNoSubstring("has changed since its last translation.");
+
+		// Editing the fair algorithm body must trigger divergence.
+		final Path path = Paths.get(absolutePath);
+		Files.writeString(path, content.replace("x := 1;", "x := 2;"), StandardCharsets.UTF_8);
+
+		final TestPrintStream divergedOut = new TestPrintStream();
+		ToolIO.out = divergedOut;
+		ToolIO.err = divergedOut;
+		SANY.SANYmain(new String[] { absolutePath });
+		divergedOut.assertSubstring("Semantic processing of module " + filename);
+		divergedOut.assertSubstring(String.format(
+				"The PlusCal algorithm in module %s has changed since its last translation.",
+				filename));
+	}
+
+	@Test
+	public void divergenceTestInstancedModule() throws Exception {
+		// Regression test for https://github.com/tlaplus/tlaplus/issues/1541 (case 4.1).
+		final Path tempDir = Files.createTempDirectory("divergenceInstance");
+		tempDir.toFile().deleteOnExit();
+
+		final Path targetPath = tempDir.resolve("Target.tla");
+		final Path rootPath = tempDir.resolve("Root.tla");
+		targetPath.toFile().deleteOnExit();
+		rootPath.toFile().deleteOnExit();
+
+		Files.writeString(targetPath,
+				"---- MODULE Target ----\n" +
+				"EXTENDS Naturals\n" +
+				"(* --algorithm Target {\n" +
+				"variables x = 0;\n" +
+				"fair process (P = 1) {\n" +
+				"L:\n" +
+				"  x := 1;\n" +
+				"}\n" +
+				"} *)\n" +
+				"EventuallyX == <> (x = 1)\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		Files.writeString(rootPath,
+				"---- MODULE Root ----\n" +
+				"VARIABLES x, pc\n" +
+				"INSTANCE Target WITH x <- x, pc <- pc\n" +
+				"RootSpec == Spec\n" +
+				"RootProperty == EventuallyX\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		assertEquals(0, trans.runMe(new String[] { "-nocfg", "-noold", targetPath.toString() }));
+
+		// Unmodified translated instanced module must not emit a warning.
+		final SimpleFilenameToStream resolver = new SimpleFilenameToStream(tempDir.toString());
+		final SpecObj cleanSpec = new SpecObj(rootPath.toString(), resolver);
+		assertEquals(SanyExitCode.OK,
+				SANY.parse(cleanSpec, rootPath.toString(), new SilentSanyOutput(), SanySettings.defaultSettings()));
+		assertEquals(0, cleanSpec.parseErrors.getWarningDetails().size());
+
+		// Modifying the instanced module's PlusCal source without re-translating must emit a warning.
+		final String translatedTarget = Files.readString(targetPath, StandardCharsets.UTF_8);
+		Files.writeString(targetPath, translatedTarget.replace("fair process (P = 1)", "process (P = 1)"),
+				StandardCharsets.UTF_8);
+
+		final SpecObj divergedSpec = new SpecObj(rootPath.toString(), resolver);
+		assertEquals(SanyExitCode.OK,
+				SANY.parse(divergedSpec, rootPath.toString(), new SilentSanyOutput(), SanySettings.defaultSettings()));
+		assertEquals(1, divergedSpec.parseErrors.getWarningDetails().size());
+		assertEquals(ErrorCode.PLUSCAL_ALGORITHM_CHANGED_SINCE_LAST_TRANSLATION,
+				divergedSpec.parseErrors.getWarningDetails().get(0).getCode());
+		assertEquals("The PlusCal algorithm in module Target has changed since its last translation.",
+				divergedSpec.parseErrors.getWarningDetails().get(0).getMessage());
+
+		// Disabling PlusCal translation validation must suppress warnings for instanced modules too.
+		final SpecObj skippedSpec = new SpecObj(rootPath.toString(), resolver);
+		assertEquals(SanyExitCode.OK,
+				SANY.parse(skippedSpec, rootPath.toString(), new SilentSanyOutput(), SanySettings.validAstSettings()));
+		assertEquals(0, skippedSpec.parseErrors.getWarningDetails().size());
+
+		// Modifying only the generated TLA+ translation in the instanced module must emit a TLA+ divergence warning.
+		Files.writeString(targetPath, translatedTarget.replace("x' = [x EXCEPT ![self] = 1]", "x' = 2")
+				.replace("x' = 1", "x' = 2"), StandardCharsets.UTF_8);
+
+		final SpecObj tlaDivergedSpec = new SpecObj(rootPath.toString(), resolver);
+		assertEquals(SanyExitCode.OK, SANY.parse(tlaDivergedSpec, rootPath.toString(), new SilentSanyOutput(),
+				SanySettings.defaultSettings()));
+		assertEquals(1, tlaDivergedSpec.parseErrors.getWarningDetails().size());
+		assertEquals(ErrorCode.PLUSCAL_TRANSLATION_CHANGED_SINCE_LAST_TRANSLATION,
+				tlaDivergedSpec.parseErrors.getWarningDetails().get(0).getCode());
+		assertEquals("The TLA+ translation in module Target has changed since its last translation.",
+				tlaDivergedSpec.parseErrors.getWarningDetails().get(0).getMessage());
+	}
+
+	@Test
+	public void divergenceTestMultipleAndTransitiveInstance() throws Exception {
+		// Verify named/repeated INSTANCE, transitive INSTANCE -> INSTANCE, and diamond EXTENDS + INSTANCE
+		// all validate cleanly and emit a single warning.
+		final Path tempDir = Files.createTempDirectory("divergenceTransitiveInstance");
+		tempDir.toFile().deleteOnExit();
+
+		final Path leafPath = tempDir.resolve("Leaf.tla");
+		final Path midPath = tempDir.resolve("Mid.tla");
+		final Path outerPath = tempDir.resolve("Outer.tla");
+		final Path extPath = tempDir.resolve("Ext.tla");
+		final Path rootPath = tempDir.resolve("Root.tla");
+		leafPath.toFile().deleteOnExit();
+		midPath.toFile().deleteOnExit();
+		outerPath.toFile().deleteOnExit();
+		extPath.toFile().deleteOnExit();
+		rootPath.toFile().deleteOnExit();
+
+		Files.writeString(leafPath,
+				"---- MODULE Leaf ----\n" +
+				"(* --algorithm Leaf {\n" +
+				"variables x = 0;\n" +
+				"  { L: x := 1; }\n" +
+				"} *)\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		Files.writeString(midPath,
+				"---- MODULE Mid ----\n" +
+				"VARIABLES x, pc\n" +
+				"I1 == INSTANCE Leaf WITH x <- x, pc <- pc\n" +
+				"I2 == INSTANCE Leaf WITH x <- x, pc <- pc\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		Files.writeString(outerPath,
+				"---- MODULE Outer ----\n" +
+				"VARIABLES x, pc\n" +
+				"M == INSTANCE Mid WITH x <- x, pc <- pc\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		Files.writeString(extPath,
+				"---- MODULE Ext ----\n" +
+				"EXTENDS Leaf\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		Files.writeString(rootPath,
+				"---- MODULE Root ----\n" +
+				"EXTENDS Ext\n" +
+				"M == INSTANCE Mid WITH x <- x, pc <- pc\n" +
+				"====\n", StandardCharsets.UTF_8);
+
+		assertEquals(0, trans.runMe(new String[] { "-nocfg", "-noold", leafPath.toString() }));
+
+		final String translatedLeaf = Files.readString(leafPath, StandardCharsets.UTF_8);
+		Files.writeString(leafPath, translatedLeaf.replace("x := 1;", "x := 2;"), StandardCharsets.UTF_8);
+
+		// Transitive INSTANCE -> repeated named INSTANCE without an EXTENDS path.
+		final SimpleFilenameToStream resolver = new SimpleFilenameToStream(tempDir.toString());
+		final SpecObj instSpec = new SpecObj(outerPath.toString(), resolver);
+		assertEquals(SanyExitCode.OK,
+				SANY.parse(instSpec, outerPath.toString(), new SilentSanyOutput(), SanySettings.defaultSettings()));
+		assertEquals(1, instSpec.parseErrors.getWarningDetails().size());
+		assertEquals(ErrorCode.PLUSCAL_ALGORITHM_CHANGED_SINCE_LAST_TRANSLATION,
+				instSpec.parseErrors.getWarningDetails().get(0).getCode());
+		assertEquals("The PlusCal algorithm in module Leaf has changed since its last translation.",
+				instSpec.parseErrors.getWarningDetails().get(0).getMessage());
+
+		// Diamond EXTENDS + transitive INSTANCE reaching the same stale module.
+		final SpecObj diamondSpec = new SpecObj(rootPath.toString(), resolver);
+		assertEquals(SanyExitCode.OK,
+				SANY.parse(diamondSpec, rootPath.toString(), new SilentSanyOutput(), SanySettings.defaultSettings()));
+		assertEquals(1, diamondSpec.parseErrors.getWarningDetails().size());
+		assertEquals(ErrorCode.PLUSCAL_ALGORITHM_CHANGED_SINCE_LAST_TRANSLATION,
+				diamondSpec.parseErrors.getWarningDetails().get(0).getCode());
+		assertEquals("The PlusCal algorithm in module Leaf has changed since its last translation.",
+				diamondSpec.parseErrors.getWarningDetails().get(0).getMessage());
 	}
 }
