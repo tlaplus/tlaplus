@@ -545,6 +545,8 @@ public abstract class AbstractDiskGraph {
 		fis.close();
 
 		this.makeNodePtrTbl(nodePtrRAFPos);
+		this.nodeRAF.setLength(nodeRAFPos);
+		this.nodePtrRAF.setLength(nodePtrRAFPos);
 		this.nodeRAF.seek(nodeRAFPos);
 		this.nodePtrRAF.seek(nodePtrRAFPos);
 	}
