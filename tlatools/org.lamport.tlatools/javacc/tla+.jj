@@ -630,6 +630,34 @@ Operator lastOp;
       return false;
   }
 
+  /*************************************************************************
+  * Whether the next token is "-" used as the name of the infix operator,  *
+  * as in USE DEF -, rather than prefix minus: whether it is followed by a *
+  * token that cannot continue an expression, like those that OpOrExpr    *
+  * expects after an operator argument, or the start of a proof step or of *
+  * a theorem.                                                             *
+  *************************************************************************/
+  boolean isMinusName () {
+    if (getToken(1).kind != op_77) return false;
+    switch (getToken(2).kind) {
+      case COMMA: case RBR: case DEFBREAK: case LOCAL: case INSTANCE:
+      case THEOREM: case PROPOSITION: case ASSUME: case ASSUMPTION:
+      case CONSTANT: case VARIABLE: case RECURSIVE: case USE: case HIDE:
+      case END_MODULE: case SEPARATOR: case _BM0:
+      case ProofImplicitStepLexeme: case ProofStepDotLexeme:
+      case BareLevelLexeme: case UnnumberedStepLexeme:
+        return true;
+      case ProofStepLexeme:
+        /*******************************************************************
+        * A step name like <1>a can also be the operand of prefix minus:   *
+        * take it for the start of the next step only on a later line.     *
+        *******************************************************************/
+        return getToken(2).beginLine > getToken(1).endLine;
+      default:
+        return false;
+    }
+  }
+
 //  int numberFromStep( String step ) {
 //    int top = step.indexOf('>');
 //    return Integer.parseInt( step.substring( 1, top ) );
@@ -3991,7 +4019,8 @@ Expression() : {
   OperatorStack.newStack();
 } {
 ( LOOKAHEAD( PrefixOpToken() | <op_77> /* "-" */,
-             {junctionListCtx.isAboveCurrent( getToken(1).beginColumn)})
+             {junctionListCtx.isAboveCurrent( getToken(1).beginColumn)
+              && ! isMinusName()})
   (  tn = PrefixOp() {kind = N_GenPrefixOp;}
    | tn = InfixOp()  {kind = N_GenInfixOp;}
        /********************************************************************
