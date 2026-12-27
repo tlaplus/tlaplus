@@ -66,6 +66,33 @@ op == {<<x, y>> \in Nat}
 (double_line)))
 
 ======================|||
+Membership Precedence in Set Literals
+======================|||
+
+---- MODULE Test ----
+Pair == {<<1, 2>> \in S /\ FALSE, TRUE}
+====
+
+----------------------|||
+
+(source_file (module (header_line) name: (identifier) (header_line)
+  (operator_definition name: (identifier) (def_eq)
+    definition: (finite_set_literal
+      (bound_infix_op
+        lhs: (bound_infix_op
+          lhs: (tuple_literal (langle_bracket) (nat_number) (nat_number) (rangle_bracket))
+          symbol: (in)
+          rhs: (identifier_ref)
+        )
+        symbol: (land)
+        rhs: (boolean)
+      )
+      (boolean)
+    )
+  )
+(double_line)))
+
+======================|||
 Set Literal
 ======================|||
 
