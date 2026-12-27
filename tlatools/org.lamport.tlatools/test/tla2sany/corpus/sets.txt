@@ -70,12 +70,23 @@ Membership Precedence in Set Literals
 ======================|||
 
 ---- MODULE Test ----
+Op(y) == {y \in {1} /\ y = 3}
 Pair == {<<1, 2>> \in S /\ FALSE, TRUE}
 ====
 
 ----------------------|||
 
 (source_file (module (header_line) name: (identifier) (header_line)
+  (operator_definition name: (identifier) parameter: (identifier) (def_eq)
+    definition: (finite_set_literal
+      (bound_infix_op
+        lhs: (bound_infix_op
+          lhs: (identifier_ref) symbol: (in) rhs: (finite_set_literal (nat_number)))
+        symbol: (land)
+        rhs: (bound_infix_op lhs: (identifier_ref) symbol: (eq) rhs: (nat_number))
+      )
+    )
+  )
   (operator_definition name: (identifier) (def_eq)
     definition: (finite_set_literal
       (bound_infix_op
@@ -91,6 +102,17 @@ Pair == {<<1, 2>> \in S /\ FALSE, TRUE}
     )
   )
 (double_line)))
+
+======================|||
+Membership Precedence Conflict in Set Literal
+:error
+======================|||
+
+---- MODULE Test ----
+op == {x \in S = T}
+====
+
+----------------------|||
 
 ======================|||
 Set Literal
@@ -317,3 +339,54 @@ op == {
   )
 (double_line)))
 
+
+======================|||
+Set Filter with Colon in Domain
+======================|||
+
+---- MODULE Test ----
+Filter == {x \in CHOOSE S \in Sets : P(S) : Q(x)}
+Literal == {x \in CHOOSE S \in Sets : P(S)}
+Nested == {x \in {y \in S : P(y)} : Q(x)}
+Selected == {x \in Op!<<!:!@}
+====
+
+----------------------|||
+
+(source_file (module (header_line) name: (identifier) (header_line)
+  (operator_definition name: (identifier) (def_eq)
+    definition: (set_filter
+      generator: (quantifier_bound intro: (identifier) (set_in)
+        set: (choose intro: (identifier) (set_in) set: (identifier_ref)
+          expression: (bound_op name: (identifier_ref) parameter: (identifier_ref))))
+      filter: (bound_op name: (identifier_ref) parameter: (identifier_ref))
+    )
+  )
+  (operator_definition name: (identifier) (def_eq)
+    definition: (finite_set_literal
+      (bound_infix_op lhs: (identifier_ref) symbol: (in)
+        rhs: (choose intro: (identifier) (set_in) set: (identifier_ref)
+          expression: (bound_op name: (identifier_ref) parameter: (identifier_ref))))
+    )
+  )
+  (operator_definition name: (identifier) (def_eq)
+    definition: (set_filter
+      generator: (quantifier_bound intro: (identifier) (set_in)
+        set: (set_filter
+          generator: (quantifier_bound intro: (identifier) (set_in) set: (identifier_ref))
+          filter: (bound_op name: (identifier_ref) parameter: (identifier_ref))))
+      filter: (bound_op name: (identifier_ref) parameter: (identifier_ref))
+    )
+  )
+  (operator_definition name: (identifier) (def_eq)
+    definition: (finite_set_literal
+      (bound_infix_op lhs: (identifier_ref) symbol: (in)
+        rhs: (subexpression
+          (subexpr_prefix
+            (subexpr_component (identifier_ref))
+            (subexpr_tree_nav (langle_bracket))
+            (subexpr_tree_nav (colon)))
+          (subexpr_tree_nav (address))))
+    )
+  )
+(double_line)))

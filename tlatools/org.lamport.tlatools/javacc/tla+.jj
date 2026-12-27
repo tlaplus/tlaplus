@@ -591,8 +591,7 @@ Operator lastOp;
     * with "<< ...  >> \in" or "Identifier [, Identifier] \in".  It is     *
     * used after a "{" to see if this is a subset expression such as "{x   *
     * \in S : exp}" and after a "[" to see if it is a function expression  *
-    * such as "[x \in S |-> exp]". BraceCases also checks that a tuple    *
-    * contains only identifiers.                                          *
+    * such as "[x \in S |-> exp]". BraceCases also checks for a colon.    *
     ***********************************************************************/
     Token t = initPreviewToken();
     t = getNextPreviewToken( t );
@@ -3380,7 +3379,8 @@ BraceCases() : {
   bpa("Some { } form");
 } {
   t = <LBC>  { addHeir( new SyntaxTreeNode(mn, t) ); }
-  [ LOOKAHEAD((IdentifierTuple() | <IDENTIFIER>) <IN>, { matchFcnConst() })
+  [ LOOKAHEAD((IdentifierTuple() | <IDENTIFIER>) <IN> Expression() <COLON>,
+              { matchFcnConst() })
     ( tn = IdentifierTuple() | tn = Identifier() ) {
       tn_0 = tn;
       expecting = "\\in"; }

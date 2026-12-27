@@ -502,8 +502,7 @@ Operator lastOp;
     * with "<< ...  >> \in" or "Identifier [, Identifier] \in".  It is     *
     * used after a "{" to see if this is a subset expression such as "{x   *
     * \in S : exp}" and after a "[" to see if it is a function expression  *
-    * such as "[x \in S |-> exp]". BraceCases also checks that a tuple    *
-    * contains only identifiers.                                          *
+    * such as "[x \in S |-> exp]". BraceCases also checks for a colon.    *
     ***********************************************************************/
     Token t = initPreviewToken();
     t = getNextPreviewToken( t );
@@ -7855,6 +7854,13 @@ SyntaxTreeNode tn;
     finally { jj_save(74, xla); }
   }
 
+  final private boolean jj_3R_234() {
+    if (jj_scan_token(OTHER)) return true;
+    if (jj_scan_token(ARROW)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_139() {
     if (jj_scan_token(SUFFICES)) return true;
     return false;
@@ -7880,13 +7886,27 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_220() {
+  final private boolean jj_3R_214() {
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(ARROW)) return true;
     if (jj_3R_61()) return true;
     return false;
   }
 
   final private boolean jj_3R_100() {
     if (jj_3R_62()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_216() {
+    if (jj_scan_token(CASESEP)) return true;
+    if (jj_3R_234()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_215() {
+    if (jj_scan_token(CASESEP)) return true;
+    if (jj_3R_214()) return true;
     return false;
   }
 
@@ -8385,7 +8405,14 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_195() {
     if (jj_scan_token(CASE)) return true;
-    if (jj_3R_220()) return true;
+    if (jj_3R_214()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_215()) { jj_scanpos = xsp; break; }
+    }
+    xsp = jj_scanpos;
+    if (jj_3R_216()) jj_scanpos = xsp;
     return false;
   }
 
@@ -8412,6 +8439,10 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_194() {
     if (jj_scan_token(IF)) return true;
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(THEN)) return true;
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(ELSE)) return true;
     if (jj_3R_61()) return true;
     return false;
   }
@@ -8526,6 +8557,7 @@ SyntaxTreeNode tn;
     }
     }
     if (jj_scan_token(SUBSTITUTE)) return true;
+    if (jj_3R_171()) return true;
     return false;
   }
 
@@ -8535,26 +8567,40 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3_52() {
+    if (jj_scan_token(LBR)) return true;
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(RBR)) return true;
+    return false;
+  }
+
   final private boolean jj_3_12() {
     if (jj_scan_token(COMMA)) return true;
     if (jj_3R_64()) return true;
     return false;
   }
 
-  final private boolean jj_3_52() {
-    if (jj_scan_token(LBR)) return true;
-    if (jj_3R_61()) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_216() {
+  final private boolean jj_3R_230() {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_scan_token(86)) {
     jj_scanpos = xsp;
     if (jj_scan_token(59)) return true;
     }
-    if (jj_3R_237()) return true;
+    if (jj_3R_253()) return true;
+    xsp = jj_scanpos;
+    if (jj_3_52()) jj_scanpos = xsp;
+    return false;
+  }
+
+  final private boolean jj_3R_307() {
+    if (jj_scan_token(WITH)) return true;
+    if (jj_3R_64()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3_12()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -8582,31 +8628,34 @@ SyntaxTreeNode tn;
   final private boolean jj_3R_123() {
     if (jj_scan_token(INSTANCE)) return true;
     if (jj_3R_65()) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_307()) jj_scanpos = xsp;
     return false;
   }
 
-  final private boolean jj_3R_245() {
-    if (jj_3R_215()) return true;
+  final private boolean jj_3R_271() {
+    if (jj_3R_229()) return true;
     return false;
   }
 
-  final private boolean jj_3R_244() {
+  final private boolean jj_3R_270() {
     if (jj_3R_151()) return true;
     return false;
   }
 
-  final private boolean jj_3R_243() {
-    if (jj_3R_214()) return true;
+  final private boolean jj_3R_269() {
+    if (jj_3R_228()) return true;
     return false;
   }
 
-  final private boolean jj_3R_242() {
-    if (jj_3R_213()) return true;
+  final private boolean jj_3R_268() {
+    if (jj_3R_227()) return true;
     return false;
   }
 
-  final private boolean jj_3R_241() {
-    if (jj_3R_246()) return true;
+  final private boolean jj_3R_267() {
+    if (jj_3R_283()) return true;
     return false;
   }
 
@@ -8615,18 +8664,18 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_237() {
+  final private boolean jj_3R_253() {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_241()) {
+    if (jj_3R_267()) {
     jj_scanpos = xsp;
-    if (jj_3R_242()) {
+    if (jj_3R_268()) {
     jj_scanpos = xsp;
-    if (jj_3R_243()) {
+    if (jj_3R_269()) {
     jj_scanpos = xsp;
-    if (jj_3R_244()) {
+    if (jj_3R_270()) {
     jj_scanpos = xsp;
-    if (jj_3R_245()) return true;
+    if (jj_3R_271()) return true;
     }
     }
     }
@@ -8642,13 +8691,37 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_315() {
+    if (jj_3R_100()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_314() {
+    if (jj_3R_102()) return true;
+    if (jj_scan_token(US)) return true;
+    return false;
+  }
+
   final private boolean jj_3R_168() {
     if (jj_scan_token(US)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_314()) {
+    jj_scanpos = xsp;
+    if (jj_3R_315()) return true;
+    }
     return false;
   }
 
   final private boolean jj_3R_167() {
     if (jj_3R_152()) return true;
+    if (jj_scan_token(US)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_294() {
+    if (jj_scan_token(BANG)) return true;
+    if (jj_3R_283()) return true;
     return false;
   }
 
@@ -8672,28 +8745,58 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_246() {
+  final private boolean jj_3R_283() {
     if (jj_3R_191()) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3_51()) jj_scanpos = xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_294()) jj_scanpos = xsp;
     return false;
   }
 
-  final private boolean jj_3R_236() {
+  final private boolean jj_3R_313() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_scan_token(US)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_252() {
     if (jj_scan_token(ARAB)) return true;
+    if (jj_3R_253()) return true;
     return false;
   }
 
-  final private boolean jj_3R_235() {
+  final private boolean jj_3R_251() {
     if (jj_scan_token(RAB)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_266() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
   final private boolean jj_3R_131() {
     if (jj_scan_token(LBR)) return true;
+    if (jj_scan_token(US)) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_313()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RBR)) return true;
     return false;
   }
 
   final private boolean jj_3_50() {
     if (jj_3R_61()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_266()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -8705,26 +8808,45 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3_32() {
-    if (jj_3R_80()) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_215() {
+  final private boolean jj_3R_229() {
     if (jj_scan_token(LAB)) return true;
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3_50()) jj_scanpos = xsp;
     xsp = jj_scanpos;
-    if (jj_3R_235()) {
+    if (jj_3R_251()) {
     jj_scanpos = xsp;
-    if (jj_3R_236()) return true;
+    if (jj_3R_252()) return true;
     }
+    return false;
+  }
+
+  final private boolean jj_3_32() {
+    if (jj_3R_80()) return true;
     return false;
   }
 
   final private boolean jj_3R_159() {
     if (jj_3R_65()) return true;
+    if (jj_3R_62()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_310() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_303() {
+    if (jj_scan_token(LSB)) return true;
+    if (jj_3R_61()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_310()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
     return false;
   }
 
@@ -8735,11 +8857,40 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_160() {
     if (jj_3R_65()) return true;
+    if (jj_3R_63()) return true;
+    if (jj_3R_65()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_312() {
+    if (jj_3R_132()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_302() {
+    if (jj_scan_token(DOT)) return true;
+    if (jj_3R_191()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_295() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_302()) {
+    jj_scanpos = xsp;
+    if (jj_3R_303()) return true;
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_305() {
+    if (jj_3R_132()) return true;
     return false;
   }
 
   final private boolean jj_3R_162() {
     if (jj_3R_142()) return true;
+    if (jj_3R_65()) return true;
     return false;
   }
 
@@ -8771,8 +8922,63 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_311() {
+    if (jj_3R_66()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_306() {
+    if (jj_scan_token(COMMA)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_311()) {
+    jj_scanpos = xsp;
+    if (jj_3R_312()) return true;
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_284() {
+    if (jj_3R_295()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_137() {
     if (jj_3R_138()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_304() {
+    if (jj_3R_66()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_275() {
+    if (jj_scan_token(BANG)) return true;
+    Token xsp;
+    if (jj_3R_284()) return true;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_284()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(EQUALS)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_296() {
+    if (jj_scan_token(LBR)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_304()) {
+    jj_scanpos = xsp;
+    if (jj_3R_305()) return true;
+    }
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_306()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RBR)) return true;
     return false;
   }
 
@@ -8800,16 +9006,26 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_161() {
     if (jj_3R_65()) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_296()) jj_scanpos = xsp;
     return false;
   }
 
-  final private boolean jj_3R_240() {
+  final private boolean jj_3R_259() {
     if (jj_3R_65()) return true;
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
   final private boolean jj_3_75() {
     if (jj_3R_110()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_273() {
+    if (jj_3R_93()) return true;
     return false;
   }
 
@@ -8823,19 +9039,21 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_109() {
+    if (jj_3R_100()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_188() {
     if (jj_scan_token(COMMA)) return true;
     if (jj_3R_65()) return true;
     return false;
   }
 
-  final private boolean jj_3R_109() {
-    if (jj_3R_100()) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_239() {
+  final private boolean jj_3R_256() {
     if (jj_3R_65()) return true;
+    if (jj_scan_token(MAPTO)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -8859,17 +9077,17 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_106() {
+    if (jj_3R_65()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_143() {
     if (jj_scan_token(LAB)) return true;
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3R_170()) jj_scanpos = xsp;
     if (jj_scan_token(RAB)) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_106() {
-    if (jj_3R_65()) return true;
     return false;
   }
 
@@ -8889,11 +9107,34 @@ SyntaxTreeNode tn;
     }
     }
     }
+    xsp = jj_scanpos;
+    if (jj_3_73()) jj_scanpos = xsp;
     return false;
   }
 
-  final private boolean jj_3R_238() {
+  final private boolean jj_3R_254() {
     if (jj_scan_token(BANG)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3_74()) {
+    jj_scanpos = xsp;
+    if (jj_3R_273()) {
+    jj_scanpos = xsp;
+    if (jj_3_75()) return true;
+    }
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_264() {
+    if (jj_scan_token(ARSB)) return true;
+    if (jj_3R_253()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_276() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_275()) return true;
     return false;
   }
 
@@ -8908,6 +9149,23 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_286() {
+    if (jj_3R_123()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_263() {
+    if (jj_scan_token(EXCEPT)) return true;
+    if (jj_3R_275()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_276()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
+    return false;
+  }
+
   final private boolean jj_3_7() {
     if (jj_3R_61()) return true;
     return false;
@@ -8915,6 +9173,15 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_121() {
     if (jj_3R_162()) return true;
+    if (jj_scan_token(DEF)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_262() {
+    if (jj_scan_token(ARROW)) return true;
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(RSB)) return true;
     return false;
   }
 
@@ -8929,8 +9196,21 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_274() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_120() {
     if (jj_3R_161()) return true;
+    if (jj_scan_token(DEF)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3_7()) {
+    jj_scanpos = xsp;
+    if (jj_3R_286()) return true;
+    }
     return false;
   }
 
@@ -8940,24 +9220,66 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_261() {
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_274()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
+    return false;
+  }
+
+  final private boolean jj_3_49() {
+    if (jj_3R_61()) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_261()) {
+    jj_scanpos = xsp;
+    if (jj_3R_262()) {
+    jj_scanpos = xsp;
+    if (jj_3R_263()) {
+    jj_scanpos = xsp;
+    if (jj_3R_264()) return true;
+    }
+    }
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_260() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_259()) return true;
+    return false;
+  }
+
   final private boolean jj_3_9() {
     if (jj_scan_token(IDENTIFIER)) return true;
     if (jj_3R_62()) return true;
     return false;
   }
 
-  final private boolean jj_3_49() {
+  final private boolean jj_3R_119() {
+    if (jj_3R_160()) return true;
+    if (jj_scan_token(DEF)) return true;
     if (jj_3R_61()) return true;
     return false;
   }
 
-  final private boolean jj_3R_119() {
-    if (jj_3R_160()) return true;
+  final private boolean jj_3R_241() {
+    if (jj_3R_259()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_260()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
     return false;
   }
 
-  final private boolean jj_3R_234() {
-    if (jj_3R_240()) return true;
+  final private boolean jj_3R_258() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_256()) return true;
     return false;
   }
 
@@ -8969,6 +9291,8 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_118() {
     if (jj_3R_159()) return true;
+    if (jj_scan_token(DEF)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -8991,13 +9315,43 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_233() {
-    if (jj_3R_239()) return true;
+  final private boolean jj_3R_240() {
+    if (jj_3R_256()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_258()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
     return false;
   }
 
-  final private boolean jj_3R_232() {
-    if (jj_3R_239()) return true;
+  final private boolean jj_3R_257() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_256()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_285() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_232()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_239() {
+    if (jj_3R_256()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_257()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_255() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_232()) return true;
     return false;
   }
 
@@ -9012,13 +9366,16 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_231() {
-    if (jj_3R_224()) return true;
-    return false;
-  }
-
-  final private boolean jj_3_30() {
+  final private boolean jj_3R_238() {
+    if (jj_3R_232()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_255()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(MAPTO)) return true;
     if (jj_3R_61()) return true;
+    if (jj_scan_token(RSB)) return true;
     return false;
   }
 
@@ -9029,16 +9386,16 @@ SyntaxTreeNode tn;
     lookingAhead = true;
     jj_semLA = matchFcnConst();
     lookingAhead = false;
-    if (!jj_semLA || jj_3R_231()) {
+    if (!jj_semLA || jj_3R_238()) {
     jj_scanpos = xsp;
-    if (jj_3R_232()) {
+    if (jj_3R_239()) {
     jj_scanpos = xsp;
     lookingAhead = true;
     jj_semLA = (getToken(2).kind == MAPTO) && isFieldNameToken( getToken(1));
     lookingAhead = false;
-    if (!jj_semLA || jj_3R_233()) {
+    if (!jj_semLA || jj_3R_240()) {
     jj_scanpos = xsp;
-    if (jj_3R_234()) {
+    if (jj_3R_241()) {
     jj_scanpos = xsp;
     if (jj_3_49()) return true;
     }
@@ -9048,8 +9405,23 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3_30() {
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_117() {
     if (jj_3R_65()) return true;
+    if (jj_scan_token(LSB)) return true;
+    if (jj_3R_232()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_285()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RSB)) return true;
+    if (jj_scan_token(DEF)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9085,6 +9457,28 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_301() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_300() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_232()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_293() {
+    Token xsp;
+    if (jj_3R_301()) return true;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_301()) { jj_scanpos = xsp; break; }
+    }
+    return false;
+  }
+
   final private boolean jj_3_27() {
     if (jj_3R_61()) return true;
     return false;
@@ -9105,6 +9499,11 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_298() {
+    if (jj_3R_100()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_158() {
     if (jj_scan_token(HIDE)) return true;
     return false;
@@ -9112,6 +9511,12 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_157() {
     if (jj_scan_token(USE)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_297() {
+    if (jj_3R_102()) return true;
+    if (jj_scan_token(US)) return true;
     return false;
   }
 
@@ -9146,6 +9551,27 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_292() {
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_232()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_300()) { jj_scanpos = xsp; break; }
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_282() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_292()) {
+    jj_scanpos = xsp;
+    if (jj_3R_293()) return true;
+    }
+    return false;
+  }
+
   final private boolean jj_3_44() {
     Token xsp;
     xsp = jj_scanpos;
@@ -9157,8 +9583,34 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_289() {
+    if (jj_scan_token(US)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_297()) {
+    jj_scanpos = xsp;
+    if (jj_3R_298()) return true;
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_281() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_232()) return true;
+    return false;
+  }
+
   final private boolean jj_3_45() {
     if (jj_3R_61()) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_282()) jj_scanpos = xsp;
+    return false;
+  }
+
+  final private boolean jj_3R_288() {
+    if (jj_3R_152()) return true;
+    if (jj_scan_token(US)) return true;
     return false;
   }
 
@@ -9183,12 +9635,31 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_226() {
-    if (jj_3R_238()) return true;
+  final private boolean jj_3R_237() {
+    if (jj_3R_254()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_308() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_scan_token(US)) return true;
     return false;
   }
 
   final private boolean jj_3R_92() {
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_232()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_281()) { jj_scanpos = xsp; break; }
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_280() {
+    if (jj_scan_token(COMMA)) return true;
     if (jj_3R_61()) return true;
     return false;
   }
@@ -9210,6 +9681,11 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_91() {
     if (jj_3R_61()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_280()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -9218,9 +9694,31 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_299() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_291() {
+    Token xsp;
+    if (jj_3R_299()) return true;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_299()) { jj_scanpos = xsp; break; }
+    }
+    return false;
+  }
+
   final private boolean jj_3_6() {
     if (jj_scan_token(LBR)) return true;
     if (jj_scan_token(US)) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_308()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RBR)) return true;
     return false;
   }
 
@@ -9231,6 +9729,30 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3_24() {
     if (jj_scan_token(PROOF)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_290() {
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_287() {
+    if (jj_3R_65()) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3_6()) jj_scanpos = xsp;
+    return false;
+  }
+
+  final private boolean jj_3R_279() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_290()) {
+    jj_scanpos = xsp;
+    if (jj_3R_291()) return true;
+    }
     return false;
   }
 
@@ -9257,6 +9779,19 @@ SyntaxTreeNode tn;
     if (jj_scan_token(290)) {
     jj_scanpos = xsp;
     if (jj_scan_token(291)) return true;
+    }
+    return false;
+  }
+
+  final private boolean jj_3R_277() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_287()) {
+    jj_scanpos = xsp;
+    if (jj_3R_288()) {
+    jj_scanpos = xsp;
+    if (jj_3R_289()) return true;
+    }
     }
     return false;
   }
@@ -9291,7 +9826,7 @@ SyntaxTreeNode tn;
     if (jj_3_69()) jj_scanpos = xsp;
     while (true) {
       xsp = jj_scanpos;
-      if (jj_3R_226()) { jj_scanpos = xsp; break; }
+      if (jj_3R_237()) { jj_scanpos = xsp; break; }
     }
     return false;
   }
@@ -9308,6 +9843,12 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_148() {
     if (jj_3R_105()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_278() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_277()) return true;
     return false;
   }
 
@@ -9344,6 +9885,12 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_113() {
     if (jj_scan_token(RECURSIVE)) return true;
+    if (jj_3R_277()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_278()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -9360,6 +9907,8 @@ SyntaxTreeNode tn;
     if (jj_scan_token(289)) return true;
     }
     if (jj_scan_token(IN)) return true;
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(COLON)) return true;
     return false;
   }
 
@@ -9375,6 +9924,10 @@ SyntaxTreeNode tn;
     jj_scanpos = xsp;
     if (jj_3R_145()) return true;
     }
+    if (jj_scan_token(IN)) return true;
+    if (jj_3R_61()) return true;
+    xsp = jj_scanpos;
+    if (jj_3R_279()) jj_scanpos = xsp;
     return false;
   }
 
@@ -9402,7 +9955,7 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_214() {
+  final private boolean jj_3R_228() {
     if (jj_scan_token(LBC)) return true;
     Token xsp;
     xsp = jj_scanpos;
@@ -9423,6 +9976,23 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_104() {
     if (jj_scan_token(COLONCOLON)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_224() {
+    if (jj_3R_166()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_223() {
+    if (jj_3R_165()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_265() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_65()) return true;
     return false;
   }
 
@@ -9431,8 +10001,13 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_228() {
+  final private boolean jj_3R_246() {
     if (jj_3R_65()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_265()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -9451,23 +10026,45 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_227() {
+  final private boolean jj_3R_245() {
     if (jj_3R_143()) return true;
     return false;
   }
 
-  final private boolean jj_3R_224() {
+  final private boolean jj_3R_232() {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_227()) {
+    if (jj_3R_245()) {
     jj_scanpos = xsp;
-    if (jj_3R_228()) return true;
+    if (jj_3R_246()) return true;
     }
+    if (jj_scan_token(IN)) return true;
+    if (jj_3R_61()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_243() {
+    if (jj_3R_102()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_242() {
+    if (jj_3R_179()) return true;
     return false;
   }
 
   final private boolean jj_3_65() {
     if (jj_3R_102()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_222() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_242()) {
+    jj_scanpos = xsp;
+    if (jj_3R_243()) return true;
+    }
     return false;
   }
 
@@ -9478,6 +10075,12 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_54() {
     if (jj_3R_113()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_213() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_65()) return true;
     return false;
   }
 
@@ -9495,11 +10098,33 @@ SyntaxTreeNode tn;
     if (jj_scan_token(61)) return true;
     }
     if (jj_3R_65()) return true;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_213()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
   final private boolean jj_3R_103() {
     if (jj_3R_102()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_222()) { jj_scanpos = xsp; break; }
+    }
+    xsp = jj_scanpos;
+    lookingAhead = true;
+    jj_semLA = junctionListCtx.isAboveCurrent( getToken(1).beginColumn);
+    lookingAhead = false;
+    if (!jj_semLA || jj_3R_223()) {
+    jj_scanpos = xsp;
+    lookingAhead = true;
+    jj_semLA = junctionListCtx.isAboveCurrent( getToken(1).beginColumn);
+    lookingAhead = false;
+    if (!jj_semLA || jj_3R_224()) return true;
+    }
     return false;
   }
 
@@ -9574,18 +10199,24 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_233() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_232()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_52() {
     if (jj_3R_111()) return true;
     return false;
   }
 
-  final private boolean jj_3R_51() {
-    if (jj_scan_token(SEPARATOR)) return true;
+  final private boolean jj_3_62() {
+    if (jj_scan_token(LSB)) return true;
     return false;
   }
 
-  final private boolean jj_3_62() {
-    if (jj_scan_token(LSB)) return true;
+  final private boolean jj_3R_51() {
+    if (jj_scan_token(SEPARATOR)) return true;
     return false;
   }
 
@@ -9600,8 +10231,19 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_219() {
-    if (jj_3R_224()) return true;
+  final private boolean jj_3R_231() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_65()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_212() {
+    if (jj_3R_232()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_233()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -9676,8 +10318,17 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_218() {
+  final private boolean jj_3R_221() {
+    return false;
+  }
+
+  final private boolean jj_3R_211() {
     if (jj_3R_65()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_231()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -9689,10 +10340,12 @@ SyntaxTreeNode tn;
     if (jj_scan_token(49)) return true;
     }
     xsp = jj_scanpos;
-    if (jj_3R_218()) {
+    if (jj_3R_211()) {
     jj_scanpos = xsp;
-    if (jj_3R_219()) return true;
+    if (jj_3R_212()) return true;
     }
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9703,6 +10356,13 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_98() {
     if (jj_scan_token(DOT)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    lookingAhead = true;
+    jj_semLA = junctionListCtx.isAboveCurrent( getToken(1).beginColumn);
+    lookingAhead = false;
+    if (!jj_semLA || jj_3R_221()) return true;
+    if (jj_3R_191()) return true;
     return false;
   }
 
@@ -9743,8 +10403,15 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_213() {
+  final private boolean jj_3R_227() {
     if (jj_scan_token(LBR)) return true;
+    if (jj_3R_61()) return true;
+    if (jj_scan_token(RBR)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_236() {
+    if (jj_scan_token(IN)) return true;
     if (jj_3R_61()) return true;
     return false;
   }
@@ -9756,6 +10423,13 @@ SyntaxTreeNode tn;
     jj_scanpos = xsp;
     if (jj_scan_token(132)) return true;
     }
+    return false;
+  }
+
+  final private boolean jj_3R_220() {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_236()) jj_scanpos = xsp;
     return false;
   }
 
@@ -9774,13 +10448,13 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_73() {
-    if (jj_3R_66()) return true;
+  final private boolean jj_3R_186() {
+    if (jj_3R_198()) return true;
     return false;
   }
 
-  final private boolean jj_3R_186() {
-    if (jj_3R_198()) return true;
+  final private boolean jj_3R_73() {
+    if (jj_3R_66()) return true;
     return false;
   }
 
@@ -9796,11 +10470,6 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3_39() {
     if (jj_scan_token(LAMBDA)) return true;
-    return false;
-  }
-
-  final private boolean jj_3_40() {
-    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9823,6 +10492,11 @@ SyntaxTreeNode tn;
     }
     xsp = jj_scanpos;
     if (jj_3_67()) jj_scanpos = xsp;
+    return false;
+  }
+
+  final private boolean jj_3_40() {
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -9879,17 +10553,17 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3_56() {
+    if (jj_3R_95()) return true;
+    return false;
+  }
+
   final private boolean jj_3_19() {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3R_71()) jj_scanpos = xsp;
     if (jj_scan_token(VARIABLE)) return true;
     if (jj_3R_65()) return true;
-    return false;
-  }
-
-  final private boolean jj_3_56() {
-    if (jj_3R_95()) return true;
     return false;
   }
 
@@ -10124,6 +10798,12 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_309() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_65()) return true;
+    return false;
+  }
+
   final private boolean jj_3R_62() {
     Token xsp;
     xsp = jj_scanpos;
@@ -10142,6 +10822,14 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_203() {
     if (jj_scan_token(LAMBDA)) return true;
+    if (jj_3R_65()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_309()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -10165,13 +10853,27 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_223() {
+  final private boolean jj_3R_219() {
     if (jj_3R_143()) return true;
     return false;
   }
 
-  final private boolean jj_3R_222() {
+  final private boolean jj_3R_218() {
     if (jj_3R_65()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_197() {
+    if (jj_scan_token(CHOOSE)) return true;
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3R_218()) {
+    jj_scanpos = xsp;
+    if (jj_3R_219()) return true;
+    }
+    if (jj_3R_220()) return true;
+    if (jj_scan_token(COLON)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
@@ -10180,18 +10882,7 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_197() {
-    if (jj_scan_token(CHOOSE)) return true;
-    Token xsp;
-    xsp = jj_scanpos;
-    if (jj_3R_222()) {
-    jj_scanpos = xsp;
-    if (jj_3R_223()) return true;
-    }
-    return false;
-  }
-
-  final private boolean jj_3R_217() {
+  final private boolean jj_3R_244() {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_scan_token(132)) {
@@ -10248,19 +10939,46 @@ SyntaxTreeNode tn;
     return false;
   }
 
+  final private boolean jj_3R_272() {
+    if (jj_scan_token(COMMA)) return true;
+    if (jj_3R_146()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_250() {
+    if (jj_3R_244()) return true;
+    return false;
+  }
+
   final private boolean jj_3_53() {
     if (jj_scan_token(OR)) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_226() {
+    if (jj_3R_244()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_250()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
   final private boolean jj_3R_93() {
     if (jj_scan_token(LBR)) return true;
     if (jj_3R_146()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_272()) { jj_scanpos = xsp; break; }
+    }
+    if (jj_scan_token(RBR)) return true;
     return false;
   }
 
-  final private boolean jj_3R_212() {
-    if (jj_3R_217()) return true;
+  final private boolean jj_3R_249() {
+    if (jj_3R_244()) return true;
     return false;
   }
 
@@ -10269,8 +10987,13 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_211() {
-    if (jj_3R_217()) return true;
+  final private boolean jj_3R_225() {
+    if (jj_3R_244()) return true;
+    Token xsp;
+    while (true) {
+      xsp = jj_scanpos;
+      if (jj_3R_249()) { jj_scanpos = xsp; break; }
+    }
     return false;
   }
 
@@ -10285,18 +11008,18 @@ SyntaxTreeNode tn;
   }
 
   final private boolean jj_3R_205() {
-    if (jj_3R_212()) return true;
+    if (jj_3R_226()) return true;
+    return false;
+  }
+
+  final private boolean jj_3R_204() {
+    if (jj_3R_225()) return true;
     return false;
   }
 
   final private boolean jj_3_37() {
     if (jj_scan_token(DOT)) return true;
     if (jj_scan_token(NUMBER_LITERAL)) return true;
-    return false;
-  }
-
-  final private boolean jj_3R_204() {
-    if (jj_3R_211()) return true;
     return false;
   }
 
@@ -10324,7 +11047,7 @@ SyntaxTreeNode tn;
   }
 
   final private boolean jj_3R_210() {
-    if (jj_3R_216()) return true;
+    if (jj_3R_230()) return true;
     return false;
   }
 
@@ -10333,28 +11056,28 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_230() {
+  final private boolean jj_3R_248() {
     if (jj_3R_113()) return true;
     return false;
   }
 
-  final private boolean jj_3R_229() {
+  final private boolean jj_3R_247() {
     if (jj_3R_57()) return true;
     return false;
   }
 
-  final private boolean jj_3R_225() {
+  final private boolean jj_3R_235() {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_229()) {
+    if (jj_3R_247()) {
     jj_scanpos = xsp;
-    if (jj_3R_230()) return true;
+    if (jj_3R_248()) return true;
     }
     return false;
   }
 
   final private boolean jj_3R_207() {
-    if (jj_3R_214()) return true;
+    if (jj_3R_228()) return true;
     return false;
   }
 
@@ -10372,12 +11095,12 @@ SyntaxTreeNode tn;
     return false;
   }
 
-  final private boolean jj_3R_221() {
+  final private boolean jj_3R_217() {
     Token xsp;
-    if (jj_3R_225()) return true;
+    if (jj_3R_235()) return true;
     while (true) {
       xsp = jj_scanpos;
-      if (jj_3R_225()) { jj_scanpos = xsp; break; }
+      if (jj_3R_235()) { jj_scanpos = xsp; break; }
     }
     return false;
   }
@@ -10429,17 +11152,19 @@ SyntaxTreeNode tn;
 
   final private boolean jj_3R_196() {
     if (jj_scan_token(LET)) return true;
-    if (jj_3R_221()) return true;
+    if (jj_3R_217()) return true;
+    if (jj_scan_token(LETIN)) return true;
+    if (jj_3R_61()) return true;
     return false;
   }
 
   final private boolean jj_3R_209() {
-    if (jj_3R_215()) return true;
+    if (jj_3R_229()) return true;
     return false;
   }
 
   final private boolean jj_3R_206() {
-    if (jj_3R_213()) return true;
+    if (jj_3R_227()) return true;
     return false;
   }
 
