@@ -52,17 +52,22 @@ LOCAL _TLCTraceLassoTarget ==
        THEN (CHOOSE e \in actions : e[3][1] <= e[1][1])[3][1]
        ELSE 0
 
-LOCAL _TLCTraceConstraint ==
+\* Match and fingerprint the successor of the last recorded state at the
+\* lasso target. Otherwise every successor satisfies the constraint and
+\* replay can explore unrelated cycles. For safety traces the target is 0,
+\* which matches no pair and leaves the constraint vacuously true.
+LOCAL _TLCTraceReplayLevel ==
     LET level == TLCGet("level")
+        trace == _TLCTraceFileDeserialized["counterexample"]["state"]
+    IN IF \E pair \in trace : pair[1] = level
+       THEN level
+       ELSE _TLCTraceLassoTarget
+
+LOCAL _TLCTraceConstraint ==
+    LET level == _TLCTraceReplayLevel
         dump  == _TLCTraceFileDeserialized
         trace == dump["counterexample"]["state"]
         vars  == dump["vars"]
-	\* The trace (CounterExample.state) is a set of <<level, state>> pairs,
-	\* not a function/sequence.
-	\* For liveness properties, TLC trace dumps stop at the state *before* the
-	\* lasso is closed. When replaying such a trace, TLC may request a state with
-	\* a level that does not exist in the dump. In that case, no pair matches and
-	\* the implication is vacuously satisfied.
     IN \A pair \in trace:
             pair[1] = level =>
                 \* When loading a trace with a subset of variables, only check the
@@ -78,11 +83,6 @@ LOCAL _TLCTraceConstraint ==
 \* state collapsing within the trace. For liveness traces, the level
 \* beyond the trace is mapped to the lasso target so the cycle can close.
 LOCAL _TLCTraceView ==
-    LET level       == TLCGet("level")
-        trace       == _TLCTraceFileDeserialized["counterexample"]["state"]
-        lassoTarget == _TLCTraceLassoTarget
-    IN IF \E pair \in trace : pair[1] = level
-       THEN << level, _TLCState >>
-       ELSE << lassoTarget, _TLCState >>
+    << _TLCTraceReplayLevel, _TLCState >>
 
 =============================================================================

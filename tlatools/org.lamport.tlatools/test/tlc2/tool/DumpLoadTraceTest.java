@@ -472,7 +472,7 @@ public class DumpLoadTraceTest extends CommonTestCase {
 	 * phases. This allows testing scenarios where a trace is dumped with an alias
 	 * and loaded with the original spec.
 	 */
-	private void testDumpLoadTrace(final String dumpSpec, final String loadSpec, final String path,
+	private TLCResult testDumpLoadTrace(final String dumpSpec, final String loadSpec, final String path,
 			final String[] dumpExtraArgs, final String[] loadExtraArgs, final String format,
 			final int expectedExitStatus, final String dumpWorkers, final String loadWorkers) throws Exception {
 		// Setup temporary directories in target/ to avoid polluting the source tree
@@ -557,6 +557,21 @@ public class DumpLoadTraceTest extends CommonTestCase {
 			}
 		}
 
+		return loadResult;
+	}
+
+	@Test
+	public void testLoadTraceTLCOnlyExploresRecordedLasso() throws Exception {
+		final String spec = "BidirectionalTransitions";
+		final String[] args = { "-config", "BidirectionalTransitions2Cx.cfg" };
+		final TLCResult replay = testDumpLoadTrace(spec, spec, "", args, args, "tlc",
+				EC.ExitStatus.VIOLATION_LIVENESS, "1", "1");
+
+		// The last state can move in either direction. Even if TLC prints the
+		// original counterexample, the other successor must not enter the graph.
+		final int traceLength = replay.getRecords(EC.TLC_STATE_PRINT2).size();
+		final String[] stats = (String[]) replay.getRecords(EC.TLC_STATS).get(0);
+		assertEquals("Replay explored states outside the recorded lasso", traceLength, Integer.parseInt(stats[1]));
 	}
 
 	@Test
