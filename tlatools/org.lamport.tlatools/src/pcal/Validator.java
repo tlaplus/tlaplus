@@ -113,79 +113,24 @@ public class Validator {
 	}
 	
 	/**
-	 * There is some redundancy between this and {@link trans#performTranslation(List)} - it would be nice to make a
-	 * 	common method, extended by each.
-	 * 
-	 * @param specificationText the entire specification, line by line - for historical reasons.
+	 * This method shares the option and algorithm scans with {@link trans#performTranslation(List)}.
+	 *
+	 * @param specificationText the module text, line by line - for historical reasons.
 	 * @return the result of the validation, as enumerated by the inner enum of this class.
 	 */
-	private static Set<ValidationResult>  validate(final List<String> specificationText) {
-        final Vector<String> deTabbedSpecification = trans.removeTabs(specificationText);
-		
-        final IntPair searchLoc = new IntPair(0, 0);
-        boolean notDone = true;
-		while (notDone) {
-			try {
-				/*
-				 * As mentioned in #413, this is a performance bottleneck point; unfortunately we need process the
-				 *		options as it affects the production of the AST and we base the checksum on the AST.
-				 * We have addressed a use case in which there is a long run of line prefacing the module specification
-				 * 		in the {@link #validate(InputStream)} method, but that doesn't address a long spec.
-				 * If we wanted to devote more time to this, we should examine the performance difference between
-				 * 		the character-by-character marching done in the ParseAlgorithm code versus using a
-				 * 		regex matcher to split apart lines.
-				 */
-				ParseAlgorithm.FindToken("PlusCal", deTabbedSpecification, searchLoc, "");
-			} catch (ParseAlgorithmException e) {
-				// The token "PlusCal" not found.
-				break;
-			}
-			final String line = ParseAlgorithm.GotoNextNonSpace(deTabbedSpecification, searchLoc);
-			final String restOfLine = line.substring(searchLoc.two);
-			if (restOfLine.startsWith("options")) {
-				// The first string after "PlusCal" not starting with a
-				// space character is "options"
-				if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7) {
-					// The "options" should begin an options line
-					PcalParams.optionsInFile = true;
-					ParseAlgorithm.ProcessOptions(deTabbedSpecification, searchLoc);
-					notDone = false;
-				}
-			}
-        }
-        
-        int algLine = 0;
-        int algCol = -1;
-        // Search for "--algorithm" or "--fair".
-        // If found set algLine and algCol right after the last char,
-        // set foundBegin true, and set foundFairBegin true iff it
-        // was "--fair".  Otherwise, set foundBegin false.
-        boolean foundBegin = false;
-        boolean foundFairBegin = false;
-		while ((algLine < deTabbedSpecification.size()) && !foundBegin) {
-			final String line = deTabbedSpecification.elementAt(algLine);
-			algCol = line.indexOf(PcalParams.BeginAlg);
-			if (algCol != -1) {
-				algCol = algCol + PcalParams.BeginAlg.length();
-				foundBegin = true;
-			} else {
-            	algCol = line.indexOf(PcalParams.BeginFairAlg);
-            	if (algCol != -1) {
-            		// Found the "--fair".  The more structurally nice thing to
-            		// do here would be to move past the following "algorithm".
-            		// However, it's easier to pass a parameter to the ParseAlgorithm
-            		// class's GetAlgorithm method that tells it to go past the
-            		// "algorithm" token.
-            		 algCol = algCol + PcalParams.BeginFairAlg.length();
-                     foundBegin = true;
-                     foundFairBegin = true;
-            		
-            	} else {
-            		algLine = algLine + 1;
-            	} 
-            }
-        }
-	       
+	private static Set<ValidationResult> validate(final List<String> specificationText) {
+		final Vector<String> deTabbedSpecification = trans.removeTabs(specificationText);
+		/*
+		 * As mentioned in #413, this is a performance bottleneck point; unfortunately we need to process the
+		 * options as it affects the production of the AST and we base the checksum on the AST.
+		 * We have addressed a use case in which there is a long run of lines prefacing the module specification
+		 * in the validate(ParseUnit, BufferedReader) method, but that doesn't address a long spec.
+		 * If we wanted to devote more time to this, we should examine the performance difference between
+		 * the character-by-character marching done in the ParseAlgorithm code versus using a
+		 * regex matcher to split apart lines.
+		 */
+		trans.processInFileOptions(deTabbedSpecification);
+		final trans.AlgorithmStart start = trans.findAlgorithmStart(deTabbedSpecification);
 		final Set<ValidationResult> res = new HashSet<>();
 
 		
@@ -206,9 +151,12 @@ public class Validator {
 		}
 
 		// PlusCal algorithm
-		if (!foundBegin) {
+		if (start == null) {
 			res.add(ValidationResult.NO_PLUSCAL_EXISTS);
 		} else {
+			final int algLine = start.line;
+			final int algCol = start.columnAfterMarker;
+			final boolean foundFairBegin = start.fair;
 
 	    	// Get the PlusCal AST by parsing it.
 			try {
