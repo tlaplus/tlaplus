@@ -20,7 +20,6 @@ import pcal.exception.ParseAlgorithmException;
 import pcal.exception.RemoveNameConflictsException;
 import tla2sany.modanalyzer.ParseUnit;
 import tla2sany.st.Location;
-import util.TLAConstants;
 
 /**
  * This class validates the recorded checksums generated from an input specification's PlusCal and translated PlusCal
@@ -61,8 +60,6 @@ public class Validator {
 					+ PCAL_CHECKSUM + ">[0-9A-Fa-f]*)\\\"|\\\\in\\s*"
 					+ "STRING)\\s*\\/\\\\\\s*((?i)ch(ec)?ksum\\(tla\\+?\\)(?-i))\\s*(=\\s*\\\"(?<" + TLA_CHECKSUM
 					+ ">[0-9A-Fa-f]*)\\\"|\\\\in\\s*STRING)\\s*\\)");
-
-	private static final Pattern MODULE_CLOSING_PATTERN = Pattern.compile(TLAConstants.MODULE_CLOSING_REGEX);
 
 	public static Set<ValidationResult> validate(ParseUnit parseUnit, InputStream inputStream)
 			throws IOException {
@@ -167,11 +164,6 @@ public class Validator {
         boolean foundFairBegin = false;
 		while ((algLine < deTabbedSpecification.size()) && !foundBegin) {
 			final String line = deTabbedSpecification.elementAt(algLine);
-			final Matcher m = MODULE_CLOSING_PATTERN.matcher(line);
-			if (m.matches()) {
-				break;
-			}
-			
 			algCol = line.indexOf(PcalParams.BeginAlg);
 			if (algCol != -1) {
 				algCol = algCol + PcalParams.BeginAlg.length();
