@@ -28,6 +28,8 @@ package pcal;
 import java.io.File;
 import java.io.IOException;
 
+import static org.junit.Assert.assertTrue;
+
 import org.junit.Test;
 
 import tla2sany.drivers.SANY;
@@ -80,6 +82,27 @@ public class DivergenceTest extends PCalTest {
 		SANY.SANYmain(new String[] { absolutePath });
 		testPrintStream.assertSubstring("Semantic processing of module " + filename);
 		testPrintStream.assertNoSubstring("!! WARNING " + filename);
+	}
+
+	@Test
+	public void noDivergenceWithInFileOptions() throws IOException {
+		final String filename = "divergenceTestOptions" + System.currentTimeMillis();
+		// The algorithm parses only with the option.
+		final Translator translator = new Translator("---- MODULE " + filename + " ----\n" +
+				"EXTENDS Naturals\n" +
+				"(* PlusCal options (version 1.5) *)\n" +
+				"(* --algorithm A { variable x = 0; fair { while (x < 10) { x := x + 1; } } } *)\n" +
+				"====", new String[] { filename });
+		assertTrue(translator.translate(new ValidationCallBack.Noop()));
+		final String absolutePath = writeFile(System.getProperty("java.io.tmpdir") + File.separator + filename,
+				translator.getOutput());
+		PcalParams.resetParams();
+		final TestPrintStream testPrintStream = new TestPrintStream();
+		ToolIO.out = testPrintStream;
+		ToolIO.err = testPrintStream;
+		SANY.SANYmain(new String[] { absolutePath });
+		testPrintStream.assertSubstring("Semantic processing of module " + filename);
+		testPrintStream.assertNoSubstring("has changed since its last translation");
 	}
 
 	@Test
