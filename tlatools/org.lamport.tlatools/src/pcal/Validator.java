@@ -138,23 +138,23 @@ public class Validator {
 				 * 		the character-by-character marching done in the ParseAlgorithm code versus using a
 				 * 		regex matcher to split apart lines.
 				 */
-                ParseAlgorithm.FindToken("PlusCal", deTabbedSpecification, searchLoc, "");
-                final String line = ParseAlgorithm.GotoNextNonSpace(deTabbedSpecification, searchLoc);
-                final String restOfLine = line.substring(searchLoc.two);
-				if (restOfLine.startsWith("options")) {
-                    // The first string after "PlusCal" not starting with a
-                    // space character is "options"
-					if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7) {
-                        // The "options" should begin an options line
-                        PcalParams.optionsInFile = true;
-                        ParseAlgorithm.ProcessOptions(deTabbedSpecification, searchLoc);
-                        notDone = false;
-                    }
-                }
+				ParseAlgorithm.FindToken("PlusCal", deTabbedSpecification, searchLoc, "");
 			} catch (ParseAlgorithmException e) {
-                // The token "PlusCal" not found.
-                notDone = false;
-            }
+				// The token "PlusCal" not found.
+				break;
+			}
+			final String line = ParseAlgorithm.GotoNextNonSpace(deTabbedSpecification, searchLoc);
+			final String restOfLine = line.substring(searchLoc.two);
+			if (restOfLine.startsWith("options")) {
+				// The first string after "PlusCal" not starting with a
+				// space character is "options"
+				if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7) {
+					// The "options" should begin an options line
+					PcalParams.optionsInFile = true;
+					ParseAlgorithm.ProcessOptions(deTabbedSpecification, searchLoc);
+					notDone = false;
+				}
+			}
         }
         
         int algLine = 0;

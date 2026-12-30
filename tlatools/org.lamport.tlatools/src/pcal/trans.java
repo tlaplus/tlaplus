@@ -623,24 +623,24 @@ class trans {
             try
             {
                 ParseAlgorithm.FindToken("PlusCal", untabInputVec, searchLoc, "");
-                String line = ParseAlgorithm.GotoNextNonSpace(untabInputVec, searchLoc);
-                String restOfLine = line.substring(searchLoc.two);
-                if (restOfLine.startsWith("options"))
-                {
-                    // The first string after "PlusCal" not starting with a
-                    // space character is "options"
-                    if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7)
-                    {
-                        // The "options" should begin an options line
-                        PcalParams.optionsInFile = true;
-                        ParseAlgorithm.ProcessOptions(untabInputVec, searchLoc);
-                        notDone = false;
-                    }
-                }
             } catch (ParseAlgorithmException e)
             {
                 // The token "PlusCal" not found.
-                notDone = false;
+                break;
+            }
+            String line = ParseAlgorithm.GotoNextNonSpace(untabInputVec, searchLoc);
+            String restOfLine = line.substring(searchLoc.two);
+            if (restOfLine.startsWith("options"))
+            {
+                // The first string after "PlusCal" not starting with a
+                // space character is "options"
+                if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7)
+                {
+                    // The "options" should begin an options line
+                    PcalParams.optionsInFile = true;
+                    ParseAlgorithm.ProcessOptions(untabInputVec, searchLoc);
+                    notDone = false;
+                }
             }
         }
 
