@@ -630,6 +630,41 @@ Operator lastOp;
       return false;
   }
 
+  boolean matchSubsetOf () {
+    /***********************************************************************
+    * Whether the next tokens begin with "<< ... >> \in" or "Identifier    *
+    * \in", which may start a subset expression such as "{x \in S : exp}" *
+    * after a "{". Unlike after a "[", a list of identifiers cannot:       *
+    * "{x, y \in S}" is the set enumeration of x and y \in S.              *
+    ***********************************************************************/
+    Token t = getNextPreviewToken( initPreviewToken() );
+    if (t.kind == IDENTIFIER) {
+      if (At.equals(t.image)) return false;
+      return getNextPreviewToken( t ).kind == IN;
+    }
+    return matchFcnConst();
+  }
+
+  SyntaxTreeNode identifierExpression( SyntaxTreeNode tn ) {
+    /***********************************************************************
+    * The expression consisting of the given identifier or identifier      *
+    * tuple, for "{x \in S}" and "{<<x, y>> \in S}", which are set         *
+    * enumerations rather than subset expressions.                         *
+    ***********************************************************************/
+    if (! tn.isKind( N_IdentifierTuple )) {
+      SyntaxTreeNode wn[] = new SyntaxTreeNode[2];
+      wn[0] = new SyntaxTreeNode(mn, N_IdPrefix, new SyntaxTreeNode[0]);
+      wn[1] = tn;
+      return new SyntaxTreeNode(mn, N_GeneralId, wn);
+    }
+    SyntaxTreeNode hn[] = tn.getHeirs();
+    SyntaxTreeNode en[] = new SyntaxTreeNode[hn.length];
+    for (int i = 0; i < hn.length; i++) {
+      en[i] = hn[i].isKind( IDENTIFIER ) ? identifierExpression( hn[i] ) : hn[i];
+    }
+    return new SyntaxTreeNode(mn, N_Tuple, en);
+  }
+
 //  int numberFromStep( String step ) {
 //    int top = step.indexOf('>');
 //    return Integer.parseInt( step.substring( 1, top ) );
@@ -3381,7 +3416,7 @@ BraceCases() : {
   bpa("Some { } form");
 } {
   t = <LBC>  { addHeir( new SyntaxTreeNode(mn, t) ); }
-  [ LOOKAHEAD({ matchFcnConst() }) 
+  [ LOOKAHEAD({ matchSubsetOf() })
     ( tn = IdentifierTuple() | tn = Identifier() ) {
       tn_0 = tn;
       expecting = "\\in"; }
@@ -3406,11 +3441,8 @@ BraceCases() : {
 // This is in case it isn't a N_SubsetOf
       expecting = "':', ',' or '}'";
       SyntaxTreeNode zn[] = new SyntaxTreeNode[3];
-      SyntaxTreeNode wn[]= new SyntaxTreeNode[2];
-      wn[0] = new SyntaxTreeNode(mn, N_IdPrefix, new SyntaxTreeNode[0]);
-      wn[1] = tn_0;
-      zn[0] = new SyntaxTreeNode(mn, N_GeneralId, wn);
-      wn = new SyntaxTreeNode[2];
+      zn[0] = identifierExpression(tn_0);
+      SyntaxTreeNode wn[] = new SyntaxTreeNode[2];
       wn[0] = new SyntaxTreeNode(mn, N_IdPrefix, new SyntaxTreeNode[0]);
       wn[1] = tn_1;
       zn[1] = new SyntaxTreeNode(mn, N_GenInfixOp, wn);

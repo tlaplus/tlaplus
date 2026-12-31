@@ -71,4 +71,45 @@ public class IncrementalSyntaxParseTests {
     Assert.assertEquals(SyntaxTreeConstants.N_ConjList, result.getKind());
     Assert.assertEquals(3, result.getHeirs().length);
   }
+
+  /**
+   * {x, y \in S} is the set enumeration of x and y \in S, not a subset
+   * expression, which binds a single identifier or tuple.
+   */
+  @Test
+  public void testParseSetEnumerationEndingInMembership() throws ParseException {
+    final SyntaxTreeNode result = parser("{x, y \\in S}").Expression();
+    Assert.assertEquals(SyntaxTreeConstants.N_SetEnumerate, result.getKind());
+    final SyntaxTreeNode[] heirs = result.getHeirs();
+    Assert.assertEquals(5, heirs.length);
+    Assert.assertEquals(SyntaxTreeConstants.N_GeneralId, heirs[1].getKind());
+    Assert.assertEquals(SyntaxTreeConstants.N_InfixExpr, heirs[3].getKind());
+  }
+
+  /**
+   * {<<x, y>> \in S} is the set enumeration of <<x, y>> \in S, whose
+   * left-hand side is a tuple of expressions.
+   */
+  @Test
+  public void testParseSetEnumerationOfTupleMembership() throws ParseException {
+    final SyntaxTreeNode result = parser("{<<x, y>> \\in S}").Expression();
+    Assert.assertEquals(SyntaxTreeConstants.N_SetEnumerate, result.getKind());
+    final SyntaxTreeNode membership = result.getHeirs()[1];
+    Assert.assertEquals(SyntaxTreeConstants.N_InfixExpr, membership.getKind());
+    final SyntaxTreeNode tuple = membership.getHeirs()[0];
+    Assert.assertEquals(SyntaxTreeConstants.N_Tuple, tuple.getKind());
+    Assert.assertEquals(SyntaxTreeConstants.N_GeneralId, tuple.getHeirs()[1].getKind());
+    Assert.assertEquals(SyntaxTreeConstants.N_GeneralId, tuple.getHeirs()[3].getKind());
+  }
+
+  /**
+   * The forms above still begin subset expressions when followed by ":".
+   */
+  @Test
+  public void testParseSubsetOf() throws ParseException {
+    Assert.assertEquals(SyntaxTreeConstants.N_SubsetOf,
+        parser("{x \\in S : x > 0}").Expression().getKind());
+    Assert.assertEquals(SyntaxTreeConstants.N_SubsetOf,
+        parser("{<<x, y>> \\in S : x > y}").Expression().getKind());
+  }
 }
