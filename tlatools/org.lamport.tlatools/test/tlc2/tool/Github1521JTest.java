@@ -4,6 +4,6 @@ package tlc2.tool;
 public class Github1521JTest extends Github1521SemanticsTestCase {
 
 	public Github1521JTest() {
-		super("J");
+		super("Github1521Controls", "J");
 	}
 }
