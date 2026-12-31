@@ -6,8 +6,10 @@
 package tlc2.tool.liveness;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Set;
@@ -879,80 +881,150 @@ public class LiveCheck implements ILiveCheck {
 		 */
 		private void addNextState(final ITool tool, final TLCState s, final long fp, final TBGraphNode tnode, final OrderOfSolution oos, final TableauDiskGraph dgraph)
 				throws IOException {
-			final boolean[] checkStateRes = oos.checkState(tool, s);
-			final int slen = checkStateRes.length;
-			final int alen = oos.getCheckAction().length;
-			final GraphNode node = dgraph.getNode(fp, tnode.getIndex());
-			final int numSucc = node.succSize();
-			node.setCheckState(checkStateRes);
+			// Explore the new nodes depth-first with an explicit stack of frames instead of
+			// recursion: the done states reachable from s can form a chain as long as the
+			// state graph is deep, which overflows the Java stack (see
+			// https://github.com/tlaplus/tlaplus/issues/1554). A frame continues where the
+			// recursive call used to return, so nodes are explored in the same order.
+			final Deque<DoneNodeFrame> stack = new ArrayDeque<>();
+			stack.push(new DoneNodeFrame(tool, s, fp, tnode, oos, dgraph));
+			while (!stack.isEmpty()) {
+				final DoneNodeFrame next = stack.peek().explore(tool, oos, dgraph);
+				if (next != null) {
+					stack.push(next);
+				} else {
+					stack.pop();
+				}
+			}
+		}
+
+		private final class DoneNodeFrame {
+			private final TLCState s;
+			private final long fp;
+			private final TBGraphNode tnode;
+			private final boolean[] checkStateRes;
+			private final int slen;
+			private final int alen;
+			private final GraphNode node;
+			private final int numSucc;
+			private final int nextSize;
+			private final BitVector checkActionResults;
 
 			// see allocationHint of node.addTransition() invocations below
-			int cnt = 0;
-			
-			// Add edges induced by s -> s (self-loop) coming from the tableau
-			// graph:
-			final int nextSize = tnode.nextSize();
-			final BitVector checkActionResults = nextSize > 0 ? oos.checkAction(tool, s, s, new BitVector(alen), 0) : null;
-			for (int i = 0; i < nextSize; i++) {
-				final TBGraphNode tnode1 = tnode.nextAt(i);
-				final int tidx1 = tnode1.getIndex();
-				final long ptr1 = dgraph.getPtr(fp, tidx1);
-				if (tnode1.isConsistent(s, tool)) {
-					if (tnode1.isAccepting() && this.errorGraphNode == null && oos.hasEmptyPEM()) {
-						// MAK 01/2022:
-						//
-						// If tnode1 is a sink in the tableau graph, i.e., it is accepting and state s
-						// (from the state-graph) is consistent with this tnode1, we know that s is the
-						// final state of a counter-example of a safety property.  This optimization
-						// applies only when hasEmptyPEM() is true (the negated property has no PEM
-						// conditions); otherwise a liveness check is required and we must not short-circuit.
-						//
-						// What then has to happen is to reconstruct the path in the behavior graph
-						// (TableauGraph) from some initial node to the GraphNode node (with
-						// <<s.fingerprint, tnode1.getIndex>). However, the GraphNodes of a suffix of
-						// this path might not have been added to the behavior graph yet. Instead, these
-						// GraphNodes have been pushed onto the (Java) call-stack and will only be added
-						// after returning from this method. Thus, we remember/save GraphNode node in
-						// errorGraphNode and preemptively return from behavior graph exploration.
-						//
-						// Once all GraphNodes from the suffix have been added to the behavior graph,
-						// the calling method TableauLiveChecker.addNextState(ITool, TLCState, long,
-						// SetOfStates, BitVector, boolean[]) can reconstruct the path from the
-						// GraphNodes in the behavior graph (TableauGraph#getPath), and print the actual
-						// error-trace by recreating the sequence of states from their fingerprints in
-						// the state graph.
-						this.errorGraphNode = node;
-						return;
-					}
-					if (ptr1 == -1 || !node.transExists(fp, tidx1)) {
-						node.addTransition(fp, tidx1, slen, alen, checkActionResults, 0, (nextSize - cnt));
-						if (ptr1 == -1) {
-							dgraph.recordNode(fp, tnode1.getIndex());
-							addNextState(tool, s, fp, tnode1, oos, dgraph);
-						}
-					}
-				}
-				cnt++;
+			private int cnt = 0;
+
+			// Where explore() continues after a successor node has been explored.
+			private int i = 0;
+			private Action[] actions = null;
+			private int a = 0;
+			private StateVec nextStates = null;
+			private int j = 0;
+			private TLCState s1 = null;
+			private long fp1;
+			private BitVector checkActionRes;
+			private boolean isDone;
+			private int k = 0;
+
+			DoneNodeFrame(final ITool tool, final TLCState s, final long fp, final TBGraphNode tnode,
+					final OrderOfSolution oos, final TableauDiskGraph dgraph) throws IOException {
+				this.s = s;
+				this.fp = fp;
+				this.tnode = tnode;
+				this.checkStateRes = oos.checkState(tool, s);
+				this.slen = checkStateRes.length;
+				this.alen = oos.getCheckAction().length;
+				this.node = dgraph.getNode(fp, tnode.getIndex());
+				this.numSucc = node.succSize();
+				node.setCheckState(checkStateRes);
+				this.nextSize = tnode.nextSize();
+				this.checkActionResults = nextSize > 0 ? oos.checkAction(tool, s, s, new BitVector(alen), 0) : null;
 			}
 
-			// Add edges induced by s -> s1 (where s1 is a successor of s in the
-			// state graph):
-			cnt = 0;
-			final Action[] actions = tool.getActions();
-			for (int i = 0; i < actions.length; i++) {
-				final StateVec nextStates = tool.getNextStates(actions[i], s);
-				final int nextCnt = nextStates.size();
-				for (int j = 0; j < nextCnt; j++) {
-					final TLCState s1 = nextStates.elementAt(j);
-					if (tool.isInModel(s1) && tool.isInActions(s, s1)) {
-						final long fp1 = s1.fingerPrint();
-						final BitVector checkActionRes = oos.checkAction(tool, s, s1, new BitVector(alen), 0);
-						boolean isDone = dgraph.isDone(fp1);
-						for (int k = 0; k < tnode.nextSize(); k++) {
-							final TBGraphNode tnode1 = tnode.nextAt(k);
+			/**
+			 * Adds the edges of this node until a new successor node, whose state is
+			 * done, has to be explored. Returns the frame of that successor node, or null
+			 * once this node is complete.
+			 */
+			DoneNodeFrame explore(final ITool tool, final OrderOfSolution oos, final TableauDiskGraph dgraph)
+					throws IOException {
+				// Add edges induced by s -> s (self-loop) coming from the tableau
+				// graph:
+				while (i < nextSize) {
+					final TBGraphNode tnode1 = tnode.nextAt(i++);
+					final int tidx1 = tnode1.getIndex();
+					final long ptr1 = dgraph.getPtr(fp, tidx1);
+					DoneNodeFrame next = null;
+					if (tnode1.isConsistent(s, tool)) {
+						if (tnode1.isAccepting() && errorGraphNode == null && oos.hasEmptyPEM()) {
+							// MAK 01/2022:
+							//
+							// If tnode1 is a sink in the tableau graph, i.e., it is accepting and state s
+							// (from the state-graph) is consistent with this tnode1, we know that s is the
+							// final state of a counter-example of a safety property.  This optimization
+							// applies only when hasEmptyPEM() is true (the negated property has no PEM
+							// conditions); otherwise a liveness check is required and we must not short-circuit.
+							//
+							// What then has to happen is to reconstruct the path in the behavior graph
+							// (TableauGraph) from some initial node to the GraphNode node (with
+							// <<s.fingerprint, tnode1.getIndex>). However, the GraphNodes of a suffix of
+							// this path might not have been added to the behavior graph yet. Instead, these
+							// GraphNodes are held by the frames on the stack and will only be added once
+							// their frames are complete. Thus, we remember/save GraphNode node in
+							// errorGraphNode and preemptively return from behavior graph exploration.
+							//
+							// Once all GraphNodes from the suffix have been added to the behavior graph,
+							// the calling method TableauLiveChecker.addNextState(ITool, TLCState, long,
+							// SetOfStates, BitVector, boolean[]) can reconstruct the path from the
+							// GraphNodes in the behavior graph (TableauGraph#getPath), and print the actual
+							// error-trace by recreating the sequence of states from their fingerprints in
+							// the state graph.
+							errorGraphNode = node;
+							return null;
+						}
+						if (ptr1 == -1 || !node.transExists(fp, tidx1)) {
+							node.addTransition(fp, tidx1, slen, alen, checkActionResults, 0, (nextSize - cnt));
+							if (ptr1 == -1) {
+								dgraph.recordNode(fp, tnode1.getIndex());
+								next = new DoneNodeFrame(tool, s, fp, tnode1, oos, dgraph);
+							}
+						}
+					}
+					cnt++;
+					if (next != null) {
+						return next;
+					}
+				}
+
+				// Add edges induced by s -> s1 (where s1 is a successor of s in the
+				// state graph):
+				if (actions == null) {
+					cnt = 0;
+					actions = tool.getActions();
+				}
+				while (a < actions.length) {
+					if (nextStates == null) {
+						nextStates = tool.getNextStates(actions[a], s);
+					}
+					final int nextCnt = nextStates.size();
+					while (j < nextCnt) {
+						if (s1 == null) {
+							s1 = nextStates.elementAt(j);
+							if (!(tool.isInModel(s1) && tool.isInActions(s, s1))) {
+								cnt++;
+								s1 = null;
+								j++;
+								continue;
+							}
+							fp1 = s1.fingerPrint();
+							checkActionRes = oos.checkAction(tool, s, s1, new BitVector(alen), 0);
+							isDone = dgraph.isDone(fp1);
+						}
+						while (k < tnode.nextSize()) {
+							final TBGraphNode tnode1 = tnode.nextAt(k++);
 							final int tidx1 = tnode1.getIndex();
 							long ptr1 = dgraph.getPtr(fp1, tidx1);
 							final int total = actions.length * nextCnt * tnode.nextSize();
+							DoneNodeFrame next = null;
 							if (tnode1.isConsistent(s1, tool) && (ptr1 == -1 || !node.transExists(fp1, tidx1))) {
 								node.addTransition(fp1, tidx1, slen, alen, checkActionRes, 0, (total - cnt));
 								writer.writeState(s, tnode, s1, tnode1, checkActionRes, 0, alen, IStateWriter.IsSeen, Visualization.DOTTED);
@@ -962,20 +1034,28 @@ public class LiveCheck implements ILiveCheck {
 								if (ptr1 == -1) {
 									dgraph.recordNode(fp1, tidx1);
 									if (isDone) {
-										addNextState(tool, s1, fp1, tnode1, oos, dgraph);
+										next = new DoneNodeFrame(tool, s1, fp1, tnode1, oos, dgraph);
 									}
 								}
 							}
 							cnt++;
+							if (next != null) {
+								return next;
+							}
 						}
-					} else {
-						cnt++;
+						k = 0;
+						s1 = null;
+						j++;
 					}
+					j = 0;
+					nextStates = null;
+					a++;
 				}
-			}
-			if (numSucc < node.succSize()) {
-				node.realign(); // see node.addTransition() hint
-				dgraph.addNode(node);
+				if (numSucc < node.succSize()) {
+					node.realign(); // see node.addTransition() hint
+					dgraph.addNode(node);
+				}
+				return null;
 			}
 		}
 
