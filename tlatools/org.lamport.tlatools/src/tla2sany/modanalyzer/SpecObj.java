@@ -935,6 +935,9 @@ public class SpecObj
             {
                 // find it in the file system (if there) and parse and analyze it.
                 nextExtentionOrInstantiationParseUnit = findOrCreateParsedUnit(nextParseUnitName, errors, false /* not first call */, out);
+                if (validateParseUnits) {
+                    validateParseUnit(nextExtentionOrInstantiationParseUnit, errors);
+                }
             } else
             {
                 // or find it in the known parseUnitContext
@@ -949,10 +952,6 @@ public class SpecObj
 
             if (extentionFound)
             {
-                if (validateParseUnits) {
-                	validateParseUnit(nextExtentionOrInstantiationParseUnit, errors);
-                }
-
                 extenderOrInstancerParseUnit.addExtendee(nextExtentionOrInstantiationParseUnit);
                 nextExtentionOrInstantiationParseUnit.addExtendedBy(extenderOrInstancerParseUnit);
             }

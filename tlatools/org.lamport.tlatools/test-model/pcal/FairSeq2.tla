@@ -10,7 +10,7 @@ PlusCal options (version 1.5)
     }
 }
  ***************************************************************************)
-\* BEGIN TRANSLATION (chksum(pcal) = "7c28162a" /\ chksum(tla) = "afe7b75d")
+\* BEGIN TRANSLATION (chksum(pcal) = "1ad95a4a" /\ chksum(tla) = "afe7b75d")
 VARIABLES pc, x
 
 vars == << pc, x >>
