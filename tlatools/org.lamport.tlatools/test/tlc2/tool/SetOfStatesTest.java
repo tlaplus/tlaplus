@@ -132,6 +132,54 @@ public class SetOfStatesTest extends TestCase {
 	}
 	
 	@SuppressWarnings("serial")
+	public void testCurrentFPAcrossGrowAndClear() {
+		final SetOfStates s = new SetOfStates(1);
+		final int[] fpCalls = new int[1];
+		for (int i = 0; i < 40; i++) {
+			final long fp = i * 0x9E3779B97F4A7C15L;
+			assertFalse(s.put(fp, new DummyTLCState(fp) {
+				@Override
+				public long fingerPrint() {
+					fpCalls[0]++;
+					return super.fingerPrint();
+				}
+			}));
+		}
+		assertEquals(0, fpCalls[0]);
+		assertEquals(40, s.size());
+		for (int i = 0; i < s.size(); i++) {
+			final TLCState st = s.next();
+			assertEquals(st.fingerPrint(), s.currentFP());
+		}
+
+		// clear() resets both size and iteratorIndex so subsequent iteration works.
+		s.clear();
+		assertEquals(0, s.size());
+		assertFalse(s.put(12345L, new DummyTLCState(12345L)));
+		assertEquals(1, s.size());
+		assertEquals(12345L, s.next().fingerPrint());
+		assertEquals(12345L, s.currentFP());
+	}
+
+	@SuppressWarnings("serial")
+	public void testDifferentFingerprintSkipsEquals() {
+		final SetOfStates s = new SetOfStates(8);
+		final int[] equalsCalls = new int[1];
+		final TLCState first = new DummyTLCState(1L);
+		final long highBitDiff = (1L << 32) | 1L;
+		final TLCState collidingBucket = new DummyTLCState(highBitDiff) {
+			@Override
+			public boolean equals(Object obj) {
+				equalsCalls[0]++;
+				return super.equals(obj);
+			}
+		};
+		assertFalse(s.put(1L, first));
+		assertFalse(s.put(highBitDiff, collidingBucket));
+		assertEquals(0, equalsCalls[0]);
+	}
+
+	@SuppressWarnings("serial")
 	private static class EqualityDummyTLCState extends DummyTLCState {
 		
 		private final int id;
