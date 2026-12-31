@@ -414,6 +414,9 @@ public class ParseAlgorithm
            while (i < multiproc.procs.size())
              { AST.Process proc = 
                    (AST.Process) multiproc.procs.elementAt(i);
+               // Procedures called by a macro are called by the process
+               // that contains the macro call.  (See SubstituteInStmt.)
+               proceduresCalled = proc.proceduresCalled ;
                ExpandMacrosInStmtSeq(proc.body, multiproc.macros) ;
                AddLabelsToStmtSeq(proc.body) ;
                proc.body = MakeLabeledStmtSeq(proc.body);
@@ -431,6 +434,9 @@ public class ParseAlgorithm
              { AST.Procedure prcd = 
                   (AST.Procedure) multiproc.prcds.elementAt(i) ;
                currentProcedure = prcd.name ;
+               // Procedures called by a macro are called by the procedure
+               // that contains the macro call.  (See SubstituteInStmt.)
+               proceduresCalled = prcd.proceduresCalled ;
                ExpandMacrosInStmtSeq(prcd.body, multiproc.macros);
                AddLabelsToStmtSeq(prcd.body);
                prcd.body = MakeLabeledStmtSeq(prcd.body);
@@ -1583,19 +1589,17 @@ public class ParseAlgorithm
     		   new PCalLocation(lastTokLine-1, lastTokCol))) ;
                            // token ")" has width 1.
        GobbleThis(";") ;
-       /*
-        * Add the called procedure's name to proceduresCalled if it
-        * is not already in it.
-        */
-       int i = 0 ;
-       while (    (i < proceduresCalled.size()) 
-    		   && ! result.to.equals(proceduresCalled.elementAt(i))) {
-    	   i++ ;
-       };
-       if (i == proceduresCalled.size()) {
-    	   proceduresCalled.addElement(result.to);
-       }
+       AddProcedureCalled(result.to) ;
        return result ;
+     }
+
+   /**
+    * Adds the name of a called procedure to proceduresCalled if it is not
+    * already in it.
+    */
+   private static void AddProcedureCalled(String name)
+     { if (! proceduresCalled.contains(name))
+         { proceduresCalled.addElement(name) ; }
      }
 
    public static AST.Return GetReturn() throws ParseAlgorithmException 
@@ -3177,6 +3181,7 @@ public class ParseAlgorithm
               } ; 
             result.to        = tstmt.to ;
             result.returnTo  = tstmt.returnTo ;
+            AddProcedureCalled(result.to) ;
             result.args = 
                TLAExpr.SeqSubstituteForAll(tstmt.args, args, params) ;
             return result;
@@ -3212,6 +3217,7 @@ public class ParseAlgorithm
               } ; 
             result.to   = tstmt.to ;
             result.from = tstmt.from ;
+            AddProcedureCalled(result.to) ;
             result.args = 
                TLAExpr.SeqSubstituteForAll(tstmt.args, args, params) ;
             return result;
@@ -3231,6 +3237,7 @@ public class ParseAlgorithm
               } ; 
             result.to    = tstmt.to ;
             result.after = tstmt.after ;
+            AddProcedureCalled(result.to) ;
             result.args  = 
                TLAExpr.SeqSubstituteForAll(tstmt.args, args, params) ;
             return result;
