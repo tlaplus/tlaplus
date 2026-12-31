@@ -591,9 +591,7 @@ Operator lastOp;
     * with "<< ...  >> \in" or "Identifier [, Identifier] \in".  It is     *
     * used after a "{" to see if this is a subset expression such as "{x   *
     * \in S : exp}" and after a "[" to see if it is a function expression  *
-    * such as "[x \in S |-> exp]".  This leads to the bug that it starts   *
-    * incorrectly interpreting the expressions "{x \in S}" and             *
-    * "{<<1, 2>> \in {}}" as a subset expression and reports an error.     *
+    * such as "[x \in S |-> exp]". BraceCases also checks for a colon.    *
     ***********************************************************************/
     Token t = initPreviewToken();
     t = getNextPreviewToken( t );
@@ -3381,7 +3379,8 @@ BraceCases() : {
   bpa("Some { } form");
 } {
   t = <LBC>  { addHeir( new SyntaxTreeNode(mn, t) ); }
-  [ LOOKAHEAD({ matchFcnConst() }) 
+  [ LOOKAHEAD((IdentifierTuple() | <IDENTIFIER>) <IN> Expression() <COLON>,
+              { matchFcnConst() })
     ( tn = IdentifierTuple() | tn = Identifier() ) {
       tn_0 = tn;
       expecting = "\\in"; }

@@ -110,10 +110,7 @@ public class TlaPlusSyntaxCorpusTests {
 				"Empty Tuple Quantification (GH tlaplus/tlaplus #888)",
 
 				// https://github.com/tlaplus/tlaplus/issues/893
-				"Negative Prefix Op on RHS of Infix (GH tlaplus/tlaplus #893)",
-
-				// https://github.com/tlaplus/tlaplus/issues/1021
-				"Mistaken Set Filter Tuples Test"
+				"Negative Prefix Op on RHS of Infix (GH tlaplus/tlaplus #893)"
 			)
 		);
 	}
