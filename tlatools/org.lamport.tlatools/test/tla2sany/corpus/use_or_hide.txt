@@ -131,3 +131,37 @@ USE x, MODULE M DEF MODULE M, x
     )
   ))
 (double_line)))
+
+=============|||
+Use and Hide Minus Definitions
+=============|||
+
+---- MODULE Test ----
+USE DEF -
+HIDE DEFS -, +
+USE DEF +, -
+THEOREM TRUE
+====
+
+-------------|||
+
+(source_file (module (header_line) name: (identifier) (header_line)
+  (use_or_hide (use_body
+    (use_body_def
+      (infix_op_symbol (minus))
+    )
+  ))
+  (use_or_hide (use_body
+    (use_body_def
+      (infix_op_symbol (minus))
+      (infix_op_symbol (plus))
+    )
+  ))
+  (use_or_hide (use_body
+    (use_body_def
+      (infix_op_symbol (plus))
+      (infix_op_symbol (minus))
+    )
+  ))
+  (theorem (boolean))
+(double_line)))
