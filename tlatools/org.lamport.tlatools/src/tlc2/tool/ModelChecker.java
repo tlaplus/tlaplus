@@ -295,7 +295,9 @@ public class ModelChecker extends AbstractChecker
                 	return result;
                 }
 
-                reportSuccess(this.theFPSet, getStatesGenerated());
+                if (continuationErrorCode == EC.NO_ERROR) {
+                    reportSuccess(this.theFPSet, getStatesGenerated());
+                }
             } else if (this.keepCallStack)
             {
                 // Replay the error with the error stack recorded:
@@ -1225,6 +1227,7 @@ public class ModelChecker extends AbstractChecker
 								returnValue = EC.TLC_INVARIANT_VIOLATED_INITIAL;
 								throw new InvariantViolatedException();
 							}
+							continuationErrorCode = EC.TLC_INVARIANT_VIOLATED_INITIAL;
 						}
 					}
 					for (int j = 0; j < tool.getImpliedInits().length; j++) {
