@@ -39,6 +39,7 @@ import tlc2.tool.Action;
 import tlc2.tool.BuiltInOPs;
 import tlc2.tool.EvalControl;
 import tlc2.tool.EvalException;
+import tlc2.tool.FingerprintException;
 import tlc2.tool.IActionItemList;
 import tlc2.tool.IContextEnumerator;
 import tlc2.tool.INextStateFunctor;
@@ -3842,38 +3843,68 @@ public abstract class Tool
     return null;
   }
 
-  /* Reconstruct the info for s1.   */
+  /* Reconstruct the info for target. */
   @Override
-  public final TLCStateInfo getState(TLCState s1, TLCState s) {
-	  IdThread.setCurrentState(s);
-    for (int i = 0; i < this.actions.length; i++) {
-      Action curAction = this.actions[i];
-      StateVec nextStates = this.getNextStates(curAction, s);
-      for (int j = 0; j < nextStates.size(); j++) {
-        TLCState state = nextStates.elementAt(j);
-        try {
-        	if (s1.equals(state)) {
-        		state.setPredecessor(s);
-        		assert !state.isInitial();
-        		return new TLCStateInfo(state, curAction);
-        	}
-        } catch (TLCRuntimeException e) {
-          // s might have two or more successors, whose values are incomparable to the
-          // values of s1 (https://github.com/tlaplus/tlaplus/issues/743). Assume s
-          // to equal <<"foo", 3>> and its two successor states t1 to equal <<"foo", 4>>
-          // and t2 to equal <<TRUE, 5>>. t1 and s1 equal to <<TRUE, 5>> are incomparable. 
-          // and t2 to equal <<TRUE, 5>>. t1 and s1 equal to <<TRUE, 5>> are incomparable. 
-          // Next ==
-          // \/ /\ x' = "foo"
-          //    /\ y' = y + 1
-          // \/ /\ x' = TRUE
-          //    /\ y' = y + 2
-        	continue;
-        }
-      }
-    }
-    return null;
-  }
+  public final TLCStateInfo getState(final TLCState target, final TLCState predecessor) {
+		class StateSelector implements INextStateFunctor {
+			private TLCStateInfo result;
+			private long generated;
+
+			@Override
+			public Object addElement(final TLCState source, final Action action, final TLCState successor) {
+				generated++;
+				try {
+					if (result == null && target.equals(successor)) {
+						successor.setPredecessor(source).setAction(action);
+						assert !successor.isInitial();
+						result = new TLCStateInfo(successor, action);
+					}
+				} catch (TLCRuntimeException e) {
+					// predecessor might have two or more successors, whose values are incomparable to the
+					// values of target (https://github.com/tlaplus/tlaplus/issues/743). Assume predecessor
+					// to equal <<"foo", 3>> and its two successor states t1 to equal <<"foo", 4>>
+					// and t2 to equal <<TRUE, 5>>. t1 and target equal to <<TRUE, 5>> are incomparable.
+					// Next ==
+					// \/ /\ x' = "foo"
+					//    /\ y' = y + 1
+					// \/ /\ x' = TRUE
+					//    /\ y' = y + 2
+				}
+				return this;
+			}
+
+			private boolean hasResult() {
+				return result != null;
+			}
+
+			private TLCStateInfo getResult(final Action action) {
+				if (coverage) {
+					action.cm.incInvocations(generated);
+				}
+				return result;
+			}
+		}
+
+		IdThread.setCurrentState(predecessor);
+		for (int i = 0; i < this.actions.length; i++) {
+			final Action action = this.actions[i];
+			final StateSelector selector = new StateSelector();
+			try {
+				this.getNextStates(selector, predecessor, action);
+			} catch (EvalException | FingerprintException | TLCRuntimeException e) {
+				if (!selector.hasResult()) {
+					throw e;
+				}
+				// The requested successor was generated before another branch of the
+				// same action failed. Keep the counterexample instead of truncating it.
+			}
+			final TLCStateInfo result = selector.getResult(action);
+			if (result != null) {
+				return result;
+			}
+		}
+		return null;
+	}
 
   /* Return the set of all permutations under the symmetry assumption. */
   @Override
