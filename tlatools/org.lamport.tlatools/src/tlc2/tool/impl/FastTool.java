@@ -78,6 +78,11 @@ public final class FastTool extends Tool {
 		super(tool);
 	}
 
+	@Override
+	protected final boolean useStaticSubstCache() {
+		return !coverage && this.toolMode != Mode.MC_DEBUG;
+	}
+
 	// The methods below are supposed to be inlined during execution for performance
 	// reasons, collapsing this class effectively into Tool. Later and in case of a
 	// violation, the FastTool instance will be exchanged for the CallStackTool

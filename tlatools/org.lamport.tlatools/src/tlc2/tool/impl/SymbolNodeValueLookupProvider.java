@@ -25,16 +25,21 @@ import tlc2.value.impl.MethodValue;
 import util.UniqueString;
 
 public interface SymbolNodeValueLookupProvider {
+	default Context applySubstsForLookup(final SubstInNode expr, final Context c, final int forToolId) {
+		final Subst[] subs = expr.getSubsts();
+		Context c1 = c;
+		for (int i = 0; i < subs.length; i++) {
+			final Subst sub = subs[i];
+			c1 = c1.cons(sub.getOp(), getVal(sub.getExpr(), c, false, forToolId));
+		}
+		return c1;
+	}
+
     /* Return the variable if expr is a state variable. Otherwise, null. */
 	default SymbolNode getVar(final SemanticNode expr, final Context c, final boolean cutoff, final int forToolId) {
 		if (expr instanceof SubstInNode) {
 			SubstInNode expr1 = (SubstInNode) expr;
-			Subst[] subs = expr1.getSubsts();
-			Context c1 = c;
-			for (int i = 0; i < subs.length; i++) {
-				Subst sub = subs[i];
-				c1 = c1.cons(sub.getOp(), getVal(sub.getExpr(), c, false, forToolId));
-			}
+			Context c1 = applySubstsForLookup(expr1, c, forToolId);
 			return getVar(expr1.getBody(), c1, cutoff, forToolId);
 		}
 		if (expr instanceof APSubstInNode) {
@@ -76,7 +81,7 @@ public interface SymbolNodeValueLookupProvider {
 				if (val instanceof OpDefNode) {
 					return getVar(((OpDefNode) val).getBody(), c, cutoff, forToolId);
 				}
-				if (isVarDecl) {
+				if (isVarDecl && val == opNode) {
 					return opNode;
 				}
 			}
