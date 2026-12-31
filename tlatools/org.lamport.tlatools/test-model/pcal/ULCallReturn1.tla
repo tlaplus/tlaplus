@@ -60,7 +60,8 @@ Lbl_1 == /\ pc = "Lbl_1"
 Lbl_2 == /\ pc = "Lbl_2"
          /\ Assert(u = 2, "Failure of assertion at line 10, column 22.")
          /\ Assert(arg1  = 4, "Failure of assertion at line 11, column 18.")
-         /\ /\ arg2' = 2 * u + 1
+         /\ /\ arg1' = Head(stack).arg1
+            /\ arg2' = 2 * u + 1
             /\ stack' = << [ procedure |->  "Proc2",
                              pc        |->  Head(stack).pc,
                              v         |->  v,
@@ -69,7 +70,7 @@ Lbl_2 == /\ pc = "Lbl_2"
             /\ u' = Head(stack).u
          /\ v' = 42
          /\ pc' = "Lbl_3"
-         /\ UNCHANGED << arg1, arg3 >>
+         /\ arg3' = arg3
 
 Proc1 == Lbl_1 \/ Lbl_2
 
@@ -77,14 +78,15 @@ Lbl_3 == /\ pc = "Lbl_3"
          /\ Assert(v = 42, "Failure of assertion at line 17, column 22.")
          /\ Assert(arg2 \in {4, 5}, 
                    "Failure of assertion at line 18, column 18.")
-         /\ /\ arg3' = v + arg2
+         /\ /\ arg2' = Head(stack).arg2
+            /\ arg3' = v + arg2
             /\ stack' = << [ procedure |->  "Proc3",
                              pc        |->  Head(stack).pc,
                              arg3      |->  arg3 ] >>
                          \o Tail(stack)
             /\ v' = Head(stack).v
          /\ pc' = "Lbl_4"
-         /\ UNCHANGED << arg1, u, arg2 >>
+         /\ UNCHANGED << arg1, u >>
 
 Proc2 == Lbl_3
 

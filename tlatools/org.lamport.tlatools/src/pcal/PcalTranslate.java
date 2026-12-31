@@ -1326,19 +1326,21 @@ public class PcalTranslate {
         TLAExpr expr = null;
         /*******************************************************************
         * Add a single multiple assignment statement that                  *
-        *   - restores the local variables of ast.from from the head of    *
-        *     the stack.                                                   *
+        *   - restores the local variables and parameters of ast.from     *
+        *     from the head of the stack.                                  *
         *   - replaces the head of the stack with a record used to reset   *
         *     the local variables.                                         *
         *   - sets the parameters of ast.to.                               *
         *                                                                  *
         * First, with h being the head of the stack, restore each local    *
-        * variable v of ast.from with v := h.v .                           *
+        * variable and parameter v of ast.from with v := h.v .             *
         *******************************************************************/
         if (! ast.from.equals(ast.to)) {
-            for (int i = 0; i < peFrom.decls.size(); i++) {
+            Vector fromVars = new Vector(peFrom.decls);
+            fromVars.addAll(peFrom.params);
+            for (int i = 0; i < fromVars.size(); i++) {
                 AST.PVarDecl decl =
-                    (AST.PVarDecl) peFrom.decls.elementAt(i);
+                    (AST.PVarDecl) fromVars.elementAt(i);
                 sass = new AST.SingleAssign();
                 sass.line = ast.line ;
                 sass.col  = ast.col ;

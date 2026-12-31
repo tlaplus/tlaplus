@@ -48,7 +48,7 @@ EXTENDS Naturals, Sequences, TLC
   end algorithm
 *)
                     
-\* BEGIN TRANSLATION (chksum(pcal) = "f5092fa7" /\ chksum(tla) = "23551e86")
+\* BEGIN TRANSLATION (chksum(pcal) = "f5092fa7" /\ chksum(tla) = "fb56e2be")
 \* Procedure variable x of procedure P at line 13 col 16 changed to x_
 CONSTANT defaultInitValue
 VARIABLES pc, depth, stack, a, x_, y, aa, xx, yy, r, x, s
@@ -131,14 +131,15 @@ R1 == /\ pc = "R1"
       /\ UNCHANGED << depth, stack, a, x_, y, aa, xx, yy, r, s >>
 
 R2 == /\ pc = "R2"
-      /\ /\ s' = x
+      /\ /\ r' = Head(stack).r
+         /\ s' = x
          /\ stack' = << [ procedure |->  "S",
                           pc        |->  Head(stack).pc,
                           s         |->  s ] >>
                       \o Tail(stack)
          /\ x' = Head(stack).x
       /\ pc' = "S1"
-      /\ UNCHANGED << depth, a, x_, y, aa, xx, yy, r >>
+      /\ UNCHANGED << depth, a, x_, y, aa, xx, yy >>
 
 R == R1 \/ R2
 

@@ -32,7 +32,7 @@ Factorial Algorithm with 2 procedures
   end algorithm
 ***************************************************************************)
 
-\* BEGIN TRANSLATION (chksum(pcal) = "75e64215" /\ chksum(tla) = "1f94e6d5")
+\* BEGIN TRANSLATION (chksum(pcal) = "c00436b8" /\ chksum(tla) = "2e4ec721")
 VARIABLES pc, result, stack, arg1, u, arg2, u2
 
 vars == << pc, result, stack, arg1, u, arg2, u2 >>
@@ -56,7 +56,8 @@ Lbl_1 == /\ pc = "Lbl_1"
                     /\ stack' = Tail(stack)
                     /\ UNCHANGED << result, arg2, u2 >>
                ELSE /\ result' = result * arg1
-                    /\ /\ arg2' = arg1 - 1
+                    /\ /\ arg1' = Head(stack).arg1
+                       /\ arg2' = arg1 - 1
                        /\ stack' = << [ procedure |->  "FactProc2",
                                         pc        |->  Head(stack).pc,
                                         u2        |->  u2,
@@ -65,7 +66,6 @@ Lbl_1 == /\ pc = "Lbl_1"
                        /\ u' = Head(stack).u
                     /\ u2' = 1
                     /\ pc' = "Lbl_2"
-                    /\ arg1' = arg1
 
 FactProc == Lbl_1
 
@@ -78,6 +78,7 @@ Lbl_2 == /\ pc = "Lbl_2"
                     /\ UNCHANGED << result, arg1, u >>
                ELSE /\ result' = result * arg2
                     /\ /\ arg1' = arg2 - 1
+                       /\ arg2' = Head(stack).arg2
                        /\ stack' = << [ procedure |->  "FactProc",
                                         pc        |->  Head(stack).pc,
                                         u         |->  u,
@@ -86,7 +87,6 @@ Lbl_2 == /\ pc = "Lbl_2"
                        /\ u2' = Head(stack).u2
                     /\ u' = 1
                     /\ pc' = "Lbl_1"
-                    /\ arg2' = arg2
 
 FactProc2 == Lbl_2
 
