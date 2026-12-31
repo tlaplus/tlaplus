@@ -148,6 +148,64 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
     }
   }
 
+  public static final class ExceptMatch {
+    public static final ExceptMatch EMPTY = new ExceptMatch(null, null);
+
+    public final Value replacement;
+    public final ValueExcept[] suffixes;
+
+    private ExceptMatch(Value replacement, ValueExcept[] suffixes) {
+      this.replacement = replacement;
+      this.suffixes = suffixes;
+    }
+
+    public boolean isEmpty() {
+      return this.replacement == null && this.suffixes == null;
+    }
+
+    public Value applyTo(Value base) {
+      Value res = (this.replacement != null) ? this.replacement : base;
+      if (this.suffixes == null) {
+        return res;
+      }
+      return res.takeExcept(this.suffixes);
+    }
+  }
+
+  public final ExceptMatch matchExcepts(Value arg) {
+    if (this.excepts == null) {
+      return ExceptMatch.EMPTY;
+    }
+    Value res = null;
+    int num = 0;
+    ValueExcept[] excepts1 = null;
+    int exlen = this.excepts.length;
+    for (int i = exlen - 1; i >= 0; i--) {
+      ValueExcept ex = this.excepts[i];
+      if (ex.current().equals(arg)) {
+        if (ex.isLast()) {
+          res = ex.value;
+          break;
+        }
+        if (excepts1 == null) {
+          excepts1 = new ValueExcept[exlen];
+        }
+        excepts1[num++] = new ValueExcept(ex, ex.idx + 1);
+      }
+    }
+    if (res == null && num == 0) {
+      return ExceptMatch.EMPTY;
+    }
+    ValueExcept[] suffixes = null;
+    if (num != 0) {
+      suffixes = new ValueExcept[num];
+      for (int i = 0; i < num; i++) {
+        suffixes[num - 1 - i] = excepts1[i];
+      }
+    }
+    return new ExceptMatch(res, suffixes);
+  }
+
   /* Apply this function to the arguments given by args.  */
   @Override
   public final Value apply(Value args, int control) throws EvalException {
@@ -158,23 +216,8 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
       }
 
       // First, find all the excepts that match args.
-      Value  res = null;
-      int num = 0;
-      ValueExcept[] excepts1 = null;
-      if (this.excepts != null) {
-        int exlen = this.excepts.length;
-        for (int i = exlen-1; i >= 0; i--) {
-          ValueExcept ex = this.excepts[i];
-          Value  arg = ex.current();
-          boolean inExcept = true;
-          inExcept = arg.equals(args);
-          if (inExcept) {
-            if (ex.isLast()) { res = ex.value; break; }
-            if (excepts1 == null) excepts1 = new ValueExcept[exlen];
-            excepts1[num++] = new ValueExcept(ex, ex.idx+1);
-          }
-        }
-      }
+      final ExceptMatch match = matchExcepts(args);
+      Value res = match.replacement;
 
       // Second, evaluate the function application.
       if (res == null) {
@@ -193,12 +236,11 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
           if (isTuples[0]) {
             FormalParamNode[] ids = formals[0];
             TupleValue argVal = (TupleValue) args.toTuple();
-            if (argVal == null) {
-              Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
+            if (argVal == null || argVal.size() != ids.length) {
+              Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
               ",\nthe first argument is:\n" + Values.ppr(args.toString()) +
               "\nwhich does not match its formal parameter.\n", getSource());
             }
-            if (argVal.size() != ids.length) return null;
             Value [] elems = argVal.elems;
             for (int i = 0; i < ids.length; i++) {
               c1 = c1.cons(ids[i], elems[i]);
@@ -229,7 +271,7 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
               }
               TupleValue tv1 = (TupleValue) elems[argn++].toTuple();
               if (tv1 == null || tv1.size() != ids.length) {
-                Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
+                Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
                 ",\nthe argument number " + argn + " is:\n" +
                 Values.ppr(elems[argn-1].toString()) +
                 "\nwhich does not match its formal parameter.\n", getSource());
@@ -255,12 +297,7 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
       }
 
       // Finally, apply the matching excepts on the result.
-      if (num == 0) return res;
-      ValueExcept[] excepts2 = new ValueExcept[num];
-      for (int i = 0; i < num; i++) {
-        excepts2[num-1-i] = excepts1[i];
-      }
-      return res.takeExcept(excepts2);
+      return match.applyTo(res);
 
     }
     catch (RuntimeException | OutOfMemoryError e) {
@@ -278,22 +315,8 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
       }
 
       // First, find all the excepts that match arg.
-      Value res = null;
-      int num = 0;
-      ValueExcept[] excepts1 = null;
-      if (this.excepts != null) {
-        int exlen = this.excepts.length;
-        for (int i = exlen-1; i >= 0; i--) {
-          ValueExcept ex = this.excepts[i];
-          Value exArg = ex.current();
-          boolean inExcept = exArg.equals(arg);
-          if (inExcept) {
-            if (ex.isLast()) { res = ex.value; break; }
-            if (excepts1 == null) excepts1 = new ValueExcept[exlen];
-            excepts1[num++] = new ValueExcept(ex, ex.idx+1);
-          }
-        }
-      }
+      final ExceptMatch match = matchExcepts(arg);
+      Value res = match.replacement;
 
       // Second, evaluate the function application.
       if (res == null) {
@@ -311,12 +334,11 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             /*
              * SZA: Changed from argVal.toString() to arg.toString() to prevent a NullPointerException
              */
-            if (argVal == null) {
-              Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
+            if (argVal == null || argVal.size() != ids.length) {
+              Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
               ",\nthe first argument is:\n" + Values.ppr(arg.toString()) +
               "\nwhich does not match its formal parameter.\n", getSource());
             }
-            if (argVal.size() != ids.length) return null;
             Value [] elems = argVal.elems;
             for (int i = 0; i < ids.length; i++) {
               c1 = c1.cons(ids[i], elems[i]);
@@ -341,13 +363,12 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             if (isTuples[i]) {
               if (!domain.member(elems[argn])) return null;
               TupleValue tv1 = (TupleValue) elems[argn++].toTuple();
-              if (tv1 == null) {
-                Assert.fail("In applying the function\n" + Values.ppr(this.toString()) +
+              if (tv1 == null || tv1.size() != ids.length) {
+                Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
                 ",\nthe argument number " + argn + " is:\n" +
                 Values.ppr(elems[argn-1].toString()) +
                 "\nwhich does not match its formal parameter.\n", getSource());
               }
-              if (tv1.size() != ids.length) return null;
               Value [] avals = tv1.elems;
               for (int j = 0; j < ids.length; j++) {
                 c1 = c1.cons(ids[j], avals[j]);
@@ -365,12 +386,7 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
       }
 
       // Finally, apply the matching excepts on the result.
-      if (num == 0) return res;
-      ValueExcept[] excepts2 = new ValueExcept[num];
-      for (int i = 0; i < num; i++) {
-        excepts2[num-1-i] = excepts1[i];
-      }
-      return res.takeExcept(excepts2);
+      return match.applyTo(res);
 
     }
     catch (RuntimeException | OutOfMemoryError e) {
@@ -669,7 +685,15 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             Context c1 = this.con;
             if (isTuples[0]) {
               FormalParamNode[] ids = formals[0];
-              Value [] avals = ((TupleValue)arg).elems;
+              // A domain element may be a tuple represented by a function
+              // with domain 1..n, such as [i \in 1..2 |-> i].
+              TupleValue argVal = (TupleValue) arg.toTuple();
+              if (argVal == null || argVal.size() != ids.length) {
+                Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
+                ",\nthe first argument is:\n" + Values.ppr(arg.toString()) +
+                "\nwhich does not match its formal parameter.\n", getSource());
+              }
+              Value [] avals = argVal.elems;
               for (int j = 0; j < ids.length; j++) {
                 c1 = c1.cons(ids[j], avals[j]);
               }
@@ -695,7 +719,14 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
             for (int i = 0; i < formals.length; i++) {
               FormalParamNode[] ids = formals[i];
               if (isTuples[i]) {
-                Value [] avals = ((TupleValue)argList[argn++]).elems;
+                TupleValue tv1 = (TupleValue) argList[argn++].toTuple();
+                if (tv1 == null || tv1.size() != ids.length) {
+                  Assert.fail("In applying the function\n" + Values.ppr(this.toLambdaString()) +
+                  ",\nthe argument number " + argn + " is:\n" +
+                  Values.ppr(argList[argn-1].toString()) +
+                  "\nwhich does not match its formal parameter.\n", getSource());
+                }
+                Value [] avals = tv1.elems;
                 for (int j = 0; j < ids.length; j++) {
                   c1 = c1.cons(ids[j], avals[j]);
                 }
@@ -777,6 +808,14 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
   public final StringBuffer toString(StringBuffer sb, int offset) {
 	return toString(sb, offset, true);
 }
+
+  /*
+   * This function without materializing it.  toString() calls toFcnRcd(), so a
+   * message raised while materializing must not call toString().
+   */
+  private String toLambdaString() {
+    return "[" + this.params.toString() + " |-> <expression " + this.body + ">]";
+  }
 
 /* The string representation of this function.  */
   @Override

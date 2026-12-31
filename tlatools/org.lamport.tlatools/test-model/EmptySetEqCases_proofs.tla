@@ -646,6 +646,11 @@ THEOREM TupleSetIsFcnSet
 THEOREM TupleSetIsFcnSet3
   BY ESE_TupleSetIsFcnSet3 DEF TupleSetIsFcnSet3
 
+THEOREM RcdSetDiffTupleSet
+  <1>1. "a" \in {"a"}
+    OBVIOUS
+  <1>2. QED BY <1>1, ESE_RcdSetDiffTupleSet DEF RcdSetDiffTupleSet
+
 -----------------------------------------------------------------------------
 \* The comparisons above with their operands swapped. Equality is symmetric,
 \* so each of these is its counterpart above and needs the same rules.
@@ -696,6 +701,13 @@ THEOREM RcdSetIsFcnSetRev
 
 THEOREM TupleSetIsFcnSetRev
   BY ESE_TupleSetIsFcnSet DEF TupleSetIsFcnSetRev
+
+THEOREM TupleSetDiffRcdSet
+  <1>1. "a" \in {"a"}
+    OBVIOUS
+  <1>2. [n1 : {"a"}] # {"a"} \X {"a"}
+    BY <1>1, ESE_RcdSetDiffTupleSet
+  <1>3. QED BY <1>2 DEF TupleSetDiffRcdSet
 
 -----------------------------------------------------------------------------
 \* Fingerprint is an arbitrary function in EmptySetEqCases. Each result follows
@@ -1107,6 +1119,24 @@ THEOREM CardSingletonSubsetAsRange
     BY ESE_SingletonRange
   <1>2. QED BY <1>1, ESE_SingletonRangeCardinality
         DEF CardSingletonSubsetAsRange
+
+THEOREM CardTupleThenRcd
+  <1>1. [a |-> 1] # <<1, 2>>
+    BY ESE_RcdDiffTuple
+  <1>2. <<1, 2>> # [a |-> 1]
+    BY <1>1
+  <1>3. IsFiniteSet({<<1, 2>>, [a |-> 1]}) /\
+          Cardinality({<<1, 2>>, [a |-> 1]}) = 2
+    BY <1>2, ESE_PairFinite
+  <1>4. QED BY <1>3 DEF CardTupleThenRcd
+
+THEOREM CardRcdThenTuple
+  <1>1. [a |-> 1] # <<1, 2>>
+    BY ESE_RcdDiffTuple
+  <1>2. IsFiniteSet({[a |-> 1], <<1, 2>>}) /\
+          Cardinality({[a |-> 1], <<1, 2>>}) = 2
+    BY <1>1, ESE_PairFinite
+  <1>3. QED BY <1>2 DEF CardRcdThenTuple
 
 -----------------------------------------------------------------------------
 \* The finiteness of the same sets. A finiteness rule needs one empty
@@ -1981,6 +2011,24 @@ THEOREM NotInTupleSetRcd
     OBVIOUS
   <1>2. QED BY <1>1, ESE_TupleDomainDiffRcdDomain, ESE_TupleSetMember
         DEF NotInTupleSetRcd
+
+THEOREM NotInTuplesRcd
+  <1>1. [a |-> 1] # <<1, 2>>
+    BY ESE_RcdDiffTuple
+  <1>2. [a |-> 1] # <<3, 4>>
+    BY ESE_RcdDiffTuple
+  <1>3. QED BY <1>1, <1>2 DEF NotInTuplesRcd
+
+THEOREM NotInRcdsTuple
+  <1>1. [a |-> 1] # <<1, 2>>
+    BY ESE_RcdDiffTuple
+  <1>2. <<1, 2>> # [a |-> 1]
+    BY <1>1
+  <1>3. [a |-> 2] # <<1, 2>>
+    BY ESE_RcdDiffTuple
+  <1>4. <<1, 2>> # [a |-> 2]
+    BY <1>3
+  <1>5. QED BY <1>2, <1>4 DEF NotInRcdsTuple
 
 THEOREM InRcdSetNat
   <1>1. 0 \in Nat

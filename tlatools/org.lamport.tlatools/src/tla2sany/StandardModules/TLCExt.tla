@@ -38,26 +38,6 @@ TLCGetAndSet(key, Op(_,_), val, defaultVal) ==
 
 (* HERE BE DRAGONS! The operators below are experimental! You will probably not need them! *)
 
-Trace == 
-  (******************************************************************************)
-  (* The sequence of states (represented as a record whose DOMAIN is the set of *)
-  (* a spec's variables) from an initial state to the current state.  In other  *)
-  (* words, a prefix - of a behavior - ending with the current state.  A way to *)
-  (* think about this operator is to see it as an implicit history variable     *)
-  (* that does not have to be explicitly specified at the level of the spec.    *)
-  (*                                                                            *)
-  (* Note that op is incompatible with TLC!RandomElement and Randomization (see *)
-  (* tlc2.tool.TLCTrace.getTrace(LongVec)) and will cause TLC to crash.  This   *)
-  (* technical limitation could be removed though.                              *)
-  (*                                                                            *)
-  (* Beware that Trace is prohibitively expensive when evaluated as part of     *)
-  (* the next-state relation, invariants, properties, or any constraint in      *)
-  (* model-checking mode. Consider using a real history variable instead.       *)
-  (******************************************************************************)
-  TRUE \* TODO
-
------------------------------------------------------------------------------
-
 CounterExample ==
     (****************************************************************************)
     (* In the scope of POSTCONDITION, the operator CounterExample is equivalent *)

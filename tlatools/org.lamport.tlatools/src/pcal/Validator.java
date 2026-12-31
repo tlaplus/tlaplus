@@ -20,7 +20,6 @@ import pcal.exception.ParseAlgorithmException;
 import pcal.exception.RemoveNameConflictsException;
 import tla2sany.modanalyzer.ParseUnit;
 import tla2sany.st.Location;
-import util.TLAConstants;
 
 /**
  * This class validates the recorded checksums generated from an input specification's PlusCal and translated PlusCal
@@ -62,14 +61,12 @@ public class Validator {
 					+ "STRING)\\s*\\/\\\\\\s*((?i)ch(ec)?ksum\\(tla\\+?\\)(?-i))\\s*(=\\s*\\\"(?<" + TLA_CHECKSUM
 					+ ">[0-9A-Fa-f]*)\\\"|\\\\in\\s*STRING)\\s*\\)");
 
-	private static final Pattern MODULE_CLOSING_PATTERN = Pattern.compile(TLAConstants.MODULE_CLOSING_REGEX);
-
 	/**
 	 * @return true iff the lines contain "--algorithm" or "--fair", found by the
 	 *         same search the translator uses to locate a PlusCal algorithm.
 	 */
 	public static boolean containsAlgorithm(final List<String> lines) {
-		return trans.findAlgorithmBegin(lines) != null;
+		return trans.findAlgorithmStart(lines) != null;
 	}
 
 	public static Set<ValidationResult> validate(ParseUnit parseUnit, InputStream inputStream)
@@ -125,85 +122,25 @@ public class Validator {
 	}
 	
 	/**
-	 * There is some redundancy between this and {@link trans#performTranslation(List)} - it would be nice to make a
-	 * 	common method, extended by each.
-	 * 
-	 * @param specificationText the entire specification, line by line - for historical reasons.
+	 * This method shares the option and algorithm scans with {@link trans#performTranslation(List)}.
+	 *
+	 * @param specificationText the module text, line by line - for historical reasons.
 	 * @return the result of the validation, as enumerated by the inner enum of this class.
 	 */
 	private static Set<ValidationResult> validate(final ParseUnit parseUnit, final List<String> specificationText) {
-        final Vector<String> deTabbedSpecification = trans.removeTabs(specificationText);
-		
-        final IntPair searchLoc = new IntPair(0, 0);
-        boolean notDone = true;
-		while (notDone) {
-			try {
-				/*
-				 * As mentioned in #413, this is a performance bottleneck point; unfortunately we need process the
-				 *		options as it affects the production of the AST and we base the checksum on the AST.
-				 * We have addressed a use case in which there is a long run of line prefacing the module specification
-				 * 		in the {@link #validate(InputStream)} method, but that doesn't address a long spec.
-				 * If we wanted to devote more time to this, we should examine the performance difference between
-				 * 		the character-by-character marching done in the ParseAlgorithm code versus using a
-				 * 		regex matcher to split apart lines.
-				 */
-                ParseAlgorithm.FindToken("PlusCal", deTabbedSpecification, searchLoc, "");
-                final String line = ParseAlgorithm.GotoNextNonSpace(deTabbedSpecification, searchLoc);
-                final String restOfLine = line.substring(searchLoc.two);
-				if (restOfLine.startsWith("options")) {
-                    // The first string after "PlusCal" not starting with a
-                    // space character is "options"
-					if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7) {
-                        // The "options" should begin an options line
-                        PcalParams.optionsInFile = true;
-                        ParseAlgorithm.ProcessOptions(deTabbedSpecification, searchLoc);
-                        notDone = false;
-                    }
-                }
-			} catch (ParseAlgorithmException e) {
-                // The token "PlusCal" not found.
-                notDone = false;
-            }
-        }
-        
-        int algLine = 0;
-        int algCol = -1;
-        // Search for "--algorithm" or "--fair".
-        // If found set algLine and algCol right after the last char,
-        // set foundBegin true, and set foundFairBegin true iff it
-        // was "--fair".  Otherwise, set foundBegin false.
-        boolean foundBegin = false;
-        boolean foundFairBegin = false;
-		while ((algLine < deTabbedSpecification.size()) && !foundBegin) {
-			final String line = deTabbedSpecification.elementAt(algLine);
-			final Matcher m = MODULE_CLOSING_PATTERN.matcher(line);
-			if (m.matches()) {
-				break;
-			}
-			
-			algCol = line.indexOf(PcalParams.BeginAlg);
-			if (algCol != -1) {
-				algCol = algCol + PcalParams.BeginAlg.length();
-				foundBegin = true;
-			} else {
-            	algCol = line.indexOf(PcalParams.BeginFairAlg);
-            	if (algCol != -1) {
-            		// Found the "--fair".  The more structurally nice thing to
-            		// do here would be to move past the following "algorithm".
-            		// However, it's easier to pass a parameter to the ParseAlgorithm
-            		// class's GetAlgorithm method that tells it to go past the
-            		// "algorithm" token.
-            		 algCol = algCol + PcalParams.BeginFairAlg.length();
-                     foundBegin = true;
-                     foundFairBegin = true;
-            		
-            	} else {
-            		algLine = algLine + 1;
-            	} 
-            }
-        }
-		parseUnit.setContainsPlusCalAlgorithm(foundBegin);
-	       
+		final Vector<String> deTabbedSpecification = trans.removeTabs(specificationText);
+		/*
+		 * As mentioned in #413, this is a performance bottleneck point; unfortunately we need to process the
+		 * options as it affects the production of the AST and we base the checksum on the AST.
+		 * We have addressed a use case in which there is a long run of lines prefacing the module specification
+		 * in the validate(ParseUnit, BufferedReader) method, but that doesn't address a long spec.
+		 * If we wanted to devote more time to this, we should examine the performance difference between
+		 * the character-by-character marching done in the ParseAlgorithm code versus using a
+		 * regex matcher to split apart lines.
+		 */
+		trans.processInFileOptions(deTabbedSpecification);
+		final trans.AlgorithmStart start = trans.findAlgorithmStart(deTabbedSpecification);
+		parseUnit.setContainsPlusCalAlgorithm(start != null);
 		final Set<ValidationResult> res = new HashSet<>();
 
 		
@@ -224,9 +161,12 @@ public class Validator {
 		}
 
 		// PlusCal algorithm
-		if (!foundBegin) {
+		if (start == null) {
 			res.add(ValidationResult.NO_PLUSCAL_EXISTS);
 		} else {
+			final int algLine = start.line;
+			final int algCol = start.columnAfterMarker;
+			final boolean foundFairBegin = start.fair;
 
 	    	// Get the PlusCal AST by parsing it.
 			try {

@@ -973,6 +973,12 @@ public class LiveWorker implements Callable<Boolean> {
 					() -> new ArrayList<>(states)));
 		}
 
+		if (sinfo.fingerPrint() == cycleState.fingerPrint() && states.size() > cyclePos + 1) {
+			printableStates.remove(printableStates.size() - 1);
+			states.remove(states.size() - 1);
+			sinfo = states.get(states.size() - 1);
+		}
+
 		/* The full lasso is now available. Perform post-hoc property
 		 * attribution to determine which property/properties are violated.
 		 */ 

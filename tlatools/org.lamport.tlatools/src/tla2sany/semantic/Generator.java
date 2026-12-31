@@ -2385,15 +2385,6 @@ public class Generator implements ASTConstants, SyntaxTreeConstants, LevelConsta
 		for (int lvi = 1; lvi < treeNodes.length; lvi += 2) {
 			UniqueString us = treeNodes[lvi].getUS();
 
-			if (us == S_at) {
-				// Should be enforced at syntax level
-				errors.addMessage(
-					ErrorCode.FUNCTION_EXCEPT_AT_USED_WHERE_UNDEFINED,
-					treeNodes[lvi].getLocation(),
-					"Attempted to declare '@' as a variable."
-				);
-			}
-
 			// The next line has its side-effects in the constructor; in particular,
 			// the new OpDeclNode is placed in the symbolTble there.
 			new OpDeclNode(us, VariableDeclKind, 1, 0, cm, symbolTable, treeNodes[lvi]);
@@ -2460,15 +2451,6 @@ public class Generator implements ASTConstants, SyntaxTreeConstants, LevelConsta
 
 	private final void processParameters(TreeNode treeNodes[], ModuleNode cm) {
 		for (int lvi = 1; lvi < treeNodes.length; lvi += 2) {
-			if (treeNodes[lvi].getUS() == S_at) {
-				// Should be enforced at syntax level
-				errors.addMessage(
-					ErrorCode.FUNCTION_EXCEPT_AT_USED_WHERE_UNDEFINED,
-					treeNodes[lvi].getLocation(),
-					"Attempted to declare '@' as a constant."
-				);
-			}
-			;
 			OpDeclNode odn = buildParameter(treeNodes[lvi], ConstantDeclKind, ConstantLevel, cm, true);
 			/*******************************************************************
 			 * We throw away the OpDeclNode because, when it was constructed, * it was added

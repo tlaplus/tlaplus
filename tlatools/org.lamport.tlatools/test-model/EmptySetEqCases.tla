@@ -219,6 +219,8 @@ RcdSetEqTupleSetEmpty == [ref : {}]      = ({} \X {"r1"})
 UnitDiffRcdSetEmpty   == [{} -> {"ref"}] # [n1 : {}]
 UnitDiffTupleSetEmpty == [{} -> {"ref"}] # ({} \X {"r1"})
 
+RcdSetDiffTupleSet == [n1 : {"a"}] # ({"a"} \X {"a"})
+
 \* A record is a function on a set of strings and a tuple is a function on
 \* 1..n, i.e. these sets are equal however TLC represents them.
 RcdSetIsFcnSet    == [{"n1"} -> {"a"}]    = [n1 : {"a"}]
@@ -252,6 +254,7 @@ TupleSetEqRcdSetEmptyRev == ({} \X {"r1"}) = [ref : {}]
 TupleSetEqRcdSetNatRev   == ({} \X {"r1"}) = [n1 : Nat, n2 : {}]
 RcdSetIsFcnSetRev        == [n1 : {"a"}]   = [{"n1"} -> {"a"}]
 TupleSetIsFcnSetRev      == ({"a", "b"} \X {"a", "b"}) = [1..2 -> {"a", "b"}]
+TupleSetDiffRcdSet       == ({"a"} \X {"a"}) # [n1 : {"a"}]
 
 -----------------------------------------------------------------------------
 \* Fingerprinting enumerates and normalizes these lazy set representations.
@@ -401,6 +404,9 @@ CardSingletonSubsetAsDomain ==
     2 = Cardinality([[(SUBSET (1..40)) -> {"d1"}] -> {"d2", "d3"}])
 CardSingletonSubsetAsRange ==
     1 = Cardinality([{"a", "b"} -> [(SUBSET (1..40)) -> {"d1"}]])
+
+CardTupleThenRcd == Cardinality({<<1, 2>>, [a |-> 1]}) = 2
+CardRcdThenTuple == Cardinality({[a |-> 1], <<1, 2>>}) = 2
 
 -----------------------------------------------------------------------------
 \* The finiteness of the same sets. Every one of them is { <<>> } or {}, so
@@ -685,6 +691,9 @@ NotInTupleSetArity  == <<"a", "a", "a">> \notin ({"a"} \X {"a"})
 NotInTupleSetOffset == [x \in 2..3 |-> "a"] \notin ({"a"} \X {"a"})
 NotInRcdSetTuple    == <<"a", "a">> \notin [n1 : {"a"}]
 NotInTupleSetRcd    == [n1 |-> "a"] \notin ({"a"} \X {"a"})
+
+NotInTuplesRcd == [a |-> 1] \notin {<<1, 2>>, <<3, 4>>}
+NotInRcdsTuple == <<1, 2>> \notin {[a |-> 1], [a |-> 2]}
 
 \* An infinite field, component, or co-domain.
 InRcdSetNat      == [n1 |-> 0] \in [n1 : Nat]

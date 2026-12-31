@@ -606,43 +606,7 @@ class trans {
         *********************************************************************/
         final Vector<String> untabInputVec = removeTabs(specificationText);
 
-        /**
-         *  Look through the file for PlusCal options.  They are put anywhere
-         *  in the file (either before or after the module or in a comment)
-         *  with the following sequence
-         *     PlusCal <optional white space> options <optional white space>
-         *        ( <options> )
-         *  
-         *  where <options> has the same format as options on the command
-         *  line.
-         */
-        IntPair searchLoc = new IntPair(0, 0);
-        boolean notDone = true;
-        while (notDone)
-        {
-            try
-            {
-                ParseAlgorithm.FindToken("PlusCal", untabInputVec, searchLoc, "");
-                String line = ParseAlgorithm.GotoNextNonSpace(untabInputVec, searchLoc);
-                String restOfLine = line.substring(searchLoc.two);
-                if (restOfLine.startsWith("options"))
-                {
-                    // The first string after "PlusCal" not starting with a
-                    // space character is "options"
-                    if (ParseAlgorithm.NextNonIdChar(restOfLine, 0) == 7)
-                    {
-                        // The "options" should begin an options line
-                        PcalParams.optionsInFile = true;
-                        ParseAlgorithm.ProcessOptions(untabInputVec, searchLoc);
-                        notDone = false;
-                    }
-                }
-            } catch (ParseAlgorithmException e)
-            {
-                // The token "PlusCal" not found.
-                notDone = false;
-            }
-        }
+        processInFileOptions(untabInputVec);
 
         /**
          * translationLine is set to the line of the output file at which
@@ -652,26 +616,6 @@ class trans {
          */
         int translationLine = 0;
 
-        /*********************************************************************
-         * Set algLine, algCol to the line and column just after the string   *
-         * [--]algorithm that begins the algorithm.  (These are Java          *
-         * ordinals, in which counting begins at 0.)                          *
-         *                                                                    *
-         * Modified by LL on 18 Feb 2006 to use untabInputVec instead of      *
-         * inputVec, to correct bug that occurred when tabs preceded the      *
-         * "--algorithm".                                                     *
-         *                                                                    *
-         * For the code to handle pcal-input, I introduced the use of         *
-         * IntPair objects to hold <line, column> Java coordinates (counting  *
-         * from zero) in a file (or an image of a file in a String Vector).   *
-         * For methods that advance through the file, the IntPair object is   *
-         * passed as an argument and is advanced by the method.  This is      *
-         * what I should have been doing from the start, but I wasn't smart   *
-         * enough The IntPair curLoc is the main one used in the part of the  *
-         * following code that handles pcal-file input.                       *
-         *********************************************************************/
-        int algLine = 0;
-        int algCol = -1;
         /*******************************************************************
         * If the BEGIN/END TRANSLATION region exists, then set             *
         * translationLine to the number of the line after which the        *
@@ -710,17 +654,33 @@ class trans {
             }
         }
 
-        // Search for "--algorithm" or "--fair" and set algLine and algCol
-        // right after the last char.
-        final int[] algBegin = findAlgorithmBegin(untabInputVec);
-        if (algBegin == null)
+        /*********************************************************************
+         * Set algLine, algCol to the line and column just after the string   *
+         * [--]algorithm that begins the algorithm.  (These are Java          *
+         * ordinals, in which counting begins at 0.)                          *
+         *                                                                    *
+         * Modified by LL on 18 Feb 2006 to use untabInputVec instead of      *
+         * inputVec, to correct bug that occurred when tabs preceded the      *
+         * "--algorithm".                                                     *
+         *                                                                    *
+         * For the code to handle pcal-input, I introduced the use of         *
+         * IntPair objects to hold <line, column> Java coordinates (counting  *
+         * from zero) in a file (or an image of a file in a String Vector).   *
+         * For methods that advance through the file, the IntPair object is   *
+         * passed as an argument and is advanced by the method.  This is      *
+         * what I should have been doing from the start, but I wasn't smart   *
+         * enough The IntPair curLoc is the main one used in the part of the  *
+         * following code that handles pcal-file input.                       *
+         *********************************************************************/
+        final AlgorithmStart start = findAlgorithmStart(untabInputVec);
+        if (start == null)
         {
             PcalDebug.reportError("Beginning of algorithm string " + PcalParams.BeginAlg + " not found.");
             return null;
         }
-        algLine = algBegin[0];
-        algCol = algBegin[1];
-        final boolean foundFairBegin = algBegin[2] == 1;
+        final int algLine = start.line;
+        final int algCol = start.columnAfterMarker;
+        final boolean foundFairBegin = start.fair;
         
         /*
          * Set the algColumn and algLine fields of the mapping object.
@@ -1855,26 +1815,78 @@ class trans {
         return STATUS_EXIT_WITH_ERRORS;
     }
 
-    static int[] findAlgorithmBegin(final List<String> lines)
-    /*********************************************************************
-    * Returns the line and the column just after the first               *
-    * "--algorithm" or "--fair" in lines, followed by 1 iff it was       *
-    * "--fair", which tells the caller to skip the following             *
-    * "algorithm" token.  Returns null if neither string is found.       *
-    *********************************************************************/
+    /*
+     *  Look through the file for PlusCal options.  They are put anywhere
+     *  in the file (either before or after the module or in a comment)
+     *  with the following sequence
+     *     PlusCal <optional white space> options <optional white space>
+     *        ( <options> )
+     *
+     *  where <options> has the same format as options on the command
+     *  line.
+     */
+    static void processInFileOptions(final Vector<String> lines)
     {
-        for (int i = 0; i < lines.size(); i++)
+        final IntPair pos = new IntPair(0, 0);
+        while (pos.one < lines.size())
         {
-            final String line = lines.get(i);
+            try
+            {
+                ParseAlgorithm.FindToken("PlusCal", lines, pos, "");
+            } catch (ParseAlgorithmException notFound)
+            {
+                // The token "PlusCal" not found.
+                return;
+            }
+            final String rest = ParseAlgorithm.GotoNextNonSpace(lines, pos).substring(pos.two);
+            // The first string after "PlusCal" not starting with a
+            // space character is "options"
+            if (rest.startsWith("options") && ParseAlgorithm.NextNonIdChar(rest, 0) == "options".length())
+            {
+                // The "options" should begin an options line
+                PcalParams.optionsInFile = true;
+                ParseAlgorithm.ProcessOptions(lines, pos);
+                return;
+            }
+        }
+    }
+
+    static final class AlgorithmStart
+    {
+        final int line;
+        final int columnAfterMarker;
+        final boolean fair;
+
+        private AlgorithmStart(final int line, final int columnAfterMarker, final boolean fair)
+        {
+            this.line = line;
+            this.columnAfterMarker = columnAfterMarker;
+            this.fair = fair;
+        }
+    }
+
+    // Search for "--algorithm" or "--fair".
+    // If found, return the line and column right after the last char,
+    // with fair true iff it was "--fair".  Otherwise, return null.
+    static AlgorithmStart findAlgorithmStart(final List<String> untabInputVec)
+    {
+        for (int i = 0; i < untabInputVec.size(); i++)
+        {
+            final String line = untabInputVec.get(i);
             int col = line.indexOf(PcalParams.BeginAlg);
             if (col != -1)
             {
-                return new int[] { i, col + PcalParams.BeginAlg.length(), 0 };
+                return new AlgorithmStart(i, col + PcalParams.BeginAlg.length(), false);
             }
             col = line.indexOf(PcalParams.BeginFairAlg);
             if (col != -1)
             {
-                return new int[] { i, col + PcalParams.BeginFairAlg.length(), 1 };
+                // Found the "--fair".  The more structurally nice thing to
+                // do here would be to move past the following "algorithm".
+                // However, it's easier to pass a parameter to the ParseAlgorithm
+                // class's getAlgorithm method that tells it to go past the
+                // "algorithm" token.
+                return new AlgorithmStart(i, col + PcalParams.BeginFairAlg.length(), true);
             }
         }
         return null;

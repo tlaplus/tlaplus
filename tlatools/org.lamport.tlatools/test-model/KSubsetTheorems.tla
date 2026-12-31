@@ -141,7 +141,9 @@ THEOREM EmptyBaseKZeroUnit == Cases!EmptyBaseKZeroUnit
   BY FS_EmptySet, FS_Singleton DEF Cases!EmptyBaseKZeroUnit, kSubset
 
 THEOREM EmptyBaseKOneEmpty == Cases!EmptyBaseKOneEmpty
-  BY FS_EmptySet DEF Cases!EmptyBaseKOneEmpty, kSubset
+  <1>1. SUBSET {} = {{}}
+    OBVIOUS
+  <1>2. QED BY <1>1, FS_EmptySet DEF Cases!EmptyBaseKOneEmpty, kSubset
 
 THEOREM EmptyEqKSubsetTooLarge == Cases!EmptyEqKSubsetTooLarge
   BY KSubsetTooLargeEmpty

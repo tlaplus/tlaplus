@@ -188,6 +188,10 @@ THEOREM ESE_RcdSetDiffTupleSet ==
 
 THEOREM ESE_TupleDomainDiffRcdDomain == 1..2 # {"n1"}
 
+THEOREM ESE_RcdDiffTuple ==
+  ASSUME NEW v, NEW x, NEW y
+  PROVE  [a |-> v] # <<x, y>>
+
 (***************************************************************************)
 (* The cardinality of a set of functions that denotes {<<>>} and of an     *)
 (* empty set of each of the three constructors, i.e. the equalities above  *)

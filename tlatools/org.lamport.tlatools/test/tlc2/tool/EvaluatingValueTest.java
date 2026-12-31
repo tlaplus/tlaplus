@@ -72,4 +72,10 @@ public class EvaluatingValueTest extends ModelCheckerTestCase {
 		
 		return BoolValue.ValTrue;
 	}
+
+	@Evaluation(definition = "FailingAction", module = "EvaluatingValueTest")
+	public static Value failingAction(final Tool tool, final ExprOrOpArgNode[] args, final Context c,
+			final TLCState s0, final TLCState s1, final int control, final CostModel cm) {
+		throw new StackOverflowError();
+	}
 }

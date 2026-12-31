@@ -12,6 +12,13 @@ BagUnionPair == BagUnion({[x \in {1} |-> 2], [x \in {1} |-> 1]}) = [x \in {1} |-
 BagCardMax   == BagCardinality([x \in {1, 2} |-> MaxInt]) > MaxInt
 BagCupMax    == ([x \in {1} |-> MaxInt] (+) [x \in {1} |-> 1])[1] > MaxInt
 BagUnionMax  == BagUnion({[x \in {1} |-> MaxInt], [x \in {1} |-> 2]})[1] > MaxInt
+BagInNegCount       == BagIn(2, [x \in {2} |-> (-1)])
+BagNotInNegCount    == ~BagIn(3, [x \in {2} |-> (-1)])
+BagInZeroCount      == BagIn(2, [x \in {2} |-> 0])
+BagNotInZeroCount   == ~BagIn(3, [x \in {2} |-> 0])
+BagInNonIntValue    == BagIn(2, [x \in {2} |-> TRUE])
+BagNotInNonIntValue == ~BagIn(3, [x \in {2} |-> TRUE])
+BagInNonFunction    == BagIn(2, 42)
 
 \* RandomSubset(k, S) chooses a k-element subset of S, which exists whenever
 \* S has at least k elements, including when S has MaxInt elements.

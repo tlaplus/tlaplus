@@ -90,8 +90,10 @@ public class EvaluatingValue extends OpValue {
 			}
 			return (Value) invoke;
 		} catch (Throwable e) {
-            Assert.fail(EC.TLC_MODULE_VALUE_JAVA_METHOD_OVERRIDE, new String[]{this.md.toString(), e.getMessage()});
-            return null; // make compiler happy
+			final String message = e.getMessage();
+			Assert.fail(EC.TLC_MODULE_VALUE_JAVA_METHOD_OVERRIDE, new String[] { this.md.toString(),
+					message == null || message.isEmpty() ? e.getClass().getName() : message });
+			return null; // make compiler happy
 		}
 	}
 

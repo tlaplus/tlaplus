@@ -31,7 +31,7 @@ There are other files and directories beyond these, but these are the most impor
     ├── CODE_OF_CONDUCT.md      # The code of conduct
     └── workflows/              # GitHub CI workflow definition files
         ├── pr.yml              # The CI workflow that validates PRs
-        └── main.yml            # Build & publish master branch to pre-release
+        └── main.yml            # Build & publish master branch to the release
 ```
 
 Build & Test TLA⁺ Tools

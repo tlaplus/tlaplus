@@ -520,6 +520,26 @@ THEOREM ESE_TupleDomainDiffRcdDomain == 1..2 # {"n1"}
     BY FS_Singleton
   <1>3. QED BY <1>1, <1>2
 
+THEOREM ESE_RcdDiffTuple ==
+  ASSUME NEW v, NEW x, NEW y
+  PROVE  [a |-> v] # <<x, y>>
+  <1>1. DOMAIN [a |-> v] = {"a"}
+    OBVIOUS
+  <1>2. DOMAIN <<x, y>> = 1..2
+    OBVIOUS
+  <1>3. Cardinality({"a"}) = 1
+    BY FS_Singleton
+  <1>4. Cardinality(1..2) = 2
+    BY FS_Interval
+  <1>5. {"a"} # 1..2
+    BY <1>3, <1>4
+  <1>6. ASSUME [a |-> v] = <<x, y>>
+        PROVE  FALSE
+    <2>1. DOMAIN [a |-> v] = DOMAIN <<x, y>>
+      BY <1>6
+    <2>2. QED BY <1>1, <1>2, <1>5, <2>1
+  <1>7. QED BY <1>6
+
 (***************************************************************************)
 (* The cardinality of a set of functions that denotes {<<>>} and of an      *)
 (* empty set of each of the three constructors, i.e. the equalities above   *)

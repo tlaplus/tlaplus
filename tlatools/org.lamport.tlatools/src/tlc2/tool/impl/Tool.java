@@ -18,9 +18,9 @@ import tla2sany.parser.SyntaxTreeNode;
 import tla2sany.semantic.APSubstInNode;
 import tla2sany.semantic.ExprNode;
 import tla2sany.semantic.ExprOrOpArgNode;
-import tla2sany.semantic.ExternalModuleTable;
 import tla2sany.semantic.FormalParamNode;
 import tla2sany.semantic.LabelNode;
+import tla2sany.semantic.LevelNode;
 import tla2sany.semantic.LetInNode;
 import tla2sany.semantic.OpApplNode;
 import tla2sany.semantic.OpArgNode;
@@ -45,6 +45,7 @@ import tlc2.tool.INextStateFunctor;
 import tlc2.tool.IStateFunctor;
 import tlc2.tool.ITool;
 import tlc2.tool.PossibleAction;
+import tlc2.tool.Specs;
 import tlc2.tool.StateVec;
 import tlc2.tool.TLCState;
 import tlc2.tool.TLCStateFun;
@@ -71,7 +72,6 @@ import tlc2.value.impl.FcnParams;
 import tlc2.value.impl.FcnRcdValue;
 import tlc2.value.impl.FunctionValue;
 import tlc2.value.impl.IntValue;
-import tlc2.value.impl.LazySupplierValue;
 import tlc2.value.impl.LazyValue;
 import tlc2.value.impl.MVPerm;
 import tlc2.value.impl.MVPerms;
@@ -727,22 +727,35 @@ public abstract class Tool
         case OPCODE_fa:     // FcnApply
           {
             Value fval = this.eval(args[0], c, ps, TLCState.Empty, EvalControl.Init, cm);
+            final Value bval;
             if (fval instanceof FcnLambdaValue) {
-              FcnLambdaValue fcn = (FcnLambdaValue)fval;
-              if (fcn.fcnRcd == null) {
-                Context c1 = this.getFcnContext(fcn, args, c, ps, TLCState.Empty, EvalControl.Init, cm);
-                this.getInitStates(fcn.body, acts, c1, ps, states, cm);
-                return;
+              FcnLambdaValue fcn = (FcnLambdaValue) fval;
+              FcnRcdValue rcd = fcn.fcnRcd;
+              if (rcd == null) {
+                Value argVal = this.eval(args[1], c, ps, TLCState.Empty, EvalControl.Init, cm);
+                FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+                if (match.isEmpty()) {
+                  Context c1 = this.getFcnContext(fcn, args, argVal, c);
+                  this.getInitStates(fcn.body, acts, c1, ps, states, cm);
+                  return;
+                }
+                bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, ps, TLCState.Empty, EvalControl.Init, cm);
               }
-              fval = fcn.fcnRcd;
+              else {
+                Value argVal = this.eval(args[1], c, ps, TLCState.Empty, EvalControl.Init, cm);
+                bval = rcd.apply(argVal, EvalControl.Init);
+              }
             }
-            else if (!(fval instanceof FunctionValue)) {
+            else if (fval instanceof FunctionValue) {
+              FunctionValue fcn = (FunctionValue) fval;
+              Value argVal = this.eval(args[1], c, ps, TLCState.Empty, EvalControl.Init, cm);
+              bval = fcn.apply(argVal, EvalControl.Init);
+            }
+            else {
               Assert.fail("In computing initial states, a non-function (" +
                           fval.getKindString() + ") was applied as a function.\n" + init, init, c);
+              return;
             }
-            FunctionValue fcn = (FunctionValue) fval;
-            Value argVal = this.eval(args[1], c, ps, TLCState.Empty, EvalControl.Init, cm);
-            Value bval = fcn.apply(argVal, EvalControl.Init);
             if (!(bval instanceof BoolValue))
             {
               Assert.fail(EC.TLC_EXPECTED_EXPRESSION_IN_COMPUTING2, new String[] { "initial states", "boolean",
@@ -1263,21 +1276,39 @@ public abstract class Tool
 	case OPCODE_fa:     // FcnApply
 	  {
 	    Value fval = this.eval(args[0], c, s0, s1, EvalControl.KeepLazy, cm);
+	    final Value bval;
 	    if (fval instanceof FcnLambdaValue) {
-	      FcnLambdaValue fcn = (FcnLambdaValue)fval;
-	      if (fcn.fcnRcd == null) {
-	        Context c1 = this.getFcnContext(fcn, args, c, s0, s1, EvalControl.Clear, cm);
-	        return this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm);
+	      FcnLambdaValue fcn = (FcnLambdaValue) fval;
+	      FcnRcdValue rcd = fcn.fcnRcd;
+	      if (rcd == null) {
+	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
+	        if (!(fcn.body instanceof LevelNode)
+	            || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel) {
+	          bval = fcn.apply(argVal, EvalControl.Clear);
+	        } else {
+	          FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+	          if (match.isEmpty()) {
+	            Context c1 = this.getFcnContext(fcn, args, argVal, c);
+	            return this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm);
+	          }
+	          bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Clear, fcn.cm);
+	        }
 	      }
-	      fval = fcn.fcnRcd;
+	      else {
+	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
+	        bval = rcd.apply(argVal, EvalControl.Clear);
+	      }
 	    }
-	    if (!(fval instanceof FunctionValue)) {
+	    else if (fval instanceof FunctionValue) {
+	      FunctionValue fcn = (FunctionValue) fval;
+	      Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
+	      bval = fcn.apply(argVal, EvalControl.Clear);
+	    }
+	    else {
 	      Assert.fail("In computing next states, a non-function (" +
 	                  fval.getKindString() + ") was applied as a function.\n" + pred, pred, c);
+	      return resState;
 	    }
-	    FunctionValue fcn = (FunctionValue)fval;
-	    Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
-	    Value bval = fcn.apply(argVal, EvalControl.Clear);
 	    if (!(bval instanceof BoolValue)) {
 	      Assert.fail(EC.TLC_EXPECTED_EXPRESSION_IN_COMPUTING2, new String[] { "next states", "boolean",
 	              pred.toString() }, args[1], c);
@@ -1710,24 +1741,7 @@ public abstract class Tool
 
   	@Override
 	public TLCStateInfo evalAlias(TLCStateInfo current, TLCState successor, Supplier<List<TLCStateInfo>> prefix) {
-		if (!hasAlias()) {
-			return current;
-		}
-
-		final ExternalModuleTable emt = getSpecProcessor().getSpecObj().getExternalModuleTable();
-		final tla2sany.semantic.Context tlcExt = emt.getContext(UniqueString.of("TLCExt"));
-		if (tlcExt == null) {
-			// tlcExt is null if the TLCExt module is not extended or instantiated.  Thus,
-			// Trace cannot appear in the spec.
-			return evalAlias(current, successor, Context.Empty);
-		}
-		final SymbolNode tlcExtTrace = tlcExt.getSymbol(UniqueString.of("Trace"));
-		
-		return evalAlias(current, successor,
-				Context.Empty.cons(tlcExtTrace, new LazySupplierValue(tlcExtTrace, (Supplier<Value>) () -> {
-					return new TupleValue(
-							prefix.get().stream().map(si -> new RecordValue(si.state)).toArray(Value[]::new));
-				})));
+		return evalAlias(current, successor);
 	}
 
   private TLCStateInfo evalAlias(TLCStateInfo current, TLCState successor, Context ctxt) {
@@ -2479,8 +2493,17 @@ public abstract class Tool
               Value elem;
               if (isTuple) {
                 while ((elem = enumSet.nextElement()) != null) {
+                  TupleValue tv = (TupleValue) elem.toTuple();
+                  if (tv == null) {
+                    Assert.fail("Attempted to check if the value:\n" + Values.ppr(elem.toString()) +
+                                "\nis an element of a set of " + bvars.length + "-tuples.\n" +
+                                expr, expr, c);
+                  }
+                  if (tv.size() != bvars.length) {
+                    continue;
+                  }
                   Context c1 = c;
-                  Value[] tuple = ((TupleValue)elem).elems;
+                  Value[] tuple = tv.elems;
                   for (int i = 0; i < bvars.length; i++) {
                     c1 = c1.cons(bvars[i], tuple[i]);
                   }
@@ -3230,33 +3253,52 @@ public abstract class Tool
         case OPCODE_fa: // FcnApply
           {
             Value fval = this.eval(args[0], c, s0, s1, EvalControl.setKeepLazy(EvalControl.Enabled), cm); // KeepLazy does not interfere with EvalControl.Enabled in this.evalAppl
+            final Value bval;
             if (fval instanceof FcnLambdaValue)
             {
               FcnLambdaValue fcn = (FcnLambdaValue) fval;
-              if (fcn.fcnRcd == null)
+              FcnRcdValue rcd = fcn.fcnRcd;
+              if (rcd == null)
               {
-                Context c1 = this.getFcnContext(fcn, args, c, s0, s1, EvalControl.Enabled, cm); // EvalControl.Enabled passed on to nested this.evalAppl
-                return this.enabled(fcn.body, acts, c1, s0, s1, cm);
+                Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm); // EvalControl.Enabled passed on to nested this.evalAppl
+                if (!(fcn.body instanceof LevelNode)
+                    || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel) {
+                  bval = fcn.apply(argVal, EvalControl.Enabled);
+                } else {
+                  FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
+                  if (match.isEmpty())
+                  {
+                    Context c1 = this.getFcnContext(fcn, args, argVal, c);
+                    return this.enabled(fcn.body, acts, c1, s0, s1, cm);
+                  }
+                  bval = this.evalLazyFcnExcept(fcn, match, args, argVal, c, s0, s1, EvalControl.Enabled, cm);
+                }
               }
-              fval = fcn.fcnRcd;
+              else
+              {
+                Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm);
+                bval = rcd.apply(argVal, EvalControl.Enabled); // EvalControl.Enabled not taken into account by any subclass of Applicable
+              }
             }
-            if (fval instanceof FunctionValue)
+            else if (fval instanceof FunctionValue)
             {
               FunctionValue fcn = (FunctionValue) fval;
               Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm);
-              Value bval = fcn.apply(argVal, EvalControl.Enabled); // EvalControl.Enabled not taken into account by any subclass of Applicable
-              if (!(bval instanceof BoolValue))
-              {
-                Assert.fail(EC.TLC_EXPECTED_EXPRESSION_IN_COMPUTING2, new String[] { "ENABLED", "boolean",
-                        pred.toString() }, args[1], c);
-              }
-              if (!((BoolValue) bval).val) {
-                return null;
-              }
-            } else
+              bval = fcn.apply(argVal, EvalControl.Enabled); // EvalControl.Enabled not taken into account by any subclass of Applicable
+            }
+            else
             {
               Assert.fail("In computing ENABLED, a non-function (" + fval.getKindString()
                       + ") was applied as a function.\n" + pred, pred, c);
+              return null;
+            }
+            if (!(bval instanceof BoolValue))
+            {
+              Assert.fail(EC.TLC_EXPECTED_EXPRESSION_IN_COMPUTING2, new String[] { "ENABLED", "boolean",
+                      pred.toString() }, args[1], c);
+            }
+            if (!((BoolValue) bval).val) {
+              return null;
             }
             return this.enabled(acts, s0, s1, cm);
           }
@@ -3989,12 +4031,34 @@ public abstract class Tool
   public final Context getFcnContext(IFcnLambdaValue fcn, ExprOrOpArgNode[] args,
                                      Context c, TLCState s0, TLCState s1,
                                      final int control, CostModel cm) {
+    Value argVal = this.eval(args[1], c, s0, s1, control, cm);
+    return this.getFcnContext(fcn, args, argVal, c);
+  }
+
+  @Override
+  public final Context getFcnContext(IFcnLambdaValue fcn, ExprOrOpArgNode[] args,
+                                     IValue argVal, Context c) {
+    return this.getFcnContext(fcn, args, (Value) argVal, c);
+  }
+
+  private final Value evalLazyFcnExcept(FcnLambdaValue fcn, FcnLambdaValue.ExceptMatch match,
+                                        ExprOrOpArgNode[] args, Value argVal, Context c,
+                                        TLCState s0, TLCState s1, final int control, CostModel cm) {
+    if (match.replacement != null) {
+      return match.applyTo(null);
+    }
+    Context c1 = this.getFcnContext(fcn, args, argVal, c);
+    Value base = this.eval(fcn.body, c1, s0, s1, control, cm);
+    return match.applyTo(base);
+  }
+
+  private final Context getFcnContext(IFcnLambdaValue fcn, ExprOrOpArgNode[] args,
+                                      Value argVal, Context c) {
     Context fcon = fcn.getCon();
     int plen = fcn.getParams().length();
     FormalParamNode[][] formals = fcn.getParams().getFormals();
     Value[] domains = (Value[]) fcn.getParams().getDomains();
     boolean[] isTuples = fcn.getParams().isTuples();
-    Value argVal = this.eval(args[1], c, s0, s1, control, cm);
 
     if (plen == 1) {
       if (!domains[0].member(argVal)) {

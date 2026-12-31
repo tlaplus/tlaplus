@@ -197,7 +197,7 @@ public class TLAplusParser implements tla2sany.st.SyntaxTreeConstants, ParseTree
       * An error has been pushed onto PErrors.  It might have been done    *
       * when an exception was caught, or by detecting an error during the  *
       * parsing without throwing an exception.  This happens in            *
-      * ExceptComponent() if it finds "!.@", and in FairnessExpr().        *
+      * FairnessExpr().                                                     *
       *********************************************************************/
       tla2sany.st.ParseError  list[] = PErrors.errors();
       for (int i = 0; i < list.length; i++ ) {
@@ -489,7 +489,50 @@ Operator lastOp;
       if (genId.heirs()[0].heirs().length != 0){return false;}
      } // for
     return true;
-   }
+  }
+
+  void rejectAtLabel(SyntaxTreeNode node) throws ParseException {
+    /***********************************************************************
+    * The lexer classifies @ as an IDENTIFIER token, but @ is not a legal  *
+    * TLA+ identifier. It is not a legal label name or label parameter.    *
+    * !@ is the positional selector.                                       *
+    ***********************************************************************/
+    SyntaxTreeNode genId = node;
+    if (node.isKind(N_OpApplication)) {
+      genId = (SyntaxTreeNode) node.heirs()[0];
+      SyntaxTreeNode opArgs = (SyntaxTreeNode) node.heirs()[1];
+      for (int i = 1; i < opArgs.heirs().length; i = i + 2) {
+        SyntaxTreeNode arg = (SyntaxTreeNode) opArgs.heirs()[i];
+        if (!arg.isKind(N_GeneralId)) {
+          continue;
+        }
+        SyntaxTreeNode argId = (SyntaxTreeNode) arg.heirs()[1];
+        if (argId.getUS().equals(At)) {
+          throw new ParseException(
+              "The @ symbol has special syntactic meaning and cannot be used as a label parameter at "
+              + argId.getLocation().toString() + ".");
+        }
+      }
+    }
+    SyntaxTreeNode id = (SyntaxTreeNode) genId.heirs()[1];
+    if (id.getUS().equals(At)) {
+      throw new ParseException(
+          "The @ symbol has special syntactic meaning and cannot be used as a label name at "
+          + id.getLocation().toString() + ".");
+    }
+  }
+
+  void rejectAtField(SyntaxTreeNode id) throws ParseException {
+    /***********************************************************************
+    * The lexer classifies @ as an IDENTIFIER token, but @ is not a legal  *
+    * TLA+ identifier. It is not a legal record field selector.            *
+    ***********************************************************************/
+    if (id.getUS().equals(At)) {
+      throw new ParseException(
+          "The @ symbol has special syntactic meaning and cannot be used as a record field selector at "
+          + id.getLocation().toString() + ".");
+    }
+  }
 
   boolean labelDoesNotChangeParse(SyntaxTreeNode labeledExpr, 
                                   Operator labelOp) {
@@ -556,20 +599,30 @@ Operator lastOp;
     t = getNextPreviewToken( t );
    if (t.kind == LAB) {
       int count = 1;
+      boolean at = false;
       while (count != 0 ) {
         t = getNextPreviewToken( t );
         if (t.kind == LAB) count++;
         if (t.kind == RAB) count--;
+        if (t.kind == IDENTIFIER && At.equals(t.image)) at = true;
         if (t.kind == EOF) return false;
       }
+      /*******************************************************************
+      * @ is not a bindable name, so <<@>> \in is an ordinary expression. *
+      *******************************************************************/
+      if (at) return false;
       t = getNextPreviewToken( t );
       return (t.kind == IN );
     } else
     if (t.kind == IDENTIFIER) {
+      /*******************************************************************
+      * @ is not a bindable name, so @ \in is an ordinary expression.    *
+      *******************************************************************/
+      if (At.equals(t.image)) return false;
       t = getNextPreviewToken( t );
       while ( t.kind == COMMA ) {
         t = getNextPreviewToken( t );
-        if (t.kind != IDENTIFIER) return false;
+        if (t.kind != IDENTIFIER || At.equals(t.image)) return false;
         t = getNextPreviewToken( t );
       }
       return (t.kind == IN );
@@ -2233,6 +2286,30 @@ SyntaxTreeNode
 Identifier() : {
   Token t;
 }{
+  t = <IDENTIFIER> {
+    /***********************************************************************
+    * !@ never reaches this action. BangExt's lookahead rejects @ as an   *
+    * identifier alternative, and StructOp consumes it. Syntactic          *
+    * lookahead scans the IDENTIFIER token and does not execute this      *
+    * action.                                                              *
+    ***********************************************************************/
+    if (At.equals(t.image)) {
+      throw new ParseException(
+          "The @ symbol has special syntactic meaning and cannot be used as an ordinary declared identifier at line "
+          + t.beginLine + ", column " + t.beginColumn + ".");
+    }
+    return new SyntaxTreeNode(mn, t);
+  }
+}
+
+/***************************************************************************
+* An identifier used as an expression, including @. Binding positions call *
+* Identifier(), which rejects @.                                           *
+***************************************************************************/
+SyntaxTreeNode
+ExprIdentifier() : {
+  Token t;
+}{
   t = <IDENTIFIER> { return new SyntaxTreeNode(mn, t); }
 }
 
@@ -3541,10 +3618,8 @@ ExceptComponent () : {
                 if (isFieldNameToken( next )) next.kind = IDENTIFIER;
               }
     
-    tn = Identifier() {
-      if (tn.getUS().equals(At) ) {
-        PErrors.push( new ParseError("@ used in !.@") );
-      }
+    tn = ExprIdentifier() {
+      rejectAtField(tn);
       addHeir( tn );
     }
   |
@@ -3586,7 +3661,7 @@ NoOpExtension() : {
   last = null; top = null;
   Token t = null;
 } {
-  ( tid = Identifier()
+  ( tid = ExprIdentifier()
     [ LOOKAHEAD(2)
       top = OpArgs() ]
 // ^^^
@@ -3996,8 +4071,9 @@ ExtendableExpr() : {
        if (isFieldNameToken( next )) next.kind = IDENTIFIER;
      }
    LOOKAHEAD({junctionListCtx.isAboveCurrent( getToken(1).beginColumn)})
-   tn = Identifier()
-       { OperatorStack.reduceRecord(  new SyntaxTreeNode(mn, t) , tn ); }
+   tn = ExprIdentifier()
+       { rejectAtField(tn);
+         OperatorStack.reduceRecord(  new SyntaxTreeNode(mn, t) , tn ); }
  | LOOKAHEAD(<LSB>, {junctionListCtx.isAboveCurrent( getToken(1).beginColumn)})
      /**********************************************************************
      * Next token is "[", so this must be function application.            *
@@ -4066,6 +4142,7 @@ ExtendableExpr() : {
        throw new ParseException("`::' at " + tn1.getLocation().toString()
                                  + " does not follow a label.") ;
       } ;
+     rejectAtLabel(tn0);
      OperatorStack.popCurrentTop() ;
    } // t = <COLONCOLON>
   tn2 = Expression() 
@@ -4101,7 +4178,7 @@ PrimitiveExp() : {
  | LOOKAHEAD (<NUMBER_LITERAL>, 
                {junctionListCtx.isAboveCurrent( getToken(1).beginColumn)})
    tn = Number() 
- | ( ( ( tn0 = Identifier() 
+ | ( ( ( tn0 = ExprIdentifier() 
         | (t = <ProofStepLexeme> | t = <ProofImplicitStepLexeme>)
                 { tn0 = new SyntaxTreeNode(mn, t); 
                   if ((getProofLevel() < 0) && (proofDepth <= 0)) {

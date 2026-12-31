@@ -623,7 +623,8 @@ public class MP
             b.append("Invariant %1% is violated.");
             break;
         case EC.TLC_INVARIANT_VIOLATED_LEVEL:
-        	b.append("The invariant %1% is not a state predicate (one with no primes or temporal operators).");
+            b.append("The invariant %1% is not a state predicate (one with no primes or temporal operators).\n"
+                    + "To check a temporal formula, use PROPERTY %1% instead.");
         	if (parameters.length > 1) {
         		b.append("\nNote that a bug can cause TLC to incorrectly report this error.\n"
         				+ "If you believe your TLA+ or PlusCal specification to be correct,\n"
@@ -1100,7 +1101,7 @@ public class MP
             break;
 
         case EC.TLC_ARGUMENT_MISMATCH:
-            b.append("Argument mismatch in operator application.%1");
+            b.append("Argument mismatch in operator application.\n%1%");
             break;
 
         case EC.TLC_TOO_MNY_POSSIBLE_STATES:
@@ -1398,6 +1399,11 @@ public class MP
             break;
         case EC.TLC_CONFIG_ID_HAS_VALUE:
             b.append("The %1% of %2% is equal to %3%");
+            break;
+        case EC.TLC_CONFIG_THEOREM_NOT_CHECKABLE:
+            b.append("The %1% %2% is a theorem that TLC cannot check."
+                    + "\nTLC checks a theorem only as a property of the form Spec => P, where Spec is the SPECIFICATION."
+                    + "\nFor any other theorem, TLC would check only that it holds of the behaviors of Spec, not that it is valid.");
             break;
         case EC.TLC_CONFIG_MISSING_INIT:
             b.append("The configuration file did not specify the initial state predicate.");

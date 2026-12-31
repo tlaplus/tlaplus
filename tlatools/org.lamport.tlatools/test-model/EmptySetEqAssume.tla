@@ -169,6 +169,7 @@ ASSUME FcnSetEqTupleSetNat
 ASSUME RcdSetEqTupleSetEmpty
 ASSUME UnitDiffRcdSetEmpty
 ASSUME UnitDiffTupleSetEmpty
+ASSUME RcdSetDiffTupleSet
 
 ASSUME RcdSetIsFcnSet
 ASSUME TupleSetIsFcnSet
@@ -195,6 +196,7 @@ ASSUME TupleSetEqRcdSetEmptyRev
 ASSUME TupleSetEqRcdSetNatRev
 ASSUME RcdSetIsFcnSetRev
 ASSUME TupleSetIsFcnSetRev
+ASSUME TupleSetDiffRcdSet
 
 -----------------------------------------------------------------------------
 \* Fingerprinting deep-normalizes and enumerates each lazy set representation.
@@ -297,6 +299,11 @@ ASSUME CardSingletonSubsetAsDomain
 ASSUME CardSingletonSubsetAsRange
 ASSUME CardUnitLargeRange
 ASSUME CardEmptyLargeDomain
+
+\* A record and a tuple in one enumerated set, which TLC normalizes with
+\* compareTo. See https://github.com/tlaplus/tlaplus/issues/1539
+ASSUME CardTupleThenRcd
+ASSUME CardRcdThenTuple
 
 -----------------------------------------------------------------------------
 \* The finiteness of the same sets.
@@ -485,6 +492,11 @@ ASSUME InRcdSetNat
 ASSUME InTupleSetNat
 ASSUME InFcnSetNatRange
 
+\* A record beside enumerated tuples, and a tuple beside enumerated
+\* records. See https://github.com/tlaplus/tlaplus/issues/1539
+ASSUME NotInTuplesRcd
+ASSUME NotInRcdsTuple
+
 -----------------------------------------------------------------------------
 \* The remaining operator that has to agree with the comparisons above.
 
@@ -563,12 +575,6 @@ ASSUME AssertError("Attempted to enumerate S \\ T when S:\nNat\nis not enumerabl
                    [ref : {}] # [n1 : (Nat \ Nat)])
 ASSUME AssertError("Attempted to enumerate S \\ T when S:\nNat\nis not enumerable.",
                    ({"ref"} \X {}) # ((Nat \ Nat) \X {"d1"}))
-
-\* A record and a tuple, which differ because their domains differ
-\* (ESE_RcdSetDiffTupleSet of EmptySetEqTheorems.tla), and which TLC refuses
-\* to compare.
-ASSUME AssertError("Attempted to check equality of record:\n[n1 |-> \"a\"]\nwith non-record\n<<\"a\", \"a\">>",
-                   [n1 : {"a"}] # ({"a"} \X {"a"}))
 
 \* An overridden value compared with a set that TLC enumerates.
 ASSUME AssertError("Attempted to compare overridden value Seq({}) with non-overridden value:\n{<<>>}",

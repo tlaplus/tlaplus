@@ -123,6 +123,24 @@ THEOREM BagUnionMax == Cases!BagUnionMax
     BY <1>1, BagUnionSingletons
   <1>3. QED BY <1>2, SMT DEF Cases!BagUnionMax, Cases!MaxInt
 
+THEOREM BagInNegCount == Cases!BagInNegCount
+  BY DEF Cases!BagInNegCount, Cases!BagIn, Cases!BagToSet
+
+THEOREM BagNotInNegCount == Cases!BagNotInNegCount
+  BY DEF Cases!BagNotInNegCount, Cases!BagIn, Cases!BagToSet
+
+THEOREM BagInZeroCount == Cases!BagInZeroCount
+  BY DEF Cases!BagInZeroCount, Cases!BagIn, Cases!BagToSet
+
+THEOREM BagNotInZeroCount == Cases!BagNotInZeroCount
+  BY DEF Cases!BagNotInZeroCount, Cases!BagIn, Cases!BagToSet
+
+THEOREM BagInNonIntValue == Cases!BagInNonIntValue
+  BY DEF Cases!BagInNonIntValue, Cases!BagIn, Cases!BagToSet
+
+THEOREM BagNotInNonIntValue == Cases!BagNotInNonIntValue
+  BY DEF Cases!BagNotInNonIntValue, Cases!BagIn, Cases!BagToSet
+
 \* The singleton {e} witnesses the CHOOSE in RandomSubset(1, S).  Randomization
 \* reaches Cardinality through a LOCAL INSTANCE of FiniteSets, which TLAPS
 \* cannot unfold (https://github.com/tlaplus/tlapm/issues/119), so the proof
