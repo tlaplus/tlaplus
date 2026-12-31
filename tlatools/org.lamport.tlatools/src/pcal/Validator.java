@@ -61,6 +61,14 @@ public class Validator {
 					+ "STRING)\\s*\\/\\\\\\s*((?i)ch(ec)?ksum\\(tla\\+?\\)(?-i))\\s*(=\\s*\\\"(?<" + TLA_CHECKSUM
 					+ ">[0-9A-Fa-f]*)\\\"|\\\\in\\s*STRING)\\s*\\)");
 
+	/**
+	 * @return true iff the lines contain "--algorithm" or "--fair", found by the
+	 *         same search the translator uses to locate a PlusCal algorithm.
+	 */
+	public static boolean containsAlgorithm(final List<String> lines) {
+		return trans.findAlgorithmStart(lines) != null;
+	}
+
 	public static Set<ValidationResult> validate(ParseUnit parseUnit, InputStream inputStream)
 			throws IOException {
 		final BufferedReader reader = new BufferedReader(
@@ -103,13 +111,14 @@ public class Validator {
 		}
 		
 		if (!seenAlgo) {
+			parseUnit.setContainsPlusCalAlgorithm(false);
 			// No "algorithm" string in the input => No PlusCal algorithm.
 			// The appearance of "algorithm", however, might be a false
 			// positive of which validate will take care of (I don't have
 			// time to move the logic up here).
 			return setOf(ValidationResult.NO_PLUSCAL_EXISTS);
 		}
-		return validate(lines);
+		return validate(parseUnit, lines);
 	}
 	
 	/**
@@ -118,7 +127,7 @@ public class Validator {
 	 * @param specificationText the module text, line by line - for historical reasons.
 	 * @return the result of the validation, as enumerated by the inner enum of this class.
 	 */
-	private static Set<ValidationResult> validate(final List<String> specificationText) {
+	private static Set<ValidationResult> validate(final ParseUnit parseUnit, final List<String> specificationText) {
 		final Vector<String> deTabbedSpecification = trans.removeTabs(specificationText);
 		/*
 		 * As mentioned in #413, this is a performance bottleneck point; unfortunately we need to process the
@@ -131,6 +140,7 @@ public class Validator {
 		 */
 		trans.processInFileOptions(deTabbedSpecification);
 		final trans.AlgorithmStart start = trans.findAlgorithmStart(deTabbedSpecification);
+		parseUnit.setContainsPlusCalAlgorithm(start != null);
 		final Set<ValidationResult> res = new HashSet<>();
 
 		
