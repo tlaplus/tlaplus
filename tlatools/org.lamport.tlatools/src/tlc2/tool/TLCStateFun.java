@@ -40,6 +40,19 @@ public final class TLCStateFun extends TLCState {
 
   public final TLCState createEmpty() { return Empty; }
 
+  public final boolean isSuffixOf(final TLCStateFun other) {
+    TLCStateFun cur = other;
+    while (true) {
+      if (cur == this) {
+        return true;
+      }
+      if (cur == Empty) {
+        return false;
+      }
+      cur = cur.next;
+    }
+  }
+
   public final TLCState bind(UniqueString name, IValue value) {
       throw new WrongInvocationException("TLCStateFun.bind: This is a TLC bug.");
   }

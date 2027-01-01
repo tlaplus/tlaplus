@@ -1284,7 +1284,8 @@ public abstract class Tool
 	      if (rcd == null) {
 	        Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Clear, cm);
 	        if (!(fcn.body instanceof LevelNode)
-	            || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel) {
+	            || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel
+	            || !fcn.isCapturedFrom(s0, s1)) {
 	          bval = fcn.apply(argVal, EvalControl.Clear);
 	        } else {
 	          FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);
@@ -3263,7 +3264,8 @@ public abstract class Tool
               {
                 Value argVal = this.eval(args[1], c, s0, s1, EvalControl.Enabled, cm); // EvalControl.Enabled passed on to nested this.evalAppl
                 if (!(fcn.body instanceof LevelNode)
-                    || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel) {
+                    || Specs.getLevel((LevelNode) fcn.body, fcn.getCon(), false) < LevelNode.ActionLevel
+                    || !fcn.isCapturedFrom(s0, s1)) {
                   bval = fcn.apply(argVal, EvalControl.Enabled);
                 } else {
                   FcnLambdaValue.ExceptMatch match = fcn.matchExcepts(argVal);

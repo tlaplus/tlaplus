@@ -88,6 +88,26 @@ public final class TLCStateMutExt extends TLCState implements Serializable {
     return new TLCStateMutExt(vals);
   }
 
+  @Override
+  public final boolean hasSameBindings(final TLCState other) {
+    if (this == other) {
+      return true;
+    }
+    if (!(other instanceof TLCStateMutExt)) {
+      return false;
+    }
+    final IValue[] otherVals = ((TLCStateMutExt) other).values;
+    if (this.values.length != otherVals.length) {
+      return false;
+    }
+    for (int i = 0; i < this.values.length; i++) {
+      if (this.values[i] != otherVals[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   //TODO equals without hashcode!
   public final boolean equals(Object obj) {
     if (obj instanceof TLCStateMutExt) {

@@ -20,6 +20,7 @@ import tlc2.tool.EvalException;
 import tlc2.tool.FingerprintException;
 import tlc2.tool.ITool;
 import tlc2.tool.TLCState;
+import tlc2.tool.TLCStateFun;
 import tlc2.tool.coverage.CostModel;
 import tlc2.util.Context;
 import tlc2.value.IFcnLambdaValue;
@@ -401,6 +402,27 @@ public class FcnLambdaValue extends Value implements FunctionValue, IFcnLambdaVa
 
   protected Value evalBody(Context ctx, int control) {
 	return (Value) this.tool.eval(this.body, ctx, this.state, this.pstate, control, this.cm);
+  }
+
+  /**
+   * Returns true iff this lazy function captured the exact step states
+   * {@code (s0, s1)} currently being evaluated by next-state generation or
+   * {@code ENABLED}. A function constructed on an earlier step (for instance,
+   * stored in a state variable) returns false so its action-level body is
+   * evaluated against the states it closed over rather than the current step.
+   */
+  public boolean isCapturedFrom(final TLCState s0, final TLCState s1) {
+    if (s0 == null || !this.state.hasSameBindings(s0)) {
+      return false;
+    }
+    if (this.pstate == null || s1 == null) {
+      return this.pstate == null && s1 == null;
+    }
+    if (s1 instanceof TLCStateFun) {
+      return (this.pstate instanceof TLCStateFun)
+          && ((TLCStateFun) this.pstate).isSuffixOf((TLCStateFun) s1);
+    }
+    return this.pstate.hasSameBindings(s1);
   }
 
   /* This method returns a new function value by taking except. */
