@@ -63,20 +63,47 @@ public class FP64 {
     	final long[] mod = ByteModTable_7;
     	final int mask = 0xFF;
     	final int len = s.length();
+    	boolean hasHigh = false;
 	for (int i = 0; i < len; i++) {
-	  char c = s.charAt(i);
-	  fp = ((fp >>> 8) ^ (mod[(((int)c) ^ ((int)fp)) & mask]));
+	  final char c = s.charAt(i);
+	  if (c > 0xFF) {
+	    hasHigh = true;
+	    break;
+	  }
+	  fp = ((fp >>> 8) ^ (mod[(c ^ ((int)fp)) & mask]));
+    	}
+	if (!hasHigh) {
+	  return fp;
+	}
+	for (int i = 0; i < len; i++) {
+	  final char c = s.charAt(i);
+	  fp = ((fp >>> 8) ^ (mod[(c ^ ((int)fp)) & mask]));
+	  fp = ((fp >>> 8) ^ (mod[((c >>> 8) ^ ((int)fp)) & mask]));
     	}
 	return fp;
     }
 
-    /** Extend the fingerprint <code>fp</code> by the characters of 
+    /** Extend the fingerprint <code>fp</code> by the characters of
         <code>chars</code>. */
     public static long Extend(long fp, char[] chars, int start, int len) {
     	final long[] mod = ByteModTable_7;
-    	int end = start + len;
+    	final int end = start + len;
+    	boolean hasHigh = false;
 	for (int i = start; i < end; i++) {
-	  fp = ((fp >>> 8) ^ (mod[(((int)chars[i]) ^ ((int)fp)) & 0xFF]));
+	  final char c = chars[i];
+	  if (c > 0xFF) {
+	    hasHigh = true;
+	    break;
+	  }
+	  fp = ((fp >>> 8) ^ (mod[(c ^ ((int)fp)) & 0xFF]));
+    	}
+	if (!hasHigh) {
+	  return fp;
+	}
+	for (int i = start; i < end; i++) {
+	  final char c = chars[i];
+	  fp = ((fp >>> 8) ^ (mod[(c ^ ((int)fp)) & 0xFF]));
+	  fp = ((fp >>> 8) ^ (mod[((c >>> 8) ^ ((int)fp)) & 0xFF]));
     	}
 	return fp;
     }
@@ -106,12 +133,16 @@ public class FP64 {
 	return fp;
     }
 
-    /** Extend the fingerprint <code>fp</code> by a character 
+    /** Extend the fingerprint <code>fp</code> by a character
 	<code>c</code>. */
     public static long Extend(long fp, char c)
     {
-    	long[] mod = ByteModTable_7;
+    	final long[] mod = ByteModTable_7;
 	fp = ((fp >>> 8) ^ (mod[(((int)c) ^ ((int)fp)) & 0xFF]));
+	final int hi = c >>> 8;
+	if (hi != 0) {
+	  fp = ((fp >>> 8) ^ (mod[(hi ^ ((int)fp)) & 0xFF]));
+	}
 	return fp;
     }
 
