@@ -521,11 +521,23 @@ public abstract class AbstractDiskGraph {
 		this.nodeRAF.flush();
 		this.nodePtrRAF.flush();
 		FileOutputStream fos = new FileOutputStream(this.chkptName + ".chkpt.tmp");
-		DataOutputStream dos = new DataOutputStream(fos);
-		dos.writeLong(this.nodeRAF.getFilePointer());
-		dos.writeLong(this.nodePtrRAF.getFilePointer());
-		dos.close();
-		fos.close();
+		try {
+			DataOutputStream dos = new DataOutputStream(fos);
+			dos.writeLong(this.nodeRAF.getFilePointer());
+			dos.writeLong(this.nodePtrRAF.getFilePointer());
+			this.writeChkptExtra(dos);
+			dos.flush();
+		} finally {
+			fos.close();
+		}
+	}
+
+	/**
+	 * Hook for subclasses to persist in-memory checkpoint metadata after the two
+	 * on-disk file positions in {@code dgraph_*.chkpt}.
+	 */
+	protected void writeChkptExtra(DataOutputStream dos) throws IOException {
+		// No extra checkpoint metadata by default.
 	}
 
 	public final void commitChkpt() throws IOException {
@@ -538,17 +550,30 @@ public abstract class AbstractDiskGraph {
 
 	public final void recover() throws IOException {
 		FileInputStream fis = new FileInputStream(chkptName + ".chkpt");
-		DataInputStream dis = new DataInputStream(fis);
-		long nodeRAFPos = dis.readLong();
-		long nodePtrRAFPos = dis.readLong();
-		dis.close();
-		fis.close();
+		try {
+			DataInputStream dis = new DataInputStream(fis);
+			long nodeRAFPos = dis.readLong();
+			long nodePtrRAFPos = dis.readLong();
 
-		this.makeNodePtrTbl(nodePtrRAFPos);
-		this.nodeRAF.setLength(nodeRAFPos);
-		this.nodePtrRAF.setLength(nodePtrRAFPos);
-		this.nodeRAF.seek(nodeRAFPos);
-		this.nodePtrRAF.seek(nodePtrRAFPos);
+			this.makeNodePtrTbl(nodePtrRAFPos);
+			this.nodeRAF.setLength(nodeRAFPos);
+			this.nodePtrRAF.setLength(nodePtrRAFPos);
+			this.nodeRAF.seek(nodeRAFPos);
+			this.nodePtrRAF.seek(nodePtrRAFPos);
+			if (dis.available() > 0) {
+				this.readChkptExtra(dis);
+			}
+		} finally {
+			fis.close();
+		}
+	}
+
+	/**
+	 * Hook for subclasses to restore in-memory checkpoint metadata written by
+	 * {@link #writeChkptExtra(DataOutputStream)}.
+	 */
+	protected void readChkptExtra(DataInputStream dis) throws IOException {
+		// No extra checkpoint metadata by default.
 	}
 
 	/**

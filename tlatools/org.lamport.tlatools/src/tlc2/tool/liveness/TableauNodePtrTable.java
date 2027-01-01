@@ -26,6 +26,10 @@
 
 package tlc2.tool.liveness;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+
 /**
  * {@link TableauNodePtrTable} (and its sibling {@link NodePtrTable} for
  * tableau-less liveness checking) is a - highly optimized - set of all nodes in
@@ -289,6 +293,76 @@ public class TableauNodePtrTable {
 
 	public final int[] getNodesByLoc(int loc) {
 		return this.nodes[loc];
+	}
+
+	/**
+	 * Persist in-memory-only state of this table during checkpointing: recorded
+	 * entries that do not yet have a non-negative on-disk pointer (UNDONE/DONE)
+	 * and key-only done entries (buckets with no recorded tableau indices).
+	 */
+	public final void writeChkpt(final DataOutputStream dos) throws IOException {
+		int nonDiskCount = 0;
+		int keyOnlyCount = 0;
+		final int elemLen = getElemLength();
+		for (int i = 0; i < this.nodes.length; i++) {
+			final int[] node = this.nodes[i];
+			if (node == null) {
+				continue;
+			}
+			if (node.length == 2) {
+				keyOnlyCount++;
+			} else {
+				for (int j = 2; j < node.length; j += elemLen) {
+					if (getElem(node, j) < 0) {
+						nonDiskCount++;
+					}
+				}
+			}
+		}
+		dos.writeInt(nonDiskCount);
+		for (int i = 0; i < this.nodes.length; i++) {
+			final int[] node = this.nodes[i];
+			if (node == null || node.length == 2) {
+				continue;
+			}
+			final long fp = getKey(node);
+			for (int j = 2; j < node.length; j += elemLen) {
+				final long elem = getElem(node, j);
+				if (elem < 0) {
+					dos.writeLong(fp);
+					dos.writeInt(node[j]);
+					dos.writeLong(elem);
+				}
+			}
+		}
+		dos.writeInt(keyOnlyCount);
+		for (int i = 0; i < this.nodes.length; i++) {
+			final int[] node = this.nodes[i];
+			if (node != null && node.length == 2) {
+				dos.writeLong(getKey(node));
+			}
+		}
+	}
+
+	/**
+	 * Restore in-memory-only state persisted by {@link #writeChkpt(DataOutputStream)}.
+	 * Existing on-disk entries already loaded into this table are preserved.
+	 */
+	public final void readChkpt(final DataInputStream dis) throws IOException {
+		final int nonDiskCount = dis.readInt();
+		for (int i = 0; i < nonDiskCount; i++) {
+			final long fp = dis.readLong();
+			final int tidx = dis.readInt();
+			final long elem = dis.readLong();
+			if (this.get(fp, tidx) == -1) {
+				this.put(fp, tidx, elem);
+			}
+		}
+		final int keyOnlyCount = dis.readInt();
+		for (int i = 0; i < keyOnlyCount; i++) {
+			final long fp = dis.readLong();
+			this.setDone(fp);
+		}
 	}
 
 	/**
