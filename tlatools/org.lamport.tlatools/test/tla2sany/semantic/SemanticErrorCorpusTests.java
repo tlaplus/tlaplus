@@ -53,7 +53,6 @@ import tla2sany.semantic.Errors.ErrorDetails;
 import tlc2.tool.CommonTestCase;
 import util.FilenameToStream;
 import util.SimpleFilenameToStream;
-import util.WrongInvocationException;
 
 /**
  * This class parses a set of small .tla files which should trigger specific
@@ -159,9 +158,6 @@ public class SemanticErrorCorpusTests {
     } try {
       SANY.frontEndSemanticAnalysis(spec, out, true);
     } catch (SemanticException e) {
-      return spec.semanticErrors;
-    } catch (WrongInvocationException e) {
-      // https://github.com/tlaplus/tlaplus/issues/1149
       return spec.semanticErrors;
     }
       SANY.frontEndLinting(spec, out);
