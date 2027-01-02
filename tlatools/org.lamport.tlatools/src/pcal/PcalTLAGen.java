@@ -1,5 +1,7 @@
 package pcal;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Vector;
 
 import pcal.AST.VarDecl;
@@ -2418,61 +2420,87 @@ public class PcalTLAGen
                             
                         }
                         else {
-                            /*
-                             * The source is
-                             * 
-                             *    process (P \in S) variables ... v \in Val
-                             *    
-                             * The TLA+ output is
-                             * 
-                             *    /\ (( v \in [ (( S )) -> (( ValBar )) ] ))
-                             *    
-                             * where ValBar is obtained from Val by replacing each 
-                             * variable w of the process with
-                             * 
-                             *    w[CHOOSE self \in S : TRUE]
-                             *    
-                             * We first set expr to the TLAExpr "CHOOSE self \in S : TRUE".
-                             * (This is Keith's original code.) 
-                             */                            
-                            TLAExpr subexpr = proc.id.cloneAndNormalize();
-                            TLAExpr expr = new TLAExpr();
-                            expr.addLine();
-                            expr.addToken(new TLAToken("[", 0, TLAToken.BUILTIN));
-                            expr.addToken(new TLAToken("CHOOSE", 1, TLAToken.BUILTIN));
-                            expr.addToken(new TLAToken("self", 8, TLAToken.IDENT));
-                            expr.addToken(new TLAToken("\\in ", 13, TLAToken.BUILTIN));
-                            expr.normalize();
-                            expr.setOrigin(subexpr.getOrigin()); // see what this does.
-                            try
-                            {
-                                subexpr.prepend(expr, 1);
-                                expr = new TLAExpr();
-                                expr.addLine();
-                                expr.addToken(new TLAToken(":", 0, TLAToken.BUILTIN));
-                                expr.addToken(new TLAToken("TRUE", 2, TLAToken.BUILTIN));
-                                expr.addToken(new TLAToken("]", 6, TLAToken.BUILTIN));
-                                expr.prepend(subexpr, 1);
-                            } catch (TLAExprException e)
-                            {
-                                throw new PcalTLAGenException(e.getMessage());
-                            }
+                            final TLAExpr valBar = AddSubscriptsToExpr(
+                                    decl.val, SubExpr(Self("procedure")), new Changed(new Vector()));
+                            if (exprReferencesProcessLocalOrSelf(decl.val)) {
+                                /*
+                                 * Dependent process-set initializer:
+                                 *
+                                 *    process (P \in S) variables ... v \in Val(v', self)
+                                 *
+                                 * Constraining one shared CHOOSE self \in S : TRUE value
+                                 * narrows initialization to identical process states and
+                                 * crashes when S is empty. Instead, constrain each
+                                 * process's initial value pointwise via a fresh helper:
+                                 *
+                                 *    /\ (\E initVal \in [(S) -> (UNION {(ValBar) : self \in (S)})] :
+                                 *          /\ v = initVal
+                                 *          /\ \A self \in (S) : initVal[self] \in (ValBar))
+                                 */
+                                final String initVar = freshInitVarName(proc.id, decl.val, decl.var);
+                                final int innerCol = col + 6;
 
-                            /*
-                             * Now we output the TLA+ code.
-                             */
-                            is = new StringBuffer(decl.var);
-                            is.append(" \\in [");
-                            addOneTokenToTLA(is.toString());
-                            addLeftParen(proc.id.getOrigin());
-                            addExprToTLA(proc.id);
-                            addRightParen(proc.id.getOrigin());
-                            addOneTokenToTLA(" -> " );
-                            addLeftParen(decl.val.getOrigin());
-                            addExprToTLA(AddSubscriptsToExpr(
-                                          decl.val, expr, new Changed(new Vector())) );
-                            addRightParen(decl.val.getOrigin());
-                            addOneTokenToTLA("]");
+                                is = new StringBuffer("(\\E ");
+                                is.append(initVar);
+                                is.append(" \\in [");
+                                addOneTokenToTLA(is.toString());
+                                addLeftParen(proc.id.getOrigin());
+                                addExprToTLA(proc.id);
+                                addRightParen(proc.id.getOrigin());
+                                addOneTokenToTLA(" -> (UNION {");
+                                addLeftParen(decl.val.getOrigin());
+                                addExprToTLA(valBar);
+                                addRightParen(decl.val.getOrigin());
+                                addOneTokenToTLA(" : self \\in ");
+                                addLeftParen(proc.id.getOrigin());
+                                addExprToTLA(proc.id);
+                                addRightParen(proc.id.getOrigin());
+                                addOneTokenToTLA("})] :");
+                                endCurrentLineOfTLA();
+
+                                is = new StringBuffer(NSpaces(innerCol));
+                                is.append("/\\ ");
+                                is.append(decl.var);
+                                is.append(" = ");
+                                is.append(initVar);
+                                addOneTokenToTLA(is.toString());
+                                endCurrentLineOfTLA();
+
+                                is = new StringBuffer(NSpaces(innerCol));
+                                is.append("/\\ \\A self \\in ");
+                                addOneTokenToTLA(is.toString());
+                                addLeftParen(proc.id.getOrigin());
+                                addExprToTLA(proc.id);
+                                addRightParen(proc.id.getOrigin());
+                                addOneTokenToTLA(" : " + initVar + "[self] \\in ");
+                                addLeftParen(decl.val.getOrigin());
+                                addExprToTLA(valBar);
+                                addRightParen(decl.val.getOrigin());
+                                addOneTokenToTLA(")");
+
+                                is = new StringBuffer(NSpaces(col));
+                            } else {
+                                /*
+                                 * Independent process-set initializer:
+                                 *
+                                 *    process (P \in S) variables ... v \in Val
+                                 *
+                                 * The TLA+ output is
+                                 *
+                                 *    /\ (( v \in [ (( S )) -> (( ValBar )) ] ))
+                                 */
+                                is = new StringBuffer(decl.var);
+                                is.append(" \\in [");
+                                addOneTokenToTLA(is.toString());
+                                addLeftParen(proc.id.getOrigin());
+                                addExprToTLA(proc.id);
+                                addRightParen(proc.id.getOrigin());
+                                addOneTokenToTLA(" -> ");
+                                addLeftParen(decl.val.getOrigin());
+                                addExprToTLA(valBar);
+                                addRightParen(decl.val.getOrigin());
+                                addOneTokenToTLA("]");
+                            }
                         }
                     }
                     /*
@@ -4387,6 +4415,98 @@ public class PcalTLAGen
     		return val;
     	}
 
-    	
+    }
+
+    /**
+     * Returns true iff {@code expr} contains a free identifier reference to
+     * {@code self} or a process-/procedure-local variable.
+     */
+    private boolean exprReferencesProcessLocalOrSelf(final TLAExpr expr) {
+        if (expr == null || expr.tokens == null) {
+            return false;
+        }
+        TLAToken prev = null;
+        for (int i = 0; i < expr.tokens.size(); i++) {
+            final Vector line = (Vector) expr.tokens.elementAt(i);
+            if (line == null) {
+                continue;
+            }
+            for (int j = 0; j < line.size(); j++) {
+                final TLAToken tok = (TLAToken) line.elementAt(j);
+                if (tok == null) {
+                    continue;
+                }
+                if (tok.type == TLAToken.IDENT || tok.type == TLAToken.ADDED) {
+                    final boolean isRecordField = (prev != null && ".".equals(prev.string));
+                    final boolean isQuantifierBinder = (prev != null
+                            && ("\\E".equals(prev.string) || "\\A".equals(prev.string)
+                                    || "CHOOSE".equals(prev.string)));
+                    final TLAToken next = nextSignificantToken(expr.tokens, i, j);
+                    final boolean isRecordFieldName = (next != null
+                            && ("|->".equals(next.string) || ":".equals(next.string)));
+                    if (!isRecordField && !isQuantifierBinder && !isRecordFieldName) {
+                        final String name = tok.string;
+                        if ("self".equals(name)
+                                || IsProcedureVar(name)
+                                || IsProcessSetVar(name)) {
+                            return true;
+                        }
+                    }
+                }
+                prev = tok;
+            }
+        }
+        return false;
+    }
+
+    private String freshInitVarName(final TLAExpr procId, final TLAExpr val, final String declaredVar) {
+        final Set<String> used = new HashSet<String>(vars);
+        used.add("self");
+        if (declaredVar != null) {
+            used.add(declaredVar);
+        }
+        collectIdentTokens(procId, used);
+        collectIdentTokens(val, used);
+        String candidate = "initVal";
+        int suffix = 1;
+        while (used.contains(candidate)) {
+            candidate = "initVal_" + (suffix++);
+        }
+        return candidate;
+    }
+
+    private static void collectIdentTokens(final TLAExpr expr, final Set<String> out) {
+        if (expr == null || expr.tokens == null) {
+            return;
+        }
+        for (int i = 0; i < expr.tokens.size(); i++) {
+            final Vector line = (Vector) expr.tokens.elementAt(i);
+            if (line == null) {
+                continue;
+            }
+            for (int j = 0; j < line.size(); j++) {
+                final TLAToken tok = (TLAToken) line.elementAt(j);
+                if (tok != null && (tok.type == TLAToken.IDENT || tok.type == TLAToken.ADDED)) {
+                    out.add(tok.string);
+                }
+            }
+        }
+    }
+
+    private static TLAToken nextSignificantToken(final Vector tokens, final int lineIdx, final int tokIdx) {
+        for (int i = lineIdx; i < tokens.size(); i++) {
+            final Vector line = (Vector) tokens.elementAt(i);
+            if (line == null) {
+                continue;
+            }
+            final int start = (i == lineIdx) ? (tokIdx + 1) : 0;
+            for (int j = start; j < line.size(); j++) {
+                final TLAToken tok = (TLAToken) line.elementAt(j);
+                if (tok != null) {
+                    return tok;
+                }
+            }
+        }
+        return null;
     }
 }
