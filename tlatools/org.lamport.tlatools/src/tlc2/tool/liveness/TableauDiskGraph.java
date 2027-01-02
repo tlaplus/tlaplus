@@ -26,6 +26,8 @@
 
 package tlc2.tool.liveness;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Map;
 
@@ -227,6 +229,16 @@ public class TableauDiskGraph extends AbstractDiskGraph {
 			long loc = this.nodePtrRAF.readLongNat();
 			aTable.put(fp, tidx, loc);
 		}
+	}
+
+	@Override
+	protected void writeChkptExtra(final DataOutputStream dos) throws IOException {
+		this.nodePtrTbl.writeChkpt(dos);
+	}
+
+	@Override
+	protected void readChkptExtra(final DataInputStream dis) throws IOException {
+		this.nodePtrTbl.readChkpt(dis);
 	}
 
 	/* (non-Javadoc)

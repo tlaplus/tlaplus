@@ -31,6 +31,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 
 import org.junit.Test;
@@ -580,5 +583,102 @@ public class TableauDiskGraphTest extends DiskGraphTest {
 		
 		dg.recordNode(fp, u);
 		assertTrue(dg.isDone(fp));
+	}
+
+	/*
+	 * https://github.com/tlaplus/tlaplus/issues/1527
+	 * Recorded-but-undone nodes and key-only done entries live only in the
+	 * in-memory TableauNodePtrTable until they are built on disk, so a fresh
+	 * TableauDiskGraph recovering from a checkpoint must restore both without
+	 * overwriting nodes already on disk.
+	 */
+	@Test
+	public void testRecoverRecordedNodesAndKeyOnlyDoneIntoFreshInstance() throws IOException {
+		final File metadir = createTempDirectory();
+		final TableauDiskGraph dg1 = new TableauDiskGraph(metadir.getAbsolutePath(), NUMBER_OF_SOLUTIONS, GRAPH_STATS);
+
+		final long doneFP = 10L;
+		final long queuedFP = 20L;
+		final long keyOnlyDoneFP = 30L;
+
+		// doneFP is an initial node written to disk before checkpointing.
+		dg1.addInitNode(doneFP, 0);
+		dg1.recordNode(doneFP, 0);
+		dg1.setDone(doneFP);
+		final GraphNode doneNode = new GraphNode(doneFP, 0);
+		doneNode.addTransition(queuedFP, 0, NUMBER_OF_SOLUTIONS, NUMBER_OF_ACTIONS, NO_ACTIONS,
+				NUMBER_OF_ACTIONS, 1);
+		doneNode.addTransition(queuedFP, 1, NUMBER_OF_SOLUTIONS, NUMBER_OF_ACTIONS, NO_ACTIONS,
+				NUMBER_OF_ACTIONS, 0);
+		dg1.addNode(doneNode);
+
+		// queuedFP is recorded as a successor (UNDONE) and sits on the state queue.
+		dg1.recordNode(queuedFP, 0);
+		dg1.recordNode(queuedFP, 1);
+		// keyOnlyDoneFP was marked done without any recorded tableau node.
+		dg1.setDone(keyOnlyDoneFP);
+
+		assertFalse(dg1.isDone(queuedFP));
+		assertTrue(dg1.isDone(doneFP));
+		assertTrue(dg1.isDone(keyOnlyDoneFP));
+
+		dg1.beginChkpt();
+		dg1.commitChkpt();
+		dg1.close();
+
+		// Recover into a fresh TableauDiskGraph instance (empty in-memory table),
+		// matching ModelChecker.recover() which re-adds initial states beforehand.
+		final TableauDiskGraph dg2 = new TableauDiskGraph(metadir.getAbsolutePath(), NUMBER_OF_SOLUTIONS, GRAPH_STATS);
+		dg2.addInitNode(doneFP, 0);
+		dg2.recordNode(doneFP, 0);
+		dg2.recover();
+
+		final GraphNode restoredDone = dg2.getNode(doneFP, 0);
+		assertEquals(2, restoredDone.succSize());
+		assertTrue(restoredDone.transExists(queuedFP, 0));
+		assertTrue(restoredDone.transExists(queuedFP, 1));
+		assertTrue(dg2.isDone(doneFP));
+
+		assertFalse(dg2.isDone(queuedFP));
+		final int queuedLoc = dg2.setDone(queuedFP);
+		final int[] queuedNodes = dg2.getNodesByLoc(queuedLoc);
+		assertEquals(8, queuedNodes.length);
+		assertEquals(0, TableauNodePtrTable.getTidx(queuedNodes, 2));
+		assertEquals(1, TableauNodePtrTable.getTidx(queuedNodes, 5));
+		assertTrue(dg2.isDone(queuedFP));
+
+		assertTrue(dg2.isDone(keyOnlyDoneFP));
+		dg2.close();
+	}
+
+	/*
+	 * Legacy checkpoints (such as CodePlexBug08/checkpoint.zip) store only the
+	 * two 8-byte file pointers in dgraph_*.chkpt without extra table entries.
+	 */
+	@Test
+	public void testRecoverLegacyCheckpointWithoutExtraMetadata() throws IOException {
+		final File metadir = createTempDirectory();
+		final TableauDiskGraph dg1 = new TableauDiskGraph(metadir.getAbsolutePath(), NUMBER_OF_SOLUTIONS, GRAPH_STATS);
+		final GraphNode node = new GraphNode(1L, 0);
+		node.addTransition(2L, 0, NUMBER_OF_SOLUTIONS, NUMBER_OF_ACTIONS, NO_ACTIONS, NUMBER_OF_ACTIONS, 0);
+		dg1.addNode(node);
+		dg1.flushWritesToDiskFiles();
+		final long nodesLen = metadir.toPath().resolve("nodes_" + NUMBER_OF_SOLUTIONS).toFile().length();
+		final long ptrsLen = metadir.toPath().resolve("ptrs_" + NUMBER_OF_SOLUTIONS).toFile().length();
+		dg1.close();
+
+		// Overwrite dgraph_0.chkpt with the legacy 16-byte format.
+		final File chkpt = new File(metadir, "dgraph_" + NUMBER_OF_SOLUTIONS + ".chkpt");
+		try (DataOutputStream dos = new DataOutputStream(new FileOutputStream(chkpt))) {
+			dos.writeLong(nodesLen);
+			dos.writeLong(ptrsLen);
+		}
+
+		final TableauDiskGraph dg2 = new TableauDiskGraph(metadir.getAbsolutePath(), NUMBER_OF_SOLUTIONS, GRAPH_STATS);
+		dg2.recover();
+		final GraphNode restored = dg2.getNode(1L, 0);
+		assertEquals(1, restored.succSize());
+		assertTrue(restored.transExists(2L, 0));
+		dg2.close();
 	}
 }
