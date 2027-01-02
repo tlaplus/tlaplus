@@ -28,7 +28,6 @@ package tlc2.tool;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.Ignore;
 import org.junit.Test;
 
 import tlc2.output.EC;
@@ -36,10 +35,8 @@ import tlc2.tool.liveness.ModelCheckerTestCase;
 
 /**
  * Two initial states that differ only in a non-ASCII string must not be merged
- * into one. They are, because the fingerprint of a string only uses the low
- * byte of each char (see {@link tlc2.util.FP64UnicodeTest}).
+ * into one (see {@link tlc2.util.FP64UnicodeTest}).
  */
-@Ignore("FP64 only uses the low byte of each char")
 public class UnicodeStringFingerprintTest extends ModelCheckerTestCase {
 
 	public UnicodeStringFingerprintTest() {

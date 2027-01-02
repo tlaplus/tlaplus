@@ -25,10 +25,10 @@
  ******************************************************************************/
 package tlc2.util;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import tlc2.value.impl.IntValue;
@@ -37,12 +37,11 @@ import tlc2.value.impl.StringValue;
 import util.UniqueString;
 
 /**
- * {@link FP64#Extend(long, String)} and {@link FP64#Extend(long, char)} only
- * use the low byte of each char. Thus, strings that differ only in the high
- * bytes of their chars get the same fingerprint by construction, e.g. U+00E9
- * ("é") and U+01E9 ("ǩ").
+ * {@link FP64#Extend(long, String)} and {@link FP64#Extend(long, char)} must
+ * incorporate both bytes of each char so strings that differ only in the high
+ * bytes of their chars (e.g. U+00E9 "é" and U+01E9 "ǩ") receive distinct
+ * fingerprints.
  */
-@Ignore("FP64 only uses the low byte of each char")
 public class FP64UnicodeTest {
 
 	private static final String E_ACUTE = "\u00e9";
@@ -85,5 +84,44 @@ public class FP64UnicodeTest {
 		assertNotEquals(
 				new RecordValue(UniqueString.uniqueStringOf(E_ACUTE), IntValue.gen(1)).fingerPrint(FP64.New()),
 				new RecordValue(UniqueString.uniqueStringOf(K_CARON), IntValue.gen(1)).fingerPrint(FP64.New()));
+	}
+
+	@Test
+	public void testExtendCharArrayMatchesStringAndChar() {
+		final String s = "a" + E_ACUTE + K_CARON + "\u2200\u3200";
+		final char[] chars = s.toCharArray();
+		assertEquals(FP64.New(s), FP64.New(chars));
+		assertEquals(FP64.New(s.substring(1, 5)), FP64.New(chars, 1, 4));
+		assertEquals(FP64.New(s.substring(1, 5)), FP64.Extend(FP64.New(), chars, 1, 4));
+		assertEquals(FP64.Extend(FP64.New(), E_ACUTE), FP64.Extend(FP64.New(), E_ACUTE.charAt(0)));
+	}
+
+	@Test
+	public void testHighByteOnlyAndMultiCharDistinctions() {
+		// Differ only in high byte vs NUL char.
+		assertNotEquals(FP64.New("\u0000"), FP64.New("\u0100"));
+		assertNotEquals(FP64.Extend(FP64.New(), '\u0000'), FP64.Extend(FP64.New(), '\u0100'));
+		// Two Latin-1 chars vs one non-Latin-1 char whose bytes match.
+		assertNotEquals(FP64.New("\u0001\u00e9"), FP64.New("\u01e9"));
+		// Surrogate pairs differing in high byte.
+		assertNotEquals(FP64.New("\uD83D\uDE00"), FP64.New("\uD83E\uDE00"));
+	}
+
+	@Test
+	public void testLatin1StringsPreserveExistingFingerprints() {
+		final String ascii = "hello";
+		long byteFp = FP64.New();
+		for (int i = 0; i < ascii.length(); i++) {
+			byteFp = FP64.Extend(byteFp, (byte) ascii.charAt(i));
+		}
+		assertEquals(byteFp, FP64.New(ascii));
+
+		final String latin1 = "caf\u00e9";
+		byteFp = FP64.New();
+		for (int i = 0; i < latin1.length(); i++) {
+			byteFp = FP64.Extend(byteFp, (byte) latin1.charAt(i));
+		}
+		assertEquals(byteFp, FP64.New(latin1));
+		assertEquals(FP64.Extend(FP64.New(), (byte) 't'), FP64.Extend(FP64.New(), 't'));
 	}
 }
