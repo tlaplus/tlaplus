@@ -82,6 +82,26 @@ public final class TLCStateMut extends TLCState implements Serializable {
     return new TLCStateMut(vals);
   }
 
+  @Override
+  public final boolean hasSameBindings(final TLCState other) {
+    if (this == other) {
+      return true;
+    }
+    if (!(other instanceof TLCStateMut)) {
+      return false;
+    }
+    final IValue[] otherVals = ((TLCStateMut) other).values;
+    if (this.values.length != otherVals.length) {
+      return false;
+    }
+    for (int i = 0; i < this.values.length; i++) {
+      if (this.values[i] != otherVals[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   //TODO equals without hashcode!
   public final boolean equals(Object obj) {
     if (obj instanceof TLCStateMut) {

@@ -94,6 +94,29 @@ public abstract class TLCState implements Serializable {
   public abstract Set<OpDeclNode> getUnassigned();
   public abstract TLCState createEmpty();
 
+  /**
+   * Returns true iff this state and {@code other} have the same concrete state
+   * representation and reference-identical bindings for all state variables,
+   * without materializing lazy values.
+   */
+  public boolean hasSameBindings(final TLCState other) {
+    if (this == other) {
+      return true;
+    }
+    if (other == null || this.getClass() != other.getClass()) {
+      return false;
+    }
+    if (vars != null) {
+      for (int i = 0; i < vars.length; i++) {
+        final UniqueString var = vars[i].getName();
+        if (this.lookup(var) != other.lookup(var)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   protected TLCState copy(TLCState copy) {
 	  copy.level = this.level;
 	  return copy;
