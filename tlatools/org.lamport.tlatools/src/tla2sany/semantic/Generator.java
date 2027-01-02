@@ -2243,9 +2243,27 @@ public class Generator implements ASTConstants, SyntaxTreeConstants, LevelConsta
 				symbolTable = new SymbolTable(moduleTable, errors, oldSt);
 				context = new Context(moduleTable);
 				symbolTable.pushContext(context);
-				ModuleNode mn = generateModule(definitions[lvi], currentModule);
-				symbolTable.popContext();
-				symbolTable = oldSt;
+				// Isolate recursive-section tracking so the inner module neither
+				// consumes nor corrupts the enclosing module's unresolved count.
+				final int savedCurLevel = curLevel;
+				final int[] savedUnresolvedCnt = unresolvedCnt;
+				final int savedUnresolvedSum = unresolvedSum;
+				final int savedRecursiveSectionCount = recursiveSectionCount;
+				curLevel = 0;
+				unresolvedCnt = new int[MaxLetInLevel];
+				unresolvedSum = 0;
+				recursiveSectionCount = 0;
+				final ModuleNode mn;
+				try {
+					mn = generateModule(definitions[lvi], currentModule);
+				} finally {
+					curLevel = savedCurLevel;
+					unresolvedCnt = savedUnresolvedCnt;
+					unresolvedSum = savedUnresolvedSum;
+					recursiveSectionCount = savedRecursiveSectionCount;
+					symbolTable.popContext();
+					symbolTable = oldSt;
+				}
 
 				// Add the inner module's name to the context of the outer module
 				symbolTable.addModule(mn.getName(), mn);
@@ -2588,7 +2606,8 @@ public class Generator implements ASTConstants, SyntaxTreeConstants, LevelConsta
 				odn = (OpDefNode) symbolNode;
 			}
 			;
-			if ((odn != null) && odn.inRecursive && (!odn.isDefined)) {
+			if ((odn != null) && odn.inRecursive && (!odn.isDefined)
+					&& (odn.getOriginallyDefinedInModuleNode() == cm)) {
 				if (odn.letInLevel == curLevel) {
 					isRecursive = true;
 
@@ -2824,7 +2843,8 @@ public class Generator implements ASTConstants, SyntaxTreeConstants, LevelConsta
 				odn = (OpDefNode) symbolNode;
 			}
 			;
-			if ((odn != null) && odn.inRecursive && (!odn.isDefined)) {
+			if ((odn != null) && odn.inRecursive && (!odn.isDefined)
+					&& (odn.getOriginallyDefinedInModuleNode() == cm)) {
 				if (odn.letInLevel == curLevel) {
 					isRecursive = true;
 					/*****************************************************************
@@ -7405,6 +7425,7 @@ public class Generator implements ASTConstants, SyntaxTreeConstants, LevelConsta
 			 * Need to update unresolvedSum correct because we are effectively * setting
 			 * unresolvedCnt[curLevel] to 0. *
 			 *******************************************************************/
+			unresolvedCnt[curLevel] = 0;
 		}
 		; // if (unresolvedCnt[curLevel] > 0)
 	}
