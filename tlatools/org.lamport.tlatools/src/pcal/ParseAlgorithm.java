@@ -411,21 +411,31 @@ public class ParseAlgorithm
            // to the correct value of omitStutteringWhenDone.
            // (Added by LL on 30 Mar 2012.)
            boolean omitStutteringWhenDoneValue = false;
+           boolean hasTerminatingProcess = false;
+           boolean hasProcessSetWhileTrue = false;
            while (i < multiproc.procs.size())
-             { AST.Process proc = 
+             { AST.Process proc =
                    (AST.Process) multiproc.procs.elementAt(i);
                ExpandMacrosInStmtSeq(proc.body, multiproc.macros) ;
+               final boolean procNeverTerminates = isSingleWhileTrueBody(proc.body);
+               if (!procNeverTerminates) {
+                   hasTerminatingProcess = true;
+               }
                AddLabelsToStmtSeq(proc.body) ;
                proc.body = MakeLabeledStmtSeq(proc.body);
-               
+
                omitStutteringWhenDone = true;
                checkBody(proc.body);
-               omitStutteringWhenDoneValue = 
+               if (omitStutteringWhenDone && !proc.isEq) {
+                   hasProcessSetWhileTrue = true;
+               }
+               omitStutteringWhenDoneValue =
                   omitStutteringWhenDoneValue || omitStutteringWhenDone;
-               
+
                i = i + 1 ;
              } ;
-           omitStutteringWhenDone = omitStutteringWhenDoneValue;
+           omitStutteringWhenDone = omitStutteringWhenDoneValue
+                   && !(hasTerminatingProcess && hasProcessSetWhileTrue);
            i = 0 ;
            while (i < multiproc.prcds.size())
              { AST.Procedure prcd = 
@@ -455,7 +465,11 @@ public class ParseAlgorithm
            if (gotoUsed) {
                omitPC = false;
            }
-           multiproc.setOrigin(new Region(multiprocBegin, 
+           if (omitPC && algorithmUsesIdent(multiproc.defs, multiproc.decls, multiproc.prcds,
+                   multiproc.procs, null, "pc")) {
+               omitPC = false;
+           }
+           multiproc.setOrigin(new Region(multiprocBegin,
                    GetLastLocationEnd())) ;
            return multiproc ;
          }
@@ -543,7 +557,11 @@ public class ParseAlgorithm
            } else {
                checkBody(uniproc.body);
            }
-           uniproc.setOrigin(new Region(uniprocBegin, 
+           if (omitPC && algorithmUsesIdent(uniproc.defs, uniproc.decls, uniproc.prcds,
+                   null, uniproc.body, "pc")) {
+               omitPC = false;
+           }
+           uniproc.setOrigin(new Region(uniprocBegin,
                              GetLastLocationEnd())) ;
            return uniproc ;
          }
@@ -582,6 +600,56 @@ public class ParseAlgorithm
     * 
     * @param body
     */
+   /**
+    * Returns true iff {@code body} (before {@code MakeLabeledStmtSeq} splits
+    * labeled statements inside the loop) consists of a single {@code while TRUE}
+    * loop. Absent a {@code goto Done} (handled separately via {@code gotoDoneUsed}),
+    * such a process body can never exit the loop even if it contains inner labels.
+    */
+   private static boolean isSingleWhileTrueBody(final Vector body) {
+       if (body == null || body.size() != 1) {
+           return false;
+       }
+       final Object first = body.elementAt(0);
+       final Object stmt;
+       if (first.getClass().equals(AST.LabeledStmtObj.getClass())) {
+           final Vector stmts = ((AST.LabeledStmt) first).stmts;
+           if (stmts == null || stmts.size() != 1) {
+               return false;
+           }
+           stmt = stmts.elementAt(0);
+       } else {
+           stmt = first;
+       }
+       return stmt.getClass().equals(AST.WhileObj.getClass())
+               && isWhileTrue((AST.While) stmt);
+   }
+
+   private static boolean isWhileTrue(final AST.While whileStmt) {
+       final Vector tokens = whileStmt.test.tokens;
+       if (tokens == null) {
+           return false;
+       }
+       TLAToken single = null;
+       for (int i = 0; i < tokens.size(); i++) {
+           final Vector line = (Vector) tokens.elementAt(i);
+           if (line == null) {
+               continue;
+           }
+           for (int j = 0; j < line.size(); j++) {
+               final TLAToken tok = (TLAToken) line.elementAt(j);
+               if (tok == null || "(".equals(tok.string) || ")".equals(tok.string)) {
+                   continue;
+               }
+               if (single != null) {
+                   return false;
+               }
+               single = tok;
+           }
+       }
+       return single != null && "TRUE".equals(single.string);
+   }
+
    private static void checkBody(Vector body) {
        // The body should not be empty, so the following
        // test should be redundant.  But just in case the
@@ -649,6 +717,205 @@ public class ParseAlgorithm
            }
        }
        return;
+   }
+
+   /**
+    * Returns true iff {@code ident} appears as a free identifier reference in
+    * any TLA+ expression of the algorithm (define block, variable/process/procedure
+    * declarations, or statements), ignoring record field accesses ({@code r.pc}),
+    * record field names ({@code [pc |-> ...]}, {@code [pc : S]}), string literals,
+    * quantifier-bound occurrences, and {@code with} bindings that shadow {@code ident}.
+    */
+   private static boolean algorithmUsesIdent(final TLAExpr defs, final Vector decls,
+           final Vector prcds, final Vector procs, final Vector uniprocBody, final String ident) {
+       if (exprUsesIdent(defs, ident, false) || varDeclsUseIdent(decls, ident)) {
+           return true;
+       }
+       if (prcds != null) {
+           for (int i = 0; i < prcds.size(); i++) {
+               final AST.Procedure prcd = (AST.Procedure) prcds.elementAt(i);
+               if (varDeclsUseIdent(prcd.decls, ident) || stmtSeqUsesIdent(prcd.body, ident, false)) {
+                   return true;
+               }
+           }
+       }
+       if (procs != null) {
+           for (int i = 0; i < procs.size(); i++) {
+               final AST.Process proc = (AST.Process) procs.elementAt(i);
+               if (exprUsesIdent(proc.id, ident, false)
+                       || varDeclsUseIdent(proc.decls, ident)
+                       || stmtSeqUsesIdent(proc.body, ident, false)) {
+                   return true;
+               }
+           }
+       }
+       return stmtSeqUsesIdent(uniprocBody, ident, false);
+   }
+
+   private static boolean varDeclsUseIdent(final Vector decls, final String ident) {
+       if (decls == null) {
+           return false;
+       }
+       for (int i = 0; i < decls.size(); i++) {
+           final AST.VarDecl decl = (AST.VarDecl) decls.elementAt(i);
+           if (exprUsesIdent(decl.val, ident, false)) {
+               return true;
+           }
+       }
+       return false;
+   }
+
+   private static boolean exprVecUsesIdent(final Vector exprs, final String ident, final boolean shadowed) {
+       if (shadowed || exprs == null) {
+           return false;
+       }
+       for (int i = 0; i < exprs.size(); i++) {
+           if (exprUsesIdent((TLAExpr) exprs.elementAt(i), ident, false)) {
+               return true;
+           }
+       }
+       return false;
+   }
+
+   private static boolean stmtSeqUsesIdent(final Vector seq, final String ident, final boolean shadowed) {
+       if (shadowed || seq == null) {
+           return false;
+       }
+       for (int i = 0; i < seq.size(); i++) {
+           if (stmtUsesIdent(seq.elementAt(i), ident, false)) {
+               return true;
+           }
+       }
+       return false;
+   }
+
+   private static boolean stmtUsesIdent(final Object obj, final String ident, final boolean shadowed) {
+       if (shadowed || obj == null) {
+           return false;
+       }
+       if (obj.getClass().equals(AST.LabeledStmtObj.getClass())) {
+           return stmtSeqUsesIdent(((AST.LabeledStmt) obj).stmts, ident, false);
+       } else if (obj.getClass().equals(AST.WhileObj.getClass())) {
+           final AST.While w = (AST.While) obj;
+           return exprUsesIdent(w.test, ident, false)
+                   || stmtSeqUsesIdent(w.unlabDo, ident, false)
+                   || stmtSeqUsesIdent(w.labDo, ident, false);
+       } else if (obj.getClass().equals(AST.AssignObj.getClass())) {
+           final Vector ass = ((AST.Assign) obj).ass;
+           if (ass != null) {
+               for (int i = 0; i < ass.size(); i++) {
+                   final AST.SingleAssign sa = (AST.SingleAssign) ass.elementAt(i);
+                   if ((sa.lhs != null && exprUsesIdent(sa.lhs.sub, ident, false))
+                           || exprUsesIdent(sa.rhs, ident, false)) {
+                       return true;
+                   }
+               }
+           }
+           return false;
+       } else if (obj.getClass().equals(AST.IfObj.getClass())) {
+           final AST.If s = (AST.If) obj;
+           return exprUsesIdent(s.test, ident, false)
+                   || stmtSeqUsesIdent(s.Then, ident, false)
+                   || stmtSeqUsesIdent(s.Else, ident, false);
+       } else if (obj.getClass().equals(AST.EitherObj.getClass())) {
+           final Vector ors = ((AST.Either) obj).ors;
+           if (ors != null) {
+               for (int i = 0; i < ors.size(); i++) {
+                   if (stmtSeqUsesIdent((Vector) ors.elementAt(i), ident, false)) {
+                       return true;
+                   }
+               }
+           }
+           return false;
+       } else if (obj.getClass().equals(AST.WithObj.getClass())) {
+           final AST.With w = (AST.With) obj;
+           return exprUsesIdent(w.exp, ident, false)
+                   || stmtSeqUsesIdent(w.Do, ident, ident.equals(w.var));
+       } else if (obj.getClass().equals(AST.WhenObj.getClass())) {
+           return exprUsesIdent(((AST.When) obj).exp, ident, false);
+       } else if (obj.getClass().equals(AST.PrintSObj.getClass())) {
+           return exprUsesIdent(((AST.PrintS) obj).exp, ident, false);
+       } else if (obj.getClass().equals(AST.AssertObj.getClass())) {
+           return exprUsesIdent(((AST.Assert) obj).exp, ident, false);
+       } else if (obj.getClass().equals(AST.LabelIfObj.getClass())) {
+           final AST.LabelIf s = (AST.LabelIf) obj;
+           return exprUsesIdent(s.test, ident, false)
+                   || stmtSeqUsesIdent(s.unlabThen, ident, false)
+                   || stmtSeqUsesIdent(s.labThen, ident, false)
+                   || stmtSeqUsesIdent(s.unlabElse, ident, false)
+                   || stmtSeqUsesIdent(s.labElse, ident, false);
+       } else if (obj.getClass().equals(AST.LabelEitherObj.getClass())) {
+           final Vector clauses = ((AST.LabelEither) obj).clauses;
+           if (clauses != null) {
+               for (int i = 0; i < clauses.size(); i++) {
+                   final AST.Clause cl = (AST.Clause) clauses.elementAt(i);
+                   if (stmtSeqUsesIdent(cl.unlabOr, ident, false)
+                           || stmtSeqUsesIdent(cl.labOr, ident, false)) {
+                       return true;
+                   }
+               }
+           }
+           return false;
+       } else if (obj.getClass().equals(AST.CallObj.getClass())) {
+           return exprVecUsesIdent(((AST.Call) obj).args, ident, false);
+       } else if (obj.getClass().equals(AST.CallReturnObj.getClass())) {
+           return exprVecUsesIdent(((AST.CallReturn) obj).args, ident, false);
+       } else if (obj.getClass().equals(AST.CallGotoObj.getClass())) {
+           return exprVecUsesIdent(((AST.CallGoto) obj).args, ident, false);
+       } else if (obj.getClass().equals(AST.MacroCallObj.getClass())) {
+           return exprVecUsesIdent(((AST.MacroCall) obj).args, ident, false);
+       }
+       return false;
+   }
+
+   private static boolean exprUsesIdent(final TLAExpr expr, final String ident, final boolean shadowed) {
+       if (shadowed || expr == null || expr.tokens == null) {
+           return false;
+       }
+       TLAToken prev = null;
+       for (int i = 0; i < expr.tokens.size(); i++) {
+           final Vector line = (Vector) expr.tokens.elementAt(i);
+           if (line == null) {
+               continue;
+           }
+           for (int j = 0; j < line.size(); j++) {
+               final TLAToken tok = (TLAToken) line.elementAt(j);
+               if (tok == null) {
+                   continue;
+               }
+               if (tok.type == TLAToken.IDENT && ident.equals(tok.string)) {
+                   final boolean isRecordField = (prev != null && ".".equals(prev.string));
+                   final boolean isQuantifierBinder = (prev != null
+                           && ("\\E".equals(prev.string) || "\\A".equals(prev.string)
+                                   || "CHOOSE".equals(prev.string)));
+                   final TLAToken next = nextSignificantToken(expr.tokens, i, j);
+                   final boolean isRecordFieldName = (next != null
+                           && ("|->".equals(next.string) || ":".equals(next.string)));
+                   if (!isRecordField && !isQuantifierBinder && !isRecordFieldName) {
+                       return true;
+                   }
+               }
+               prev = tok;
+           }
+       }
+       return false;
+   }
+
+   private static TLAToken nextSignificantToken(final Vector tokens, final int lineIdx, final int tokIdx) {
+       for (int i = lineIdx; i < tokens.size(); i++) {
+           final Vector line = (Vector) tokens.elementAt(i);
+           if (line == null) {
+               continue;
+           }
+           final int start = (i == lineIdx) ? (tokIdx + 1) : 0;
+           for (int j = start; j < line.size(); j++) {
+               final TLAToken tok = (TLAToken) line.elementAt(j);
+               if (tok != null) {
+                   return tok;
+               }
+           }
+       }
+       return null;
    }
    
    public static void AddedMessagesError() throws ParseAlgorithmException 
